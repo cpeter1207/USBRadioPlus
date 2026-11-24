@@ -33,6 +33,12 @@ static EXCLUSIVE_AUDIO: AtomicU32 = AtomicU32::new(0);
 static AUDIO_STREAMS: AtomicU32 = AtomicU32::new(0);
 static AUDIO_CREATES: AtomicU32 = AtomicU32::new(0);
 static AUDIO_DESTROYS: AtomicU32 = AtomicU32::new(0);
+// A single atomic record pairs the serial fake DAC callback count with its actual PCM state.
+static RENDERED_AUDIO: AtomicU32 = AtomicU32::new(0);
+pub(super) fn rendered_audio_block() -> (u32, bool) {
+    let record = RENDERED_AUDIO.load(Ordering::Acquire);
+    (record >> 1, record & 1 != 0)
+}
 static PERIODIC_AUDIO: AtomicBool = AtomicBool::new(false);
 static EXECUTE_TX_GRAPH: AtomicBool = AtomicBool::new(false);
 static TX_GRAPH_AUDIBLE: AtomicBool = AtomicBool::new(false);
@@ -1124,6 +1130,13 @@ unsafe extern "C" fn audio_stream_start(stream: *mut c_void) -> c_int {
                 unsafe {
                     assert_eq!(rx(rx_context as *mut c_void, input.as_ptr(), 960), OK);
                     assert_eq!(tx(tx_context as *mut c_void, output.as_mut_ptr(), 960), OK);
+                    let audible =
+                        output.iter().any(|&v| v > 0.01) && output.iter().any(|&v| v < -0.01);
+                    let stamp = RENDERED_AUDIO.load(Ordering::Relaxed) & !1;
+                    RENDERED_AUDIO.store(
+                        stamp.wrapping_add(2) | u32::from(audible),
+                        Ordering::Release,
+                    );
                 }
                 std::thread::sleep(std::time::Duration::from_millis(2));
             }

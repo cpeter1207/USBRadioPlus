@@ -440,3 +440,246 @@ fn raw_alsa_typed_native_vad_update_and_reverse_preserve_audio_without_mixer_acc
     fixture::periodic_audio(false);
     fixture::exclusive_audio(false);
 }
+
+// Keep these inputs on the same physical preparation entry point as the controller.
+fn speaker_card(station: &mut UrpNativeStationConfig) {
+    station.device_selection = 0;
+    station.device_identifier = b"hw:3,0".as_ptr();
+    station.device_identifier_length = 6;
+}
+
+#[test]
+fn keyboard_carrier_is_accepted_but_an_independent_keyboard_transmit_request_is_rejected() {
+    let mut raw = standalone_radio();
+    raw.qualification.carrier_source = 7;
+    let descriptor = crate::usbradioplus_physical_preparation_descriptor();
+    let settings = |with_manual| {
+        let mut keyboard = serde_json::json!({"device":"/fixture/keys","carrier":42});
+        if with_manual {
+            keyboard["manual"] = serde_json::json!(57);
+        }
+        serde_json::to_vec(&serde_json::json!({"physical":{
+            "ordinary":{"audio_source":"cm119","ptt_source":"usb"},
+            "keyboard":keyboard,"parallel_carrier_inverted":false,"parallel_ctcss_inverted":false
+        }}))
+        .unwrap()
+    };
+    let carrier = prepare_with(descriptor, &raw, &settings(false), |_| {}).unwrap();
+    // SAFETY: the immutable prepared owner outlives this borrow.
+    let request = unsafe { crate::native_configuration::prepared(carrier.0).unwrap() };
+    assert_eq!(
+        request.hardware.ordinary_ptt,
+        usbradioplus_station::OrdinaryPtt::Usb
+    );
+    assert!(
+        prepare_with(descriptor, &raw, &settings(true), |_| {}).is_err(),
+        "a physical keyboard may supply carrier but cannot request transmit"
+    );
+}
+
+#[test]
+fn actuator_free_keyboard_and_gpio_microphones_supply_only_qualified_carrier() {
+    use usbradioplus_radio::{RadioProvider, SessionPorts};
+    use usbradioplus_station::{HardwareInputs, SharedHardwareState};
+    let descriptor = crate::usbradioplus_physical_preparation_descriptor();
+    for keyboard in [true, false] {
+        let mut raw = standalone_radio();
+        raw.qualification.carrier_source = if keyboard { 7 } else { 4 };
+        // A held switch must still satisfy a separately configured subaudible input.
+        raw.qualification.subaudible_source = 4;
+        let mut settings = serde_json::json!({"physical":{
+            "ordinary":{"audio_source":if keyboard { "alsa" } else { "cm119" }},
+            "parallel_carrier_inverted":false,"parallel_ctcss_inverted":false
+        },"station":{"parallel_port":{"input_assignments":["ctcss",null,null,null]}}});
+        if keyboard {
+            settings["physical"]["keyboard"] =
+                serde_json::json!({"device":"/fixture/keys","carrier":42});
+        }
+        let owner = prepare_with(
+            descriptor,
+            &raw,
+            &serde_json::to_vec(&settings).unwrap(),
+            |station| {
+                if keyboard {
+                    speaker_card(station);
+                }
+            },
+        )
+        .expect("an RX switch must not require a physical transmitter");
+        // SAFETY: both the owner and linked radio descriptor outlive these synchronous calls.
+        let (request, provider) = unsafe {
+            (
+                crate::native_configuration::prepared(owner.0).unwrap(),
+                RadioProvider::from_raw_descriptor(rptadv_radio_descriptor()).unwrap(),
+            )
+        };
+        assert_eq!(request.hardware.cm119.is_some(), !keyboard);
+        if !keyboard {
+            let selected = usbradioplus_audio::SelectedDevice {
+                interface_path: Some("3-1:1.0".into()),
+                serial: None,
+                alsa_card_index: 3,
+                input_device_index: 0,
+                output_device_index: 0,
+                input_channels: usbradioplus_audio::ChannelCount::Stereo,
+                output_channels: usbradioplus_audio::ChannelCount::Stereo,
+            };
+            let plan = request.hardware.select(&selected, 960).unwrap();
+            assert!(
+                plan.cm119.unwrap().disable_ptt,
+                "GPIO remains an input on the speaker station"
+            );
+        }
+        let (mut rx, _, _) = provider
+            .prepare(&request.radio, SessionPorts::default())
+            .unwrap()
+            .split();
+        let state = SharedHardwareState::default();
+        for (held, tone, expected) in [
+            (false, true, false),
+            (true, false, false),
+            (true, true, true),
+            (false, true, false),
+        ] {
+            let mut inputs = HardwareInputs {
+                parallel_subaudible: tone,
+                ..Default::default()
+            };
+            if keyboard {
+                inputs.keyboard_carrier = Some(held);
+            } else {
+                inputs
+                    .observe_inverted_cm119(request.hardware.inverted_cm119, Some([!held, false]));
+            }
+            state.publish_sampled_inputs(inputs, std::time::Instant::now());
+            let result = rx
+                .process(&[0.25; 1920], &mut [0.; 960], state.receive_controls())
+                .unwrap();
+            assert_eq!(
+                result.receiver_keyed, expected,
+                "keyboard={keyboard} held={held} tone={tone}"
+            );
+            assert!(!state.inputs().physical_ptt);
+        }
+    }
+}
+
+#[test]
+fn always_on_speaker_renders_selected_programme_with_the_rf_key_idle() {
+    use std::sync::atomic::{AtomicBool, Ordering};
+    static PROGRAMME: AtomicBool = AtomicBool::new(false);
+    unsafe extern "C" fn selected_programme(
+        _: *mut c_void,
+        mono: *mut f32,
+        frames: u32,
+        keyed: *mut u32,
+        ctcss: *mut u32,
+    ) -> c_int {
+        // SAFETY: the native direct callback lends a writable mono frame and both output flags.
+        unsafe {
+            *keyed = 0;
+            *ctcss = 0;
+            for (i, sample) in std::slice::from_raw_parts_mut(mono, frames as usize)
+                .iter_mut()
+                .enumerate()
+            {
+                *sample = if !PROGRAMME.load(Ordering::Relaxed) {
+                    0.0
+                } else if i % 48 < 24 {
+                    0.25
+                } else {
+                    -0.25
+                };
+            }
+        }
+        0
+    }
+    let _guard = PROVIDER_TEST_LOCK
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    let mut raw = standalone_radio();
+    raw.transmit.tx_settle_time_ms = 500;
+    let descriptor = crate::usbradioplus_physical_preparation_descriptor();
+    let settings = br#"{"physical":{"ordinary":{"audio_source":"alsa"},"parallel_carrier_inverted":false,"parallel_ctcss_inverted":false}}"#;
+    let owner = prepare_with(descriptor, &raw, settings, speaker_card)
+        .expect("an exact ALSA speaker must prepare without an RF actuator");
+    // SAFETY: the immutable typed owner retains the request.
+    let request = unsafe { crate::native_configuration::prepared(owner.0).unwrap() };
+    assert!(
+        request.hardware.cm119.is_none()
+            && request.hardware.serial.is_none()
+            && request.hardware.hamlib_ptt.is_none()
+    );
+    assert_eq!(request.radio.transmit.settle_time_milliseconds, 0);
+    fixture::clear_failure();
+    fixture::exclusive_audio(true);
+    fixture::periodic_audio(true);
+    fixture::reset_ptt_drops();
+    PROGRAMME.store(true, Ordering::Release);
+    let mut providers = fixture::manifest();
+    // SAFETY: this is the linked radio descriptor, retained for the entire test.
+    providers.radio = unsafe { rptadv_radio_descriptor() };
+    let mut callbacks = direct_callbacks();
+    callbacks.transmit = Some(selected_programme);
+    let args = UrpNativeCreateArgs {
+        struct_size: size_of::<UrpNativeCreateArgs>() as u32,
+        abi_version: 1,
+        config: ptr::null(),
+        providers: &providers,
+        callbacks: &callbacks,
+        generation_id: 1,
+        maximum_frames: 960,
+    };
+    let mut handle = ptr::null_mut();
+    let mut started = -1;
+    let mut stopped = -1;
+    let mut audible = false;
+    let mut quiet = false;
+    let wait = |sound: bool| {
+        let mut previous = fixture::rendered_audio_block().0;
+        let limit = std::time::Instant::now() + std::time::Duration::from_secs(2);
+        let mut consecutive = 0;
+        while std::time::Instant::now() < limit {
+            let (block, pcm) = fixture::rendered_audio_block();
+            if block != previous {
+                previous = block;
+                consecutive = if pcm == sound { consecutive + 1 } else { 0 };
+                if consecutive == 3 {
+                    return true;
+                }
+            }
+            std::thread::sleep(std::time::Duration::from_millis(2));
+        }
+        false
+    };
+    // SAFETY: descriptors are retained through stop and destruction; the callbacks use static storage.
+    let created = unsafe { ((*descriptor).create)(owner.0, &args, &mut handle) };
+    if created == 0 {
+        // SAFETY: the successfully created handle is uniquely controlled on this thread.
+        started = unsafe { crate::native::start(handle) };
+        if started == 0 {
+            audible = wait(true);
+            PROGRAMME.store(false, Ordering::Release);
+            quiet = wait(false);
+        }
+        // SAFETY: stop joins the fake DAC worker before the handle and descriptors go out of scope.
+        unsafe {
+            stopped = crate::native::stop(handle);
+            crate::native::destroy(handle);
+        }
+    }
+    PROGRAMME.store(false, Ordering::Release);
+    fixture::periodic_audio(false);
+    fixture::exclusive_audio(false);
+    assert_eq!((created, started, stopped), (0, 0, 0));
+    assert_eq!(fixture::audio_lifecycle(), (1, 1));
+    assert_eq!(fixture::ptt_state(), (false, 0));
+    assert!(
+        audible,
+        "selected PCM must reach the speaker with RF key idle"
+    );
+    assert!(
+        quiet,
+        "the speaker must return to silence when its selected programme goes quiet"
+    );
+}

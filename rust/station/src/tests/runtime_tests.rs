@@ -215,21 +215,31 @@ fn remote_dsp_recaptures_a_revised_generation_without_overwriting_tuner_settings
 }
 
 #[test]
-fn physical_held_key_supplies_only_a_manual_request_and_its_own_carrier_observation() {
+fn held_receive_key_and_tuner_transmit_requests_are_independent() {
     let state = SharedHardwareState::default();
-    for held in [true, false] {
+    for (carrier, tuner_request) in [
+        (Some(false), false),
+        (Some(true), false),
+        (Some(false), false),
+        (Some(false), true),
+        (Some(true), true),
+        (None, false),
+    ] {
         state.publish_inputs(HardwareInputs {
-            manual_key: held,
-            keyboard_carrier: Some(!held),
+            keyboard_carrier: carrier,
             ..Default::default()
         });
-        assert_eq!(state.transmit_controls().external_ptt_request, held);
+        state.publish_requests(ControllerRequests {
+            transmit: tuner_request,
+            ..Default::default()
+        });
+        assert_eq!(state.receive_controls().external_carrier, carrier);
+        assert_eq!(
+            state.transmit_controls().external_ptt_request,
+            tuner_request
+        );
         assert!(!state.transmit_controls().physical_ptt_applied);
-        assert_eq!(state.receive_controls().external_carrier, Some(!held));
     }
-    state.publish_inputs(HardwareInputs::default());
-    assert_eq!(state.receive_controls().external_carrier, None);
-    assert!(!state.transmit_controls().external_ptt_request);
 }
 
 #[test]
@@ -2054,8 +2064,7 @@ fn shared_hardware_state_round_trips_complete_atomic_snapshots() {
         parallel_input_mask: 0x30,
         serial_carrier: Some(false),
         serial_tone: Some(true),
-        keyboard_carrier: None,
-        manual_key: true,
+        keyboard_carrier: Some(false),
     };
     let requests = ControllerRequests {
         transmit: true,
@@ -3303,7 +3312,7 @@ fn physical_publishing_healthy_inputs_never_invents_an_intermediate_release() {
     let state = SharedHardwareState::default();
     let active = HardwareInputs {
         carrier: true,
-        manual_key: true,
+        keyboard_carrier: Some(true),
         ..Default::default()
     };
     state.publish_inputs(active);

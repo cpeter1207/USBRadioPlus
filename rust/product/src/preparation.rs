@@ -303,7 +303,7 @@ unsafe fn prepare_request(
 fn route(value: OutputRoute) -> HardwareOutputAssignment {
     match value {
         OutputRoute::Disabled => HardwareOutputAssignment::Off,
-        OutputRoute::Voice => HardwareOutputAssignment::Voice,
+        OutputRoute::Voice | OutputRoute::Speaker => HardwareOutputAssignment::Voice,
         OutputRoute::Tone => HardwareOutputAssignment::Ctcss,
         OutputRoute::Composite => HardwareOutputAssignment::VoiceCtcss,
         OutputRoute::AuxiliaryVoice => HardwareOutputAssignment::AuxiliaryVoice,

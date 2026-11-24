@@ -3,14 +3,16 @@ use crate::native::ResolvedRequest;
 use serde::Deserialize;
 use usbradioplus_audio::SelectionPolicy;
 use usbradioplus_core::RemoteAudioSource;
-use usbradioplus_radio::{CarrierSource, SubaudibleSource};
+use usbradioplus_radio::{
+    CarrierSource, OutputRoute, SubaudibleSource, ToneOffMode, TransmitSignaling,
+};
 use usbradioplus_station::OrdinaryPtt;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(in crate::preparation_settings) struct Ordinary {
     audio_source: RemoteAudioSource,
-    ptt_source: Ptt,
+    ptt_source: Option<Ptt>,
     external_encode_output: Option<usbradioplus_core::RemoteEncoderOutput>,
     #[serde(default)]
     external_encode_inverted: bool,
@@ -56,10 +58,9 @@ struct Hamlib {
 #[serde(deny_unknown_fields)]
 struct Keyboard {
     device: String,
-    carrier: Option<u32>,
+    carrier: u32,
     #[serde(default)]
     carrier_inverted: bool,
-    manual: Option<u32>,
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -100,13 +101,8 @@ impl Physical {
             if key.device.is_empty()
                 || key.device.contains('\0')
                 || key.device.chars().count() > 255
-                || key.carrier.is_none() && key.manual.is_none()
-                || [key.carrier, key.manual]
-                    .into_iter()
-                    .flatten()
-                    .any(|k| !(1..=0x2ff).contains(&k))
-                || key.carrier.is_some() && signals.carrier_source != CarrierSource::External
-                || key.carrier.is_none() && key.carrier_inverted
+                || !(1..=0x2ff).contains(&key.carrier)
+                || signals.carrier_source != CarrierSource::External
             {
                 return Err("keyboard");
             }
@@ -114,7 +110,6 @@ impl Physical {
                 device: key.device,
                 carrier: key.carrier,
                 carrier_inverted: key.carrier_inverted,
-                manual: key.manual,
             });
         }
         if let Some(port) = self.serial {
@@ -136,10 +131,7 @@ impl Physical {
                 || (port.tone != 0) != (signals.subaudible_source == SubaudibleSource::External)
                 || port.carrier != 0
                     && (signals.carrier_source != CarrierSource::External
-                        || hardware
-                            .keyboard
-                            .as_ref()
-                            .is_some_and(|k| k.carrier.is_some()))
+                        || hardware.keyboard.is_some())
                 || port.carrier_inverted && port.carrier == 0
                 || port.tone_inverted && port.tone == 0
             {
@@ -246,26 +238,44 @@ impl Physical {
                 return Err("external_encode_output");
             }
             hardware.ordinary_ptt = match ordinary.ptt_source {
-                Ptt::Usb if hardware.cm119.is_some() => OrdinaryPtt::Usb,
-                Ptt::Parallel if hardware.parallel.as_ref().is_some_and(|p| p.ptt_mask != 0) => {
+                Some(Ptt::Usb) if hardware.cm119.is_some() => OrdinaryPtt::Usb,
+                Some(Ptt::Parallel)
+                    if hardware.parallel.as_ref().is_some_and(|p| p.ptt_mask != 0) =>
+                {
                     OrdinaryPtt::Parallel
                 }
-                Ptt::Serial if hardware.serial.as_ref().is_some_and(|s| s.ptt != 0) => {
+                Some(Ptt::Serial) if hardware.serial.as_ref().is_some_and(|s| s.ptt != 0) => {
                     OrdinaryPtt::Serial
                 }
-                Ptt::Hamlib if hardware.hamlib_ptt.is_some() => OrdinaryPtt::Hamlib,
+                Some(Ptt::Hamlib) if hardware.hamlib_ptt.is_some() => OrdinaryPtt::Hamlib,
+                None if hardware.ordinary_encoder.is_none() => OrdinaryPtt::None,
                 _ => return Err("ptt_source"),
             };
+        }
+        if hardware.ordinary_ptt == OrdinaryPtt::None {
+            let tx = &mut request.radio.transmit;
+            tx.settle_time_milliseconds = 0;
+            tx.receive_blanking_milliseconds = 0;
+            tx.tone_off_mode = ToneOffMode::None;
+            tx.signaling = TransmitSignaling::Disabled;
+            tx.cpu_saver_enabled = false;
+            for output in [&mut tx.output_a, &mut tx.output_b] {
+                output.route = match output.route {
+                    OutputRoute::Disabled | OutputRoute::Tone => OutputRoute::Disabled,
+                    OutputRoute::Voice
+                    | OutputRoute::AuxiliaryVoice
+                    | OutputRoute::Composite
+                    | OutputRoute::Speaker => OutputRoute::Speaker,
+                };
+                output.tone_bias = 0.0;
+            }
         }
         let remote_serial_ptt = request
             .remote
             .as_ref()
             .is_some_and(|r| r.ptt_source.as_deref() == Some("serial"));
         let serial_carrier = hardware.serial.as_ref().is_some_and(|s| s.carrier != 0);
-        let keyboard_carrier = hardware
-            .keyboard
-            .as_ref()
-            .is_some_and(|key| key.carrier.is_some());
+        let keyboard_carrier = hardware.keyboard.is_some();
         if let Some(remote) = request.remote.as_ref() {
             let source = remote.cor_source.as_deref();
             if (source == Some("serial")) != serial_carrier {

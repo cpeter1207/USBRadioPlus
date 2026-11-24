@@ -6478,11 +6478,9 @@ fn physical_serial_station_drives_and_reads_the_dedicated_uart() {
     });
     plan.serial = selected.serial.clone();
     set_key(42, 1, 0);
-    set_key(300, 1, 1);
     selected.keyboard = Some(usbradioplus_station::KeyboardPlan {
         device: std::env::var("RPT_TEST_KEYBOARD").unwrap(),
-        carrier: Some(42),
-        manual: Some(300),
+        carrier: 42,
         carrier_inverted: true,
     });
     plan.keyboard = selected.keyboard.clone();
@@ -6522,25 +6520,19 @@ fn physical_serial_station_drives_and_reads_the_dedicated_uart() {
             (if keyed { 4 } else { 0 }) | (if encoded { 0 } else { 2 })
         );
         assert_eq!(inputs.keyboard_carrier, Some(true));
-        assert!(inputs.manual_key);
     }
     set_key(42, 1, 1);
-    set_key(300, 1, 0);
     service_native_once(&mut devices, &mut outputs, &worker, false).unwrap();
     assert_eq!(state.inputs().keyboard_carrier, Some(false));
-    assert!(!state.inputs().manual_key);
     disconnect(1);
     service_native_once(&mut devices, &mut outputs, &worker, true).unwrap();
     assert_eq!(state.inputs().keyboard_carrier, None);
-    assert!(!state.inputs().manual_key);
     assert!(state.inputs().physical_ptt);
     assert_eq!(state.inputs().serial_carrier, Some(false));
     disconnect(0);
-    set_key(300, 1, 1);
     devices.keyboard_retry = Some(Instant::now());
     service_native_once(&mut devices, &mut outputs, &worker, false).unwrap();
     assert_eq!(state.inputs().keyboard_carrier, Some(false));
-    assert!(state.inputs().manual_key);
     devices.close_outputs(None, &mut outputs).unwrap();
     assert_eq!(read_lines() & 6, 2);
 }
@@ -6603,8 +6595,7 @@ fn physical_serial_failure_preserves_other_inputs_and_interlocks_parallel_edges(
     key(42, 1, 1);
     selected.keyboard = Some(usbradioplus_station::KeyboardPlan {
         device: std::env::var("RPT_TEST_KEYBOARD").unwrap(),
-        carrier: None,
-        manual: Some(42),
+        carrier: 42,
         carrier_inverted: false,
     });
     if std::env::var_os("RPT_TEST_INDEPENDENT_INPUTS").is_some() {
@@ -6620,7 +6611,10 @@ fn physical_serial_failure_preserves_other_inputs_and_interlocks_parallel_edges(
         fail(0);
         service.stop().unwrap();
         assert!(
-            invalid && input.parallel_carrier && input.manual_key && input.serial_tone.is_none(),
+            invalid
+                && input.parallel_carrier
+                && input.keyboard_carrier == Some(true)
+                && input.serial_tone.is_none(),
             "serial fault must clear only its own qualifier: {input:?}"
         );
         return;
@@ -6649,7 +6643,11 @@ fn physical_serial_failure_preserves_other_inputs_and_interlocks_parallel_edges(
         );
     }
     let inputs = state.inputs();
-    assert!(inputs.parallel_carrier && inputs.manual_key && inputs.serial_tone.is_none());
+    assert!(
+        inputs.parallel_carrier
+            && inputs.keyboard_carrier == Some(true)
+            && inputs.serial_tone.is_none()
+    );
     fail(0);
     for _ in 0..2 {
         service_native_once(&mut devices, &mut outputs, &worker, true).unwrap();
@@ -6692,11 +6690,9 @@ fn physical_pending_cat_query_expires_held_key_before_reply() {
     plan.cm119 = None;
     plan.ordinary_ptt = usbradioplus_station::OrdinaryPtt::Hamlib;
     key(42, 1, 0);
-    key(300, 1, 1);
     selected.keyboard = Some(usbradioplus_station::KeyboardPlan {
         device: std::env::var("RPT_TEST_KEYBOARD").unwrap(),
-        carrier: Some(42),
-        manual: Some(300),
+        carrier: 42,
         carrier_inverted: true,
     });
     crate::test_support::follow_radio_ptt_for_current_test();
@@ -6713,11 +6709,11 @@ fn physical_pending_cat_query_expires_held_key_before_reply() {
     let mut devices = ServiceDevices::open(provider, &selected, None).unwrap();
     let mut outputs = OutputState::new(&selected, None, None);
     service_native_once(&mut devices, &mut outputs, &worker, false).unwrap();
-    assert!(state.inputs().manual_key && state.inputs().keyboard_carrier == Some(true));
+    assert_eq!(state.inputs().keyboard_carrier, Some(true));
     runtime.start().unwrap();
     assert!(
-        state.outputs().logical_ptt,
-        "held keyboard must reach the real TX callback"
+        !state.outputs().logical_ptt,
+        "a held receive key must leave TX idle"
     );
     let (start, wait) = std::sync::mpsc::channel();
     let (ready, check) = std::sync::mpsc::channel();
@@ -6760,20 +6756,19 @@ fn physical_pending_cat_query_expires_held_key_before_reply() {
     runtime.stop().unwrap();
     assert!(
         callback_status == OK && !stale_ptt,
-        "expired manual request reached TX during CAT"
+        "a stale receive key requested TX during CAT"
     );
     assert!(
         entered,
         "real Hamlib getter never reached the blocking fixture"
     );
     assert_eq!(
-        (stale.keyboard_carrier, stale.manual_key),
-        (None, false),
+        stale.keyboard_carrier, None,
         "stale callback input during pending CAT"
     );
     assert_eq!(
-        (state.inputs().keyboard_carrier, state.inputs().manual_key),
-        (None, false),
+        state.inputs().keyboard_carrier,
+        None,
         "CAT reply refreshed an old input"
     );
 }

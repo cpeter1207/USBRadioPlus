@@ -39,7 +39,7 @@ impl PhysicalPttControl {
         use usbradioplus_station::OrdinaryPtt;
         match source {
             OrdinaryPtt::Legacy => Self::Ordinary,
-            OrdinaryPtt::Hamlib => Self::Independent,
+            OrdinaryPtt::None | OrdinaryPtt::Hamlib => Self::Independent,
             OrdinaryPtt::Serial => Self::Selected(RemotePttSource::Serial),
             OrdinaryPtt::Usb => Self::Selected(RemotePttSource::Usb),
             OrdinaryPtt::Parallel => Self::Selected(RemotePttSource::Parallel),
@@ -244,9 +244,7 @@ impl RemotePhysicalWiring {
             Some("hamlib") | None if rig_carrier => (CarrierSource::External, true),
             Some("open") => (CarrierSource::Open, false),
             Some("dsp") => (CarrierSource::Dsp, false),
-            Some("key_down") if plan.keyboard.as_ref().is_some_and(|k| k.carrier.is_some()) => {
-                (CarrierSource::External, false)
-            }
+            Some("key_down") if plan.keyboard.is_some() => (CarrierSource::External, false),
             Some("serial") if plan.serial.as_ref().is_some_and(|s| s.carrier != 0) => {
                 (CarrierSource::External, false)
             }
@@ -280,7 +278,7 @@ impl RemotePhysicalWiring {
             || carrier == CarrierSource::External
                 && !rig_carrier
                 && plan.serial.as_ref().is_none_or(|s| s.carrier == 0)
-                && plan.keyboard.as_ref().is_none_or(|k| k.carrier.is_none())
+                && plan.keyboard.is_none()
         {
             return Err(unavailable());
         }

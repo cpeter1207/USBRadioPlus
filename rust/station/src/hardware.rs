@@ -28,6 +28,8 @@ pub enum OrdinaryPtt {
     /// Existing public INI and v1 typed behavior for configured physical operators.
     #[default]
     Legacy,
+    /// Speaker playback with no physical transmitter actuator.
+    None,
     /// Only the sound chip may receive rendered PTT.
     Usb,
     /// Only the selected parallel outputs may receive rendered PTT.
@@ -62,12 +64,10 @@ pub struct SerialPlan {
 pub struct KeyboardPlan {
     /// Selected input-event device path.
     pub device: String,
-    /// Backend EV_KEY code to observe as carrier, when selected.
-    pub carrier: Option<u32>,
+    /// Backend EV_KEY code to observe as carrier.
+    pub carrier: u32,
     /// Raw carrier polarity after successful acquisition.
     pub carrier_inverted: bool,
-    /// Independent manually held transmit request.
-    pub manual: Option<u32>,
 }
 /// Ordinary CAT PTT transport, independent of operating memories and RF limits.
 #[derive(Clone, Eq, PartialEq)]
@@ -261,7 +261,10 @@ impl HardwarePlan {
                 Ok(Cm119Config {
                     disable_ptt: matches!(
                         self.ordinary_ptt,
-                        OrdinaryPtt::Parallel | OrdinaryPtt::Serial | OrdinaryPtt::Hamlib
+                        OrdinaryPtt::None
+                            | OrdinaryPtt::Parallel
+                            | OrdinaryPtt::Serial
+                            | OrdinaryPtt::Hamlib
                     ),
                     usb_port_path: path.clone(),
                     vendor_id: 0,

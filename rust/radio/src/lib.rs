@@ -183,6 +183,8 @@ pub enum OutputRoute {
     Composite = 3,
     /// Route the auxiliary program voice path.
     AuxiliaryVoice = 4,
+    /// Route selected programme to an always-on speaker, independent of PTT.
+    Speaker = 6,
 }
 
 /// Zero-based index in the established CTCSS frequency table.

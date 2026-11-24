@@ -78,8 +78,6 @@ pub struct HardwareInputs {
     pub serial_carrier: Option<bool>,
     /// Held-key carrier from a healthy explicit evdev device.
     pub keyboard_carrier: Option<bool>,
-    /// Manually requested TX while the configured key is held.
-    pub manual_key: bool,
     /// Fresh dedicated modem-line tone qualification.
     pub serial_tone: Option<bool>,
     /// Normal CM119 carrier input.
@@ -561,7 +559,7 @@ impl SharedHardwareState {
         let remote = self.remote_signals();
         let tune = self.0.remote_tune.load(Ordering::Acquire) != 0;
         TransmitControls {
-            external_ptt_request: requests.transmit || inputs.manual_key || tune,
+            external_ptt_request: requests.transmit || tune,
             physical_ptt_applied: if remote.ptt_selected {
                 remote.physical_ptt == Some(true)
             } else {
@@ -1514,7 +1512,6 @@ fn pack_inputs(value: HardwareInputs) -> u32 {
         | (u32::from(value.serial_tone == Some(true)) << 24)
         | (u32::from(value.keyboard_carrier.is_some()) << 25)
         | (u32::from(value.keyboard_carrier == Some(true)) << 26)
-        | (u32::from(value.manual_key) << 27)
         | (u32::from(value.inverted_cm119[0].is_some()) << 28)
         | (u32::from(value.inverted_cm119[0] == Some(true)) << 29)
         | (u32::from(value.inverted_cm119[1].is_some()) << 30)
@@ -1533,7 +1530,6 @@ fn unpack_inputs(value: u32) -> HardwareInputs {
         serial_carrier: (value & (1 << 21) != 0).then_some(value & (1 << 22) != 0),
         serial_tone: (value & (1 << 23) != 0).then_some(value & (1 << 24) != 0),
         keyboard_carrier: (value & (1 << 25) != 0).then_some(value & (1 << 26) != 0),
-        manual_key: value & (1 << 27) != 0,
         inverted_cm119: [
             (value & (1 << 28) != 0).then_some(value & (1 << 29) != 0),
             (value & (1 << 30) != 0).then_some(value & (1 << 31) != 0),

@@ -2943,9 +2943,8 @@ impl ServiceDevices {
         provider: GpioAdapter,
         plan: &usbradioplus_station::KeyboardPlan,
     ) -> Result<usbradioplus_gpio::KeyboardDevice, ServiceFailure> {
-        let keys: Vec<_> = [plan.carrier, plan.manual].into_iter().flatten().collect();
         provider
-            .open_keyboard(&plan.device, &keys)
+            .open_keyboard(&plan.device, &[plan.carrier])
             .map_err(|error| ServiceFailure(HardwareOperation::Keyboard, error))
     }
 
@@ -2972,12 +2971,8 @@ impl ServiceDevices {
         match down {
             Ok((down, valid)) => {
                 self.keyboard_retry = None;
-                inputs.keyboard_carrier = plan
-                    .carrier
-                    .filter(|_| valid & 1 != 0)
-                    .map(|_| (down & 1 != 0) != plan.carrier_inverted);
-                inputs.manual_key =
-                    plan.manual.is_some() && down & (1 << usize::from(plan.carrier.is_some())) != 0;
+                inputs.keyboard_carrier =
+                    (valid & 1 != 0).then_some((down & 1 != 0) != plan.carrier_inverted);
             }
             Err(failure) => {
                 self.keyboard = None;
@@ -4306,7 +4301,7 @@ fn service_native_with_rig(
             }
         }
     }
-    if !independent && !matches!(worker.ptt_control.get(), PhysicalPttControl::Independent) {
+    if !independent {
         publish_gpio_feedback(devices, worker, snapshot);
     }
     worker
@@ -4329,7 +4324,9 @@ fn publish_gpio_feedback(
     worker: &ServiceWorker,
     snapshot: Option<(Cm119Inputs, Cm119Statistics)>,
 ) {
-    if worker.state.remote_signals().ptt_selected {
+    if worker.state.remote_signals().ptt_selected
+        || matches!(worker.ptt_control.get(), PhysicalPttControl::Independent)
+    {
         return;
     }
     let Some(mut request) = worker.state.feedback_request() else {
