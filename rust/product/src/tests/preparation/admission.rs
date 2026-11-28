@@ -181,6 +181,8 @@ fn present_role_scalars_and_groups_reject_null() {
     .unwrap();
 }
 
+#[path = "physical_inputs.rs"]
+mod physical_inputs;
 #[path = "radio_bounds.rs"]
 mod radio_bounds;
 #[path = "settings_bounds.rs"]
