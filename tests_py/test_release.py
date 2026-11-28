@@ -59,7 +59,10 @@ def test_rust_host_exports_only_the_loader_and_station_binding_descriptors():
         for path in (ROOT / "rust/asterisk/src").rglob("*.rs")
         if "tests" not in path.parts and not path.stem.endswith("_tests")
     )
-    exports = ("usbradioplus_asterisk_loader_descriptor", "usbradioplus_asterisk_station_binding_descriptor")
+    exports = (
+        "usbradioplus_asterisk_loader_descriptor",
+        "usbradioplus_asterisk_station_binding_descriptor",
+    )
     assert rust_host.count("#[unsafe(no_mangle)]") == len(exports)
     for symbol in exports:
         assert f'#[unsafe(no_mangle)]\npub extern "C" fn {symbol}(' in rust_host
