@@ -338,20 +338,8 @@ impl Physical {
                 parallel.inverted_input_mask |= parallel.ctcss_mask;
             }
         }
-        // Only explicit ordinary configurations use the validity-aware radio inputs.
-        // The original INI and remote selectors retain their released interpretation.
-        if request.remote.is_none() {
-            hardware.inverted_cm119 = [
-                signals.carrier_source == CarrierSource::UsbInverted,
-                signals.subaudible_source == SubaudibleSource::UsbInverted,
-            ];
-            if hardware.inverted_cm119[0] {
-                request.radio.qualification.carrier_source = CarrierSource::External;
-            }
-            if hardware.inverted_cm119[1] {
-                request.radio.qualification.subaudible_source = SubaudibleSource::External;
-            }
-        }
+        // Keep USB polarity in the live radio qualifier. Its callback applies the
+        // current selector to the fresh chip bank, including its inactive fallback.
         Ok(())
     }
 }

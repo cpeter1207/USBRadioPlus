@@ -72,8 +72,6 @@ const OUTPUT_TONE_SHIFT: u32 = 1;
 /// Hardware values already sampled by the non-real-time device-control owner.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub struct HardwareInputs {
-    /// Validity-aware CM119 carrier and tone after ordinary typed inversion.
-    pub inverted_cm119: [Option<bool>; 2],
     /// Fresh dedicated modem-line carrier, independent of remote CAT carrier.
     pub serial_carrier: Option<bool>,
     /// Held-key carrier from a healthy explicit evdev device.
@@ -135,13 +133,6 @@ pub struct CallbackStatistics {
     pub receive_failures: u64,
     /// Transmit calls rejected by the radio boundary.
     pub transmit_failures: u64,
-}
-
-impl HardwareInputs {
-    /// Normalize the selected chip inputs only when the current poll and status are healthy.
-    pub fn observe_inverted_cm119(&mut self, selected: [bool; 2], raw: Option<[bool; 2]>) {
-        self.inverted_cm119 = std::array::from_fn(|i| raw.filter(|_| selected[i]).map(|v| !v[i]));
-    }
 }
 
 /// Audio-adapter and station-callback statistics sampled together.
@@ -541,10 +532,9 @@ impl SharedHardwareState {
         ReceiveControls {
             external_carrier: inputs
                 .serial_carrier
-                .or(inputs.inverted_cm119[0])
                 .or(inputs.keyboard_carrier)
                 .or(self.remote_signals().carrier),
-            external_subaudible: inputs.serial_tone.or(inputs.inverted_cm119[1]),
+            external_subaudible: inputs.serial_tone,
             hardware_carrier: inputs.carrier,
             parallel_carrier: inputs.parallel_carrier,
             hardware_subaudible: inputs.subaudible,
@@ -1519,10 +1509,6 @@ fn pack_inputs(value: HardwareInputs) -> u32 {
         | (u32::from(value.serial_tone == Some(true)) << 24)
         | (u32::from(value.keyboard_carrier.is_some()) << 25)
         | (u32::from(value.keyboard_carrier == Some(true)) << 26)
-        | (u32::from(value.inverted_cm119[0].is_some()) << 28)
-        | (u32::from(value.inverted_cm119[0] == Some(true)) << 29)
-        | (u32::from(value.inverted_cm119[1].is_some()) << 30)
-        | (u32::from(value.inverted_cm119[1] == Some(true)) << 31)
 }
 
 fn unpack_inputs(value: u32) -> HardwareInputs {
@@ -1537,10 +1523,6 @@ fn unpack_inputs(value: u32) -> HardwareInputs {
         serial_carrier: (value & (1 << 21) != 0).then_some(value & (1 << 22) != 0),
         serial_tone: (value & (1 << 23) != 0).then_some(value & (1 << 24) != 0),
         keyboard_carrier: (value & (1 << 25) != 0).then_some(value & (1 << 26) != 0),
-        inverted_cm119: [
-            (value & (1 << 28) != 0).then_some(value & (1 << 29) != 0),
-            (value & (1 << 30) != 0).then_some(value & (1 << 31) != 0),
-        ],
     }
 }
 

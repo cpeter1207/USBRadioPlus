@@ -2059,7 +2059,6 @@ fn shared_hardware_state_round_trips_complete_atomic_snapshots() {
         subaudible: true,
         parallel_subaudible: true,
         physical_ptt: true,
-        inverted_cm119: [Some(false), Some(true)],
         cm119_gpio_mask: 0xa5,
         parallel_input_mask: 0x30,
         serial_carrier: Some(false),
