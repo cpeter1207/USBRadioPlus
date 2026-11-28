@@ -6976,3 +6976,49 @@ fn physical_pending_cat_preserves_confirmed_key_in_tx_callback() {
         "fresh readback and terminal release"
     );
 }
+
+#[test]
+fn native_ordinary_cat_worker_requires_confirmed_idle_and_reports_open_failure() {
+    let _guard = test_guard();
+    reset_test_state();
+    for model in ["RIG_MODEL_DUMMY", "RIG_MODEL_NOT_REAL"] {
+        let (mut plan, mut selected) = selected_hardware(false);
+        plan.cm119 = None;
+        selected.cm119 = None;
+        plan.ordinary_ptt = usbradioplus_station::OrdinaryPtt::Hamlib;
+        let mut options = std::collections::BTreeMap::from([("ptt_type".into(), "RIG".into())]);
+        if model == "RIG_MODEL_NOT_REAL" {
+            // An invalid model is rejected before opening an explicitly network-only transport.
+            options.insert("rig_pathname".into(), "127.0.0.1:4532".into());
+        }
+        plan.hamlib_ptt = Some(usbradioplus_station::HamlibPttPlan {
+            model: model.into(),
+            options,
+            timeout_ms: 500,
+            retries: 1,
+            timeout_retries: 0,
+            poll_interval_ms: 20,
+        });
+        let state = SharedHardwareState::default();
+        let mut service = HardwareService::native(&plan, selected, state.clone(), gpio_provider());
+        assert_eq!(service.remote_ready(), Ok(false));
+        service.start().unwrap();
+        let observed = await_hardware_condition(|| match model {
+            "RIG_MODEL_DUMMY" => {
+                service.remote_ready() == Ok(true) && service.statistics().service_cycles > 0
+            }
+            _ => service.remote_ready().is_err(),
+        });
+        let readiness = service.remote_ready();
+        service.stop().unwrap();
+        assert!(observed, "{model} worker reported {readiness:?}");
+        assert!(!state.remote_control().enabled);
+        assert!(!state.inputs().physical_ptt);
+        if model == "RIG_MODEL_DUMMY" {
+            assert_eq!(service.remote_ready(), Ok(false));
+        } else {
+            assert_ne!(service.remote_error(), 0);
+            assert_eq!(readiness, Err(service.remote_error()));
+        }
+    }
+}
