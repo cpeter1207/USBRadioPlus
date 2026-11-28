@@ -12,6 +12,15 @@ fn serial_settings() -> Value {
     }})
 }
 fn resolve(settings: &Value, carrier: u32, tone: u32) -> Result<Owner, String> {
+    resolve_with(settings, carrier, tone, |_| {})
+}
+
+fn resolve_with(
+    settings: &Value,
+    carrier: u32,
+    tone: u32,
+    configure: impl FnOnce(&mut UrpNativeStationConfig),
+) -> Result<Owner, String> {
     let mut raw = standalone_radio();
     raw.qualification.carrier_source = carrier;
     raw.qualification.subaudible_source = tone;
@@ -23,6 +32,7 @@ fn resolve(settings: &Value, carrier: u32, tone: u32) -> Result<Owner, String> {
             s.device_selection = 0;
             s.device_identifier = b"hw:3,0".as_ptr();
             s.device_identifier_length = 6;
+            configure(s);
         },
     )
     .map_err(|(_, field)| field)
@@ -104,4 +114,118 @@ fn keyboard_carrier_is_independent_of_serial_ptt_and_rejects_ambiguous_carrier()
     }
     settings["physical"]["serial"]["carrier"] = json!(1);
     assert_eq!(resolve(&settings, 7, 0).err().as_deref(), Some("serial"));
+}
+
+fn cm119_settings() -> Value {
+    json!({"physical":{"ordinary":{"audio_source":"cm119","ptt_source":"usb"},
+        "parallel_carrier_inverted":false,"parallel_ctcss_inverted":false}})
+}
+
+#[test]
+fn encoder_uses_an_assigned_output_with_matching_idle_polarity() {
+    for inverted in [false, true] {
+        let polarity = u32::from(inverted);
+        let mut usb = cm119_settings();
+        usb["physical"]["ordinary"]["external_encode_output"] = json!({"usb":1});
+        usb["physical"]["ordinary"]["external_encode_inverted"] = json!(inverted);
+        for (enabled, initial, clip, valid) in [
+            (1, polarity, 0, true),
+            (1, 1 - polarity, 0, false),
+            (0, 0, 0, false),
+            (1, polarity, 1, false),
+        ] {
+            let result = resolve_with(&usb, 0, 0, |s| {
+                s.gpio_output_enable_mask = enabled;
+                s.gpio_output_initial_mask = initial;
+                s.clip_led_mask = clip;
+            });
+            assert_eq!(
+                result.err().as_deref(),
+                (!valid).then_some("external_encode_output")
+            );
+        }
+
+        let mut parallel = cm119_settings();
+        parallel["physical"]["ordinary"]["external_encode_output"] = json!({"parallel":3});
+        parallel["physical"]["ordinary"]["external_encode_inverted"] = json!(inverted);
+        for (assignment, valid) in [
+            (Some("low"), !inverted),
+            (Some("high"), inverted),
+            (Some("push_to_talk"), false),
+            (None, false),
+        ] {
+            parallel["station"] = json!({"parallel_port":{
+                "output_assignments":["push_to_talk",assignment,null,null,null,null,null,null]}});
+            assert_eq!(
+                resolve(&parallel, 0, 0).err().as_deref(),
+                (!valid).then_some("external_encode_output")
+            );
+        }
+
+        let mut serial = serial_settings();
+        serial["physical"]["serial"]["outputs"] = json!(3);
+        serial["physical"]["serial"]["encoder"] = json!(2);
+        serial["physical"]["serial"]["idle"] = json!(2 * polarity);
+        serial["physical"]["ordinary"]["external_encode_inverted"] = json!(inverted);
+        for (mask, valid) in [(2, true), (1, false), (0, false)] {
+            serial["physical"]["ordinary"]["external_encode_output"] = json!({"serial":mask});
+            assert_eq!(
+                resolve(&serial, 0, 0).err().as_deref(),
+                (!valid).then_some("external_encode_output")
+            );
+        }
+    }
+}
+
+#[test]
+fn hamlib_ptt_validates_the_model_and_polling_limits_without_opening_a_rig() {
+    let mut settings = cm119_settings();
+    settings["physical"]["ordinary"] = json!({"audio_source":"alsa","ptt_source":"hamlib"});
+    settings["physical"]["hamlib"] = json!({"model":"RIG_MODEL_DUMMY","options":{},
+        "timeout_ms":100,"retries":10,"timeout_retries":100,"poll_interval_ms":40});
+    let owner = resolve(&settings, 0, 0).unwrap();
+    // SAFETY: this immutable native preparation remains borrowed only while its owner is live.
+    let request = unsafe { crate::native_configuration::prepared(owner.0) }.unwrap();
+    assert_eq!(
+        request.hardware.ordinary_ptt,
+        usbradioplus_station::OrdinaryPtt::Hamlib
+    );
+    assert_eq!(
+        request.hardware.hamlib_ptt.as_ref().unwrap().model,
+        "RIG_MODEL_DUMMY"
+    );
+    for (field, value) in [
+        ("model", json!("RIG_MODEL_MISSING")),
+        ("poll_interval_ms", json!(0)),
+        ("timeout_ms", json!(0)),
+        ("timeout_ms", json!(10001)),
+        ("retries", json!(11)),
+        ("timeout_retries", json!(101)),
+    ] {
+        let mut invalid = settings.clone();
+        invalid["physical"]["hamlib"][field] = value;
+        assert_eq!(resolve(&invalid, 0, 0).err().as_deref(), Some("hamlib_ptt"));
+    }
+}
+
+#[test]
+fn inverted_parallel_inputs_require_both_the_selected_source_and_the_assigned_pin() {
+    let mut settings = cm119_settings();
+    settings["physical"]["parallel_carrier_inverted"] = json!(true);
+    settings["physical"]["parallel_ctcss_inverted"] = json!(true);
+    for (carrier, tone, carrier_pin, tone_pin, valid) in [
+        (5, 4, Some("carrier"), Some("ctcss"), true),
+        (5, 0, Some("carrier"), Some("ctcss"), false),
+        (0, 4, Some("carrier"), Some("ctcss"), false),
+        (5, 4, None, Some("ctcss"), false),
+        (5, 4, Some("carrier"), None, false),
+        (5, 4, None, None, false),
+    ] {
+        settings["station"] =
+            json!({"parallel_port":{"input_assignments":[carrier_pin,tone_pin,null,null]}});
+        assert_eq!(
+            resolve(&settings, carrier, tone).err().as_deref(),
+            (!valid).then_some("parallel_input")
+        );
+    }
 }
