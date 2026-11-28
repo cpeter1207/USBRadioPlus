@@ -128,7 +128,11 @@ def test_coverage_gate_requires_production_line_and_branch_coverage():
     assert "--fail-under-line 100 --fail-under-branch 100" in makefile
     assert "$(MAKE) rust-coverage" in makefile
     assert "tools/validate_rust_coverage.py" in makefile
-    assert "--workspace --all-targets --locked --branch --json" in makefile
+    assert "show-env --branch --export-prefix" in makefile
+    assert "$(CARGO) build --locked -p usbradioplus-product" in makefile
+    assert 'URP_PRODUCT_DSO="$$CARGO_TARGET_DIR/debug/libusbradioplus_product.so"' in makefile
+    assert "$(CARGO) test --workspace --all-targets --locked" in makefile
+    assert "$(CARGO_LLVM_COV) report --branch --json" in makefile
     assert "--lcov" in makefile
     assert "coverage.lcov" in makefile
     validator = read("tools/validate_rust_coverage.py")

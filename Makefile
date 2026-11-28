@@ -473,17 +473,20 @@ coverage: $(RPCR_BUILD_DEP) $(RPTADV_RADIO_BUILD_DEP) $(RPTADV_SAMPLERATE_BUILD_
 # merges compiled copies by lexical function start, branch span, and occurrence.
 # Distinct same-span decisions stay separate; dedicated test modules are excluded.
 # Every production file branch span requires function metadata in the combined report.
-rust-coverage: $(PRODUCT_VERSIONED)
+rust-coverage: export RUSTUP_TOOLCHAIN := $(COVERAGE_TOOLCHAIN)
+rust-coverage: export CARGO_TARGET_DIR := $(abspath $(BUILD_DIR)/rust-coverage-target)
+rust-coverage: export CARGO_LLVM_COV_TARGET_DIR := $(abspath $(BUILD_DIR)/rust-coverage-target)
+rust-coverage:
 	mkdir -p $(BUILD_DIR)/coverage/rust
-	RUSTUP_TOOLCHAIN=$(COVERAGE_TOOLCHAIN) \
-		URP_PRODUCT_DSO="$(abspath $(PRODUCT_VERSIONED))" \
-		CARGO_LLVM_COV_TARGET_DIR="$(abspath $(BUILD_DIR)/rust-coverage-target)" \
-		$(CARGO_LLVM_COV) --workspace --all-targets --locked --branch --json \
-		--output-path $(BUILD_DIR)/coverage/rust/coverage.json
-	RUSTUP_TOOLCHAIN=$(COVERAGE_TOOLCHAIN) \
-		CARGO_LLVM_COV_TARGET_DIR="$(abspath $(BUILD_DIR)/rust-coverage-target)" \
-		$(CARGO_LLVM_COV) report --lcov \
-		--output-path $(BUILD_DIR)/coverage/rust/coverage.lcov
+	$(CARGO_LLVM_COV) show-env --branch --export-prefix > $(BUILD_DIR)/coverage/rust/env.sh
+	# The Asterisk tests load the product by path. Build its DSO with the same counters as the tests.
+	set -e; . "$(abspath $(BUILD_DIR)/coverage/rust/env.sh)"; \
+		$(CARGO_LLVM_COV) clean --workspace; \
+		$(CARGO) build --locked -p usbradioplus-product; \
+		URP_PRODUCT_DSO="$$CARGO_TARGET_DIR/debug/libusbradioplus_product.so" \
+			$(CARGO) test --workspace --all-targets --locked
+	$(CARGO_LLVM_COV) report --branch --json --output-path $(BUILD_DIR)/coverage/rust/coverage.json
+	$(CARGO_LLVM_COV) report --lcov --output-path $(BUILD_DIR)/coverage/rust/coverage.lcov
 	$(PYTHON) tools/validate_rust_coverage.py \
 		$(BUILD_DIR)/coverage/rust/coverage.json \
 		$(BUILD_DIR)/coverage/rust/coverage.lcov $(CURDIR)/rust
