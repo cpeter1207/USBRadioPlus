@@ -1801,12 +1801,15 @@ const UrpPreparationDescriptor *usbradioplus_preparation_descriptor(void);
 #define URP_NATIVE_PHYSICAL_PREPARATION_ABI_VERSION 1U
 
 /** Same table layout as preparation1, with exact identity usbradioplus.physical-preparation1.
- * The caller supplies the required physical DTO. No device access occurs during prepare. */
+ * The caller supplies the required physical DTO. No device access occurs during prepare.
+ * @return Pointer to the immutable physical station preparation descriptor. */
 const UrpPreparationDescriptor *usbradioplus_physical_preparation_descriptor(void);
 
-/** Get the independent prepared station ownership capability from this product module. */
+/** Get the independent prepared station ownership capability from this product module.
+ * @return Pointer to the product module's immutable station ownership descriptor. */
 const UrpStationOwnershipDescriptor *usbradioplus_station_ownership_descriptor(void);
-/** Defined by the Asterisk adapter DSO. Pin that DSO while using this table. */
+/** Defined by the Asterisk adapter DSO. Pin that DSO while using this table.
+ * @return Pointer to the adapter module's immutable station binding descriptor. */
 const UrpAstStationBindingDescriptor *usbradioplus_asterisk_station_binding_descriptor(void);
 
 /** Return the independent peer-role preparation descriptor.
