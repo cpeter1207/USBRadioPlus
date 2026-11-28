@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.0~alpha39 - Unreleased
+
+- Prepare actuator-free speaker stations with RX-only keyboard carrier and radio alpha14 speaker routing.
+
 ## 0.1.0~alpha38 - Unreleased
 
 - Add independently sized station ownership and Asterisk station binding descriptors for typed physical radio reservations, live updates and rollback.

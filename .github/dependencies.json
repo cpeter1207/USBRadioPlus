@@ -1,7 +1,7 @@
 [
   {
     "repository": "librptadvradio",
-    "sha": "83c715249516b176fca0297bffb2b145e98c8d27",
+    "sha": "9447081cccb62c4a46e53e174be56777b255c870",
     "packages": ["librptadvradio5", "librptadvradio-dev"]
   },
   {

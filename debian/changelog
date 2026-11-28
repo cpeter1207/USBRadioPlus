@@ -1,3 +1,10 @@
+usbradioplus (0.1.0~alpha39-1) UNRELEASED; urgency=medium
+
+  * Prepare actuator-free ordinary stations and require the alpha14 radio
+    renderer for speaker programme independent of physical PTT.
+
+ -- codex <codex@localhost>  Sat, 28 Nov 2026 18:40:00 +0000
+
 usbradioplus (0.1.0~alpha38-1) UNRELEASED; urgency=medium
 
   * Export checked station ownership from product SONAME 1 and typed station
