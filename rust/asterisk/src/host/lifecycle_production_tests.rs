@@ -535,6 +535,10 @@ fn typed_station_lifecycle(fixture_kind: u32) {
         request.prepared = source;
         assert_eq!(ops.prepare.unwrap()(&request, &mut candidate), 0);
         (*manifest.product).native_configuration_destroy.unwrap()(source);
+        assert_eq!(
+            ops.stage.unwrap()(owner.cast(), candidate),
+            URP_AST_NOT_READY
+        );
         product_support::station_audio_clock(true);
         product_support::set_start_levels([750, 795, 245]);
         if fixture_kind == 1 {
@@ -628,7 +632,33 @@ fn typed_station_lifecycle(fixture_kind: u32) {
                 std::thread::sleep(std::time::Duration::from_millis(2));
             }
         };
+        if fixture_kind == 0 {
+            let stage = ops.stage.unwrap();
+            let finish = ops.finish.unwrap();
+            assert_eq!(stage(owner.cast(), plan), crate::URP_AST_INVALID_ARGUMENT);
+            assert_eq!(stage(owner.cast(), candidate), 2);
+            assert_eq!(finish(owner.cast(), 1), URP_AST_NOT_READY);
+
+            // A separate ticket and different content under the pending ticket are both busy.
+            assert_eq!(
+                urp_test_physical_station(manifest.product, 0, 0, fixture_kind, &mut source),
+                0
+            );
+            for identity in [54, 52] {
+                request.candidate_identity = identity;
+                request.prepared = source;
+                let mut conflict = ptr::null_mut();
+                assert_eq!(ops.prepare.unwrap()(&request, &mut conflict), 0);
+                assert_eq!(stage(owner.cast(), conflict), URP_AST_CHANNEL_BUSY);
+                ops.release.unwrap()(conflict);
+            }
+            (*manifest.product).native_configuration_destroy.unwrap()(source);
+            assert_eq!(poll(&mut || finish(owner.cast(), 0)), 0);
+            assert_eq!(receive_policy(), (0, 0));
+            assert_eq!(finish(owner.cast(), 1), URP_AST_NOT_READY);
+        }
         assert_eq!(poll(&mut || ops.stage.unwrap()(owner.cast(), candidate)), 0);
+        assert_eq!(ops.stage.unwrap()(owner.cast(), candidate), 0);
         assert_eq!(poll(&mut || ops.finish.unwrap()(owner.cast(), 1)), 0);
         assert_eq!(receive_policy(), (2, 7680));
         // A later unrelated port fails. Reverse through the explicit original preparation
