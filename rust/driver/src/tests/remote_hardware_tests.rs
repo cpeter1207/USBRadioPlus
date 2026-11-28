@@ -431,3 +431,83 @@ fn remote_wiring_uses_available_parallel_qualifiers_and_rejects_missing_carriers
         "RTX must own the parallel PTT transaction"
     );
 }
+
+#[test]
+fn remote_serial_wiring_requires_each_assigned_line_and_preserves_encoder_polarity() {
+    use usbradioplus_core::RemoteEncoderOutput;
+    let mut config = configuration();
+    config.ptt_source = Some("serial".into());
+    config.cor_source = Some("serial".into());
+    config.external_encode_output = Some(RemoteEncoderOutput::Serial(2));
+    config.external_encode_inverted = true;
+    let mut plan = plan();
+    plan.cm119 = None;
+    let select = |config: &ResolvedRemoteConfiguration, plan: &HardwarePlan| {
+        RemotePhysicalWiring::select(
+            config,
+            plan,
+            CarrierSource::Dsp,
+            SubaudibleSource::External,
+            &[],
+        )
+    };
+    assert!(matches!(
+        select(&config, &plan),
+        Err(RemoteRequestError::Rejected(-6))
+    ));
+    let serial = usbradioplus_station::SerialPlan {
+        port: usbradioplus_gpio::SerialConfig {
+            path: "/dev/ttyS0".into(),
+            baud: 9600,
+            data_bits: 8,
+            parity: 0,
+            stop_half_bits: 2,
+            outputs: 3,
+            idle: 2,
+        },
+        ptt: 1,
+        encoder: 2,
+        carrier: 1,
+        tone: 2,
+        carrier_inverted: false,
+        tone_inverted: false,
+    };
+    plan.serial = Some(serial.clone());
+    let wiring = select(&config, &plan).unwrap();
+    assert_eq!(wiring.ptt, RemotePttSource::Serial);
+    assert_eq!(wiring.carrier, CarrierSource::External);
+    assert!(!wiring.rig_carrier);
+    assert_eq!(wiring.external_decode, SubaudibleSource::External);
+    assert_eq!(
+        wiring.external_encode,
+        Some(ExternalEncoder {
+            bank: EncoderBank::Serial,
+            mask: 2,
+            inverted: true,
+        })
+    );
+    for mask in [0, 1] {
+        config.external_encode_output = Some(RemoteEncoderOutput::Serial(mask));
+        assert!(matches!(
+            select(&config, &plan),
+            Err(RemoteRequestError::Rejected(-6))
+        ));
+    }
+    config.external_encode_output = Some(RemoteEncoderOutput::Serial(2));
+    for (ptt, carrier) in [(0, 1), (1, 0)] {
+        plan.serial = Some(usbradioplus_station::SerialPlan {
+            ptt,
+            carrier,
+            ..serial.clone()
+        });
+        assert!(matches!(
+            select(&config, &plan),
+            Err(RemoteRequestError::Rejected(-6))
+        ));
+    }
+    plan.serial = Some(usbradioplus_station::SerialPlan { tone: 0, ..serial });
+    assert_eq!(
+        select(&config, &plan).unwrap().external_decode,
+        SubaudibleSource::Disabled
+    );
+}
