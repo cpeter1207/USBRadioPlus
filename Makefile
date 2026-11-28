@@ -387,8 +387,8 @@ validate-release:
 
 lint:
 	$(CARGO) fmt --all --check
-	$(RUFF) check tests_py tests_docs tools
-	$(RUFF) format --check tests_py tests_docs tools
+	$(RUFF) check tests_py tests_docs tools tests/run_physical_fixtures.py
+	$(RUFF) format --check tests_py tests_docs tools tests/run_physical_fixtures.py
 	$(CLANG_FORMAT) --dry-run --Werror \
 		$(CHANNEL_SOURCE) $(ASTERISK_ADAPTER_HEADER) $(PRODUCT_HEADER) \
 		rust/asterisk/src/host/tests/variadic.c \
@@ -479,12 +479,16 @@ rust-coverage: export CARGO_LLVM_COV_TARGET_DIR := $(abspath $(BUILD_DIR)/rust-c
 rust-coverage:
 	mkdir -p $(BUILD_DIR)/coverage/rust
 	$(CARGO_LLVM_COV) show-env --branch --export-prefix > $(BUILD_DIR)/coverage/rust/env.sh
+	$(CC) -std=gnu11 -Wall -Wextra -Werror -shared -fPIC tests/fixtures/modem_ioctl.c \
+		-ldl -o $(BUILD_DIR)/coverage/rust/modem_ioctl.so
 	# The Asterisk tests load the product by path. Build its DSO with the same counters as the tests.
 	set -e; . "$(abspath $(BUILD_DIR)/coverage/rust/env.sh)"; \
 		$(CARGO_LLVM_COV) clean --workspace; \
 		$(CARGO) build --locked -p usbradioplus-product; \
 		URP_PRODUCT_DSO="$$CARGO_TARGET_DIR/debug/libusbradioplus_product.so" \
-			$(CARGO) test --workspace --all-targets --locked
+			$(CARGO) test --workspace --all-targets --locked; \
+		$(PYTHON) tests/run_physical_fixtures.py "$(CARGO)" "$(abspath $(BUILD_DIR)/coverage/rust/modem_ioctl.so)" \
+			"$(RPTADV_RADIO_LIBS)" "$(shell $(PKG_CONFIG) --variable=libdir rptadv_gpio_adapter)/librptadv_gpio_adapter.so.1"
 	$(CARGO_LLVM_COV) report --branch --json --output-path $(BUILD_DIR)/coverage/rust/coverage.json
 	$(CARGO_LLVM_COV) report --lcov --output-path $(BUILD_DIR)/coverage/rust/coverage.lcov
 	$(PYTHON) tools/validate_rust_coverage.py \
