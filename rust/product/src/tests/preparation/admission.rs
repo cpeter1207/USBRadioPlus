@@ -291,8 +291,8 @@ fn physical_chip_polarity_updates_on_one_stream_and_requires_fresh_input() {
         let saved = prepare(normal);
         let alternate = prepare(inverted);
         let callbacks = direct_callbacks();
-        // SAFETY: the linked radio DSO and its descriptor outlive the station.
         let providers = UrpAstProviderManifest {
+            // SAFETY: the linked radio DSO retains its immutable descriptor for the process lifetime.
             radio: unsafe { rptadv_radio_descriptor() },
             ..fixture::manifest()
         };
