@@ -4206,10 +4206,6 @@ fn service_native_with_rig(
         let (cm119, stats) = active_chip.unwrap_or_default();
         hardware_inputs(cm119, worker.parallel.as_ref(), bank, stats)
     });
-    inputs.observe_inverted_cm119(
-        worker.selected.inverted_cm119,
-        active_chip.map(|(input, _)| [input.cor_active, input.ctcss_active]),
-    );
     let healthy = chip_ready && bank_ready && failure.is_none();
     let allow_key = healthy && !devices.serial_interlocked;
     if let Some(device) = &devices.cm119 {

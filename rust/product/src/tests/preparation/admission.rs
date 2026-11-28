@@ -262,53 +262,123 @@ fn physical_descriptor_checks_request_size_version_and_initializes_failures() {
 }
 
 #[test]
-fn physical_inverted_chip_receive_requires_live_acquisition() {
-    use usbradioplus_radio::{RadioProvider, SessionPorts};
-    let settings = br#"{"physical":{"ordinary":{"audio_source":"cm119","ptt_source":"usb"},"parallel_carrier_inverted":false,"parallel_ctcss_inverted":false}}"#;
-    for (carrier, tone) in [(4, 0), (8, 2)] {
-        let mut raw = standalone_radio();
-        raw.qualification.carrier_source = carrier;
-        raw.qualification.subaudible_source = tone;
-        let owner = prepare_with(
-            crate::usbradioplus_physical_preparation_descriptor(),
-            &raw,
-            settings,
-            |_| {},
-        )
-        .unwrap();
-        // SAFETY: the typed candidate and linked radio descriptor remain live through the callback.
-        let (request, provider) = unsafe {
-            (
-                crate::native_configuration::prepared(owner.0).unwrap(),
-                RadioProvider::from_raw_descriptor(rptadv_radio_descriptor()).unwrap(),
-            )
-        };
-        let (mut rx, _, _) = provider
-            .prepare(&request.radio, SessionPorts::default())
-            .unwrap()
-            .split();
-        let state = usbradioplus_station::SharedHardwareState::default();
-        let first = rx
-            .process(&[0.; 1920], &mut [0.; 960], state.receive_controls())
-            .unwrap();
-        assert!(
-            !first.receiver_keyed,
-            "receiver keyed before its first physical sample"
-        );
-        for online in [false, true, false, true] {
-            let mut inputs = usbradioplus_station::HardwareInputs::default();
-            inputs.observe_inverted_cm119(
-                request.hardware.inverted_cm119,
-                online.then_some([false, false]),
-            );
-            state.publish_sampled_inputs(inputs, std::time::Instant::now());
-            let controls = state.receive_controls();
-            let r = rx.process(&[0.; 1920], &mut [0.; 960], controls).unwrap();
-            assert_eq!(
-                r.receiver_keyed, online,
-                "carrier {carrier}, tone {tone}, online {online}"
-            );
+fn physical_chip_polarity_updates_on_one_stream_and_requires_fresh_input() {
+    use std::time::{Duration, Instant};
+    use usbradioplus_station::HardwareInputs;
+
+    struct Running(*mut c_void);
+    impl Drop for Running {
+        fn drop(&mut self) {
+            // SAFETY: this fixture owns the station until its callbacks have stopped.
+            unsafe { crate::native::destroy(self.0) };
+            fixture::periodic_audio(false);
+            fixture::exclusive_audio(false);
         }
+    }
+    let _guard = PROVIDER_TEST_LOCK
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    fixture::clear_failure();
+    let settings = br#"{"physical":{"ordinary":{"audio_source":"cm119","ptt_source":"usb"},"parallel_carrier_inverted":false,"parallel_ctcss_inverted":false}}"#;
+    let descriptor = crate::usbradioplus_physical_preparation_descriptor();
+    for (normal, inverted) in [((3, 0), (4, 0)), ((8, 1), (8, 2))] {
+        let prepare = |(carrier, tone)| {
+            let mut raw = standalone_radio();
+            raw.qualification.carrier_source = carrier;
+            raw.qualification.subaudible_source = tone;
+            prepare_with(descriptor, &raw, settings, |_| {}).unwrap()
+        };
+        let saved = prepare(normal);
+        let alternate = prepare(inverted);
+        let callbacks = direct_callbacks();
+        // SAFETY: the linked radio DSO and its descriptor outlive the station.
+        let providers = UrpAstProviderManifest {
+            radio: unsafe { rptadv_radio_descriptor() },
+            ..fixture::manifest()
+        };
+        let mut args = UrpNativeCreateArgs {
+            struct_size: size_of::<UrpNativeCreateArgs>() as u32,
+            abi_version: 1,
+            config: ptr::null(),
+            providers: &providers,
+            callbacks: &callbacks,
+            generation_id: 1,
+            maximum_frames: 960,
+        };
+        let mut handle = ptr::null_mut();
+        fixture::exclusive_audio(true);
+        fixture::periodic_audio(true);
+        // SAFETY: this fixture owns all physical preparations, callbacks and native handle.
+        let (running, state) = unsafe {
+            assert_eq!(((*descriptor).create)(saved.0, &args, &mut handle), 0);
+            let running = Running(handle);
+            // Isolate acquisition timing from the device-control thread.
+            (running, crate::native::start_fixture_audio(handle))
+        };
+        let check = |expected: bool, phase| {
+            let initial = state.callback_statistics().receive_calls;
+            let deadline = Instant::now() + Duration::from_secs(2);
+            while state.callback_statistics().receive_calls < initial + 2 {
+                assert!(Instant::now() < deadline, "RX callback missing at {phase}");
+                std::thread::yield_now();
+            }
+            assert_eq!(
+                state.remote_activity().local_receiving,
+                expected,
+                "{normal:?}: {phase}"
+            );
+        };
+        let publish = |level, online| {
+            let pins = HardwareInputs {
+                carrier: level,
+                subaudible: level,
+                ..Default::default()
+            };
+            state.publish_sampled_banks(pins, Instant::now(), online, true);
+        };
+        let mut update = |owner: &Owner| {
+            let mut token = ptr::null_mut();
+            args.generation_id += 1;
+            // SAFETY: the station and matched preparations remain owned across all callbacks.
+            unsafe {
+                assert_eq!(
+                    ((*descriptor).prepare_update)(running.0, owner.0, &args, &mut token),
+                    0
+                );
+                assert_eq!(crate::native::begin_update(running.0, token), 0);
+                crate::native::destroy_update(token);
+                wait_for_native_update(|| crate::native::accept_update(running.0));
+                wait_for_native_update(|| crate::native::finish_update(running.0, 1));
+            }
+        };
+        check(false, "cold normal");
+        update(&alternate);
+        check(false, "cold inverted");
+        publish(false, true);
+        check(true, "fresh low inverted");
+        std::thread::sleep(Duration::from_millis(125));
+        check(false, "expired low inverted");
+        publish(false, false);
+        check(false, "chip offline, parallel online");
+        publish(true, true);
+        check(false, "fresh high inverted");
+        update(&saved);
+        publish(true, true);
+        check(true, "fresh high restored normal");
+        publish(false, true);
+        check(false, "fresh low restored normal");
+        if normal == (3, 0) {
+            let dsp = prepare((1, 0));
+            update(&dsp);
+            update(&alternate);
+            publish(true, true);
+            check(false, "DSP to active-low USB on a high pin");
+            update(&dsp);
+            update(&saved);
+            publish(true, true);
+            check(true, "DSP to active-high USB on a high pin");
+        }
+        assert_eq!(fixture::audio_lifecycle(), (1, 0));
     }
 }
 

@@ -191,6 +191,16 @@ impl NativeStation {
     }
 }
 
+#[cfg(test)]
+pub(crate) unsafe fn start_fixture_audio(
+    handle: *mut c_void,
+) -> usbradioplus_station::SharedHardwareState {
+    // SAFETY: the fixture owns the created station and serializes native control calls.
+    let station = unsafe { handle.cast::<NativeStation>().as_mut().unwrap() };
+    station.runtime.start().unwrap();
+    station.runtime.hardware_state()
+}
+
 pub(super) unsafe fn site_service<'a>(handle: *mut c_void) -> Result<&'a HardwareService, Status> {
     // SAFETY: the synchronous caller owns a live native station and serializes control.
     unsafe { handle.cast::<NativeStation>().as_ref() }

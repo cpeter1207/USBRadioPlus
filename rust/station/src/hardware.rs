@@ -96,8 +96,6 @@ impl fmt::Debug for HamlibPttPlan {
 /// Immutable requests needed before one channel opens physical hardware.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct HardwarePlan {
-    /// Ordinary typed carrier and tone normalized only after a healthy CM119 sample.
-    pub inverted_cm119: [bool; 2],
     /// Exact or automatic request for the channel's single USB audio device.
     pub audio_selector: DeviceSelector,
     /// Extra capture latency requested from PortAudio, in milliseconds.
@@ -161,8 +159,6 @@ pub struct ParallelPlan {
 /// Audio and CM119 requests bound to one canonical selected USB device.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct SelectedHardwarePlan {
-    /// Ordinary typed carrier and tone normalized only after a healthy CM119 sample.
-    pub inverted_cm119: [bool; 2],
     /// Ordinary encoder wired to this stopped station.
     pub ordinary_encoder: Option<(usbradioplus_core::RemoteEncoderOutput, bool)>,
     /// Selected dedicated modem owner and input roles.
@@ -274,7 +270,6 @@ impl HardwarePlan {
             })
             .transpose()?;
         Ok(SelectedHardwarePlan {
-            inverted_cm119: self.inverted_cm119,
             ordinary_encoder: self.ordinary_encoder,
             serial: self.serial.clone(),
             keyboard: self.keyboard.clone(),
@@ -317,7 +312,6 @@ pub fn hardware_plan(channel: &ChannelConfiguration) -> HardwarePlan {
     let clip_led_mask = hardware.clip_led_gpio.map_or(0, |pin| 1 << (pin - 1)) & output_enable_mask;
 
     HardwarePlan {
-        inverted_cm119: [false; 2],
         audio_selector: DeviceSelector {
             policy: if exact {
                 SelectionPolicy::Exact
