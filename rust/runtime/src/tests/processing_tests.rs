@@ -2107,8 +2107,8 @@ fn setup_errors_remain_specific_and_human_readable() {
 
 #[test]
 fn real_receive_graph_applies_gain_after_limiting_and_protects_float_output() {
-    // SAFETY: the linked provider and its code outlive all prepared graphs.
     let provider =
+        // SAFETY: the linked provider and its code outlive all prepared graphs.
         unsafe { GraphProvider::from_raw_descriptor(rptadv_ffmpeg_adapter_descriptor()) }.unwrap();
     let factory =
         NativeProcessingFactory::new_explicit(provider, None, "/unused/agc.so", 960).unwrap();
