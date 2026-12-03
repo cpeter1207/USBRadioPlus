@@ -3121,16 +3121,14 @@ fn direct_metadata_protects_only_the_block_that_requested_original_timing() {
         (CALLBACK_FAILED, None),
     ] {
         // SAFETY: the stopped runtime lends an exact stereo span to its sole owner.
-        assert_eq!(
-            unsafe {
-                transmit_callback(
-                    runtime._transmit_context.get().cast(),
-                    output.as_mut_ptr(),
-                    4,
-                )
-            },
-            status
-        );
+        let result = unsafe {
+            transmit_callback(
+                runtime._transmit_context.get().cast(),
+                output.as_mut_ptr(),
+                4,
+            )
+        };
+        assert_eq!(result, status);
         if let Some(protected) = protected {
             assert_eq!(PROGRAM_PRESERVE_TIMING.get(), protected);
             assert_eq!(output, [-0.375; 8]);
