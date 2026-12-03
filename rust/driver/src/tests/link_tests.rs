@@ -72,8 +72,8 @@ fn native_and_asl_links_forward_real_buffering_without_promoting_warmup_to_progr
 
 #[test]
 fn real_link_output_applies_gain_after_limiting_and_bounds_float_and_signed_pcm() {
-    // SAFETY: the linked provider and descriptor outlive all of these serial graphs.
     let provider =
+        // SAFETY: the linked provider and descriptor outlive all of these serial graphs.
         unsafe { GraphProvider::from_raw_descriptor(rptadv_ffmpeg_adapter_descriptor()) }.unwrap();
     let factory = LinkProcessingFactory::new(
         provider,
