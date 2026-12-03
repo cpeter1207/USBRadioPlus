@@ -5,6 +5,8 @@
 - Carry protected transmitter timing from the controller with direct callback ABI 7.
 - Require radio alpha15 to preserve controller telemetry at its original rate after TX settle.
 - Prepare actuator-free speaker stations with RX-only keyboard carrier and independent speaker routing.
+- Apply USB carrier and tone polarity changes on the active stream while keeping missing input inactive.
+- Offer project-owned code under GPL-2.0-or-later.
 
 ## 0.1.0~alpha38 - Unreleased
 

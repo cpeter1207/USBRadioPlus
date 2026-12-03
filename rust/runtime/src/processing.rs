@@ -1239,9 +1239,7 @@ unsafe extern "C" fn metered_graph_process(
     }
     if let Some(guard) = &stage.receive_headroom {
         // SAFETY: the graph validated the writable span and the serial RX callback owns its guard.
-        unsafe {
-            (&mut *guard.get()).apply(slice::from_raw_parts_mut(output, frame_count as usize))
-        };
+        unsafe { (*guard.get()).apply(slice::from_raw_parts_mut(output, frame_count as usize)) };
     }
     // SAFETY: successful graph processing validated this exact output span;
     // its final handoff mix is complete and the corresponding serial callback exclusively owns the meter.

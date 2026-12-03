@@ -51,8 +51,9 @@ must use the matching header, verify the returned record size and ABI version,
 and retain the provider while an observer is live. rpt_advanced alpha21 is the
 matching standalone consumer. SDK alpha31 adds Earshot receive VAD with
 Off, Kerchunk filter, and On modes, retaining speech onset in the existing
-PCM delay line. It requires radio ABI 5 and direct callback ABI 7;
-rpt_advanced alpha22 is its matching standalone consumer.
+PCM delay line. It requires radio ABI 5 and direct callback ABI 6;
+rpt_advanced alpha22 is its matching standalone consumer. SDK alpha39 adds
+protected transmitter timing with direct callback ABI 7 and radio alpha15.
 
 This is alpha software. Test it on a non-critical node, retain a working
 `chan_usbradio` installation for rollback, and verify radio levels and deviation
