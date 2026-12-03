@@ -750,7 +750,11 @@ typedef struct UrpProgrammeFenceBinding {
 } UrpProgrammeFenceBinding;
 
 /** Exact native PCM/metadata callback contract shared by every host adapter. */
-#define URP_AST_DIRECT_CALLBACKS_ABI_VERSION 6U
+#define URP_AST_DIRECT_CALLBACKS_ABI_VERSION 7U
+/** Metadata reports linked traffic before controller muting. */
+#define URP_AST_DIRECT_TX_LINKED 1U
+/** Metadata protects the current programme block from TX settle catch-up. */
+#define URP_AST_DIRECT_TX_PRESERVE_TIMING 2U
 
 /** Borrowed exact-frame native callbacks, independent of Asterisk frame queues. */
 typedef struct UrpAstDirectCallbacks {
@@ -759,7 +763,7 @@ typedef struct UrpAstDirectCallbacks {
 	 */
 	uint32_t struct_size;
 	/**
-	 * Exact direct-callback contract version, currently six.
+	 * Exact direct-callback contract version, currently seven.
 	 */
 	uint32_t abi_version;
 	/**
@@ -783,9 +787,11 @@ typedef struct UrpAstDirectCallbacks {
 	 */
 	uint32_t accepted_abi_version;
 	/** TX-owner metadata exchange. Controls: remote enabled1, RX permitted2,
-	 * TX permitted4, non-FM8, unqualified local open16. Output is zero/one linked-source
-	 * activity before controller muting. Required only for a configured remote-base
-	 * composition. */
+	 * TX permitted4, non-FM8, unqualified local open16. Output flags: linked-source
+	 * activity before controller muting (URP_AST_DIRECT_TX_LINKED) and preserve timing
+	 * through TX settle for the current PCM block (URP_AST_DIRECT_TX_PRESERVE_TIMING).
+	 * The latter is read after rendering that block.
+	 * Required only for a configured remote-base composition. */
 	int (*metadata)(void *, uint32_t, uint32_t *);
 } UrpAstDirectCallbacks;
 

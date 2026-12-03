@@ -1217,15 +1217,16 @@ unsafe extern "C" fn receive_callback(
 unsafe fn exchange_remote_metadata(
     callbacks: crate::DirectCallbacks,
     control: RemoteRadioControl,
-) -> Result<bool, ()> {
+) -> Result<u32, ()> {
     let Some(metadata) = callbacks.metadata else {
-        return Ok(false);
+        return Ok(0);
     };
-    let mut linked = 0;
+    let mut flags = 0;
     // SAFETY: the caller retains this endpoint and invokes it on its serial TX owner.
-    let result = unsafe { metadata(callbacks.transmit_context, control.flags(), &mut linked) };
-    if result == CALLBACK_OK && linked <= 1 {
-        Ok(linked != 0)
+    let result = unsafe { metadata(callbacks.transmit_context, control.flags(), &mut flags) };
+    let permitted = crate::DirectCallbacks::TX_LINKED | crate::DirectCallbacks::TX_PRESERVE_TIMING;
+    if result == CALLBACK_OK && flags & !permitted == 0 {
+        Ok(flags)
     } else {
         Err(())
     }
@@ -1289,6 +1290,7 @@ unsafe extern "C" fn transmit_callback(
         mono.fill(0.0);
         let mut keyed = 0;
         let mut ctcss_enabled = 0;
+        let mut preserve_timing = false;
         let remote = context.hardware.remote_control();
         // SAFETY: the retained metadata endpoint belongs to this same serial TX owner.
         let before = unsafe { exchange_remote_metadata(direct, remote) };
@@ -1322,7 +1324,9 @@ unsafe extern "C" fn transmit_callback(
                 return CALLBACK_FAILED;
             }
         } else {
-            linked_activity = after.unwrap_or(false);
+            let flags = after.unwrap_or(0);
+            linked_activity = flags & crate::DirectCallbacks::TX_LINKED != 0;
+            preserve_timing = flags & crate::DirectCallbacks::TX_PRESERVE_TIMING != 0;
             // A manual tuner key owns its CTCSS intent even while the ordinary
             // controller is idle. Explicit inhibition still wins over both keys.
             controls.ctcss_inhibit |= ctcss_enabled == 0 && !controls.external_ptt_request;
@@ -1332,7 +1336,7 @@ unsafe extern "C" fn transmit_callback(
         if remote.enabled && !remote.transmit_permitted {
             mono.fill(0.0);
         }
-        station.stage_direct(mono);
+        station.stage_direct(mono, preserve_timing);
         // The direct source is already staged for this hardware callback, so no
         // Asterisk playout admission is needed (including during signaling tails).
         controls.render_admitted = true;
@@ -1347,10 +1351,13 @@ unsafe extern "C" fn transmit_callback(
     if remote.enabled && !remote.transmit_permitted {
         context.remote_burst_admitted = false;
         controls.external_ptt_request = false;
+        controls.physical_ptt_applied = false;
         controls.calibrated_test_tone = false;
         controls.forced_ctcss_tenths_hz = 0;
         controls.ctcss_inhibit = true;
-        controls.render_admitted = true;
+        // Discard queued programme when remote TX admission is explicitly
+        // withdrawn. An ordinary source unkey leaves this callback admitted.
+        controls.render_admitted = false;
     } else if controls.external_ptt_request || !remote.enabled {
         context.remote_burst_admitted = true;
     }

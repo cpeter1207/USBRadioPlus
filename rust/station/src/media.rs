@@ -82,7 +82,7 @@ impl DirectReceiveMetadata {
 pub struct DirectCallbacks {
     /// Exact byte size of this descriptor.
     pub struct_size: u32,
-    /// Exact direct-callback contract version, currently six.
+    /// Exact direct-callback contract version, currently seven.
     pub abi_version: u32,
     /// Borrowed receive context, valid until synchronous stream shutdown.
     pub receive_context: *mut c_void,
@@ -98,8 +98,10 @@ pub struct DirectCallbacks {
     /// Host writes the accepted version only after successful synchronous retention.
     pub accepted_abi_version: u32,
     /// Optional TX-owner metadata exchange. Input flags: remote enabled1,
-    /// receive permitted2, transmit permitted4, non-FM8, local unqualified open16. Output is zero/one
-    /// linked-source activity before controller muting, including buffered tails.
+    /// receive permitted2, transmit permitted4, non-FM8, local unqualified open16.
+    /// Output flags: linked-source activity before muting (bit 0, including buffered
+    /// tails), and preserve the current block's timing through TX settle (bit 1).
+    /// Only the exchange after PCM rendering applies to that block.
     pub metadata: Option<unsafe extern "C" fn(*mut c_void, u32, *mut u32) -> c_int>,
 }
 
@@ -111,8 +113,12 @@ unsafe impl Send for DirectCallbacks {}
 unsafe impl Sync for DirectCallbacks {}
 
 impl DirectCallbacks {
-    /// Exact direct-callback contract including separate PTT and CTCSS outputs.
-    pub const ABI_VERSION: u32 = 6;
+    /// Exact direct-callback contract including protected timing and keying outputs.
+    pub const ABI_VERSION: u32 = 7;
+    /// Metadata reports linked traffic before controller muting.
+    pub const TX_LINKED: u32 = 1;
+    /// Metadata protects the current programme block from catch-up.
+    pub const TX_PRESERVE_TIMING: u32 = 2;
 
     /// Validate the exact initial-alpha boundary before copying callback pointers.
     #[must_use]
@@ -393,11 +399,11 @@ impl StationTransmit {
         &self._resources.processing
     }
 
-    pub(crate) fn stage_direct(&mut self, samples: &[f32]) {
+    pub(crate) fn stage_direct(&mut self, samples: &[f32], preserve_timing: bool) {
         // SAFETY: this sole TX owner stages before invoking radio.render(). The
         // separate source cell is shared; the borrowed consumer is never accessed.
         unsafe {
-            self.program.stage(samples);
+            self.program.stage(samples, preserve_timing);
         }
     }
 

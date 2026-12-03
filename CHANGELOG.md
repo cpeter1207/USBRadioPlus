@@ -1,8 +1,14 @@
 # Changelog
 
+## 0.1.0~alpha39 - Unreleased
+
+- Carry protected transmitter timing from the controller with direct callback ABI 7.
+- Require radio alpha15 to preserve controller telemetry at its original rate after TX settle.
+
 ## 0.1.0~alpha38 - Unreleased
 
 - Add independently sized station ownership and Asterisk station binding descriptors for typed physical radio reservations, live updates and rollback.
+- Require radio core alpha14 for actuator-free speaker rendering.
 
 ## 0.1.0~alpha37 - Unreleased
 

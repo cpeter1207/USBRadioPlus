@@ -41,8 +41,8 @@ use usbradioplus_core::radio_control::{
 };
 use usbradioplus_gpio::{
     Cm119Device, Cm119Inputs, Cm119Outputs, Cm119Pulse, Cm119Statistics, EepromImage, GpioAdapter,
-    GpioError, ParallelDevice, ParallelInputs, ParallelOutputs, ParallelPulse, ParallelRtx,
-    ParallelStatistics,
+    GpioError, ParallelDevice, ParallelInputs, ParallelOutputs, ParallelPulse, ParallelRbi1,
+    ParallelRtx, ParallelStatistics,
 };
 use usbradioplus_radio::RadioProvider;
 use usbradioplus_runtime::NativeProcessingFactory;
@@ -62,6 +62,7 @@ const CONTROL_TICK_MILLISECONDS: u32 = 100;
 const CONTROL_RESPONSE_TIMEOUT: Duration = Duration::from_secs(2);
 const CLIP_LED_HOLD: Duration = Duration::from_millis(500);
 const PARALLEL_BINARY_MASK: u8 = 0xf0;
+const PARALLEL_RBI1_CONTROL_MASK: u8 = 0x03;
 const PARALLEL_RTX_CONTROL_MASK: u8 = 0x1f;
 const PARALLEL_RTX_TRANSMIT_MASK: u8 = 0x08;
 const PARALLEL_RTX_POWER_MASK: u8 = 0x10;
@@ -3421,6 +3422,30 @@ impl OutputState {
             .set_binary_channel(channel)
             .map_err(|source| ServiceFailure(HardwareOperation::SelectChannel, source))?;
         self.parallel = (self.parallel | PARALLEL_BINARY_MASK) & !(channel << 4);
+        Ok(())
+    }
+
+    fn program_rbi1(
+        &mut self,
+        settings: ParallelRbi1,
+        devices: &mut ServiceDevices,
+    ) -> Result<(), ServiceFailure> {
+        let unavailable = || {
+            ServiceFailure(
+                HardwareOperation::ProgramRemoteRadio,
+                GpioError::Unsupported,
+            )
+        };
+        if !self.site[1].reserve(u32::from(PARALLEL_RBI1_CONTROL_MASK)) {
+            return Err(unavailable());
+        }
+        devices
+            .parallel
+            .as_mut()
+            .ok_or_else(unavailable)?
+            .program_rbi1(settings)
+            .map_err(|source| ServiceFailure(HardwareOperation::ProgramRemoteRadio, source))?;
+        self.parallel &= !PARALLEL_RBI1_CONTROL_MASK;
         Ok(())
     }
 

@@ -39,8 +39,9 @@ The corresponding build packages are `librate-adjusting-pcm-ring3-dev`,
 `librptadvradio-dev`, `librptadv-samplerate-adapter-dev`,
 `librptadv-ffmpeg-adapter-dev`, `librptadv-portaudio-alsa-adapter-dev`,
 `librptadv-gpio-adapter-dev`, and `librptadv-rnnoise-adapter-dev`.
-The minimum runtime and development package versions for physical station preparation
-are `0.1.0~alpha5-1` for GPIO and `0.1.0~alpha13-1` for radio.
+The current minimum runtime and development package versions for physical
+station preparation are `0.1.0~alpha5-1` for GPIO and `0.1.0~alpha15-1` for
+radio. Radio alpha15 supports unaltered telemetry playout through TX settle.
 
 `chan_usbradioplus.so` and `libusbradioplus_asterisk.so.1` are private,
 co-packaged in `usbradioplus`. The separately packaged

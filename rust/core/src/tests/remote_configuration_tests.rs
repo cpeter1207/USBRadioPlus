@@ -652,3 +652,18 @@ fn remote_memory_normalization_retains_valid_default_operating_fields() {
         assert_eq!(result.memories[0].state.mode, 1);
     }
 }
+
+#[test]
+fn rbi1_remote_backend_admits_regular_ini_configuration() {
+    let document = ConfigDocument::new(CONFIG.replace("backend=hamlib", "backend=parallel_rbi"));
+    let configured = ResolvedRemoteConfiguration::from_document(
+        &document,
+        "test",
+        "524950",
+        &StationConfig::default(),
+    )
+    .unwrap()
+    .unwrap();
+    assert_eq!(configured.memories.len(), 1);
+    assert_eq!(configured.backend, RemoteBackend::ParallelRbi);
+}

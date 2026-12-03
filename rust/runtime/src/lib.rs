@@ -7,7 +7,7 @@
 mod processing;
 
 pub use processing::{
-    ExplicitNativeProcessingPlan, NativeProcessingFactory, NativeProcessingPlan,
+    ExplicitNativeProcessingPlan, NativeProcessingFactory, NativeProcessingPlan, PeakGuard,
     ProcessingGeneration, ProcessingRuntimeError, ProgrammeFence,
 };
 

@@ -59,7 +59,7 @@ not accepted. `hamlib_device` names the serial device, USB device, or network
 
 | Setting | Use |
 | --- | --- |
-| `backend` | `hamlib`, `parallel_channel`, or `parallel_rtx`. Parallel control uses the node's configured port. |
+| `backend` | `hamlib`, `parallel_channel`, `parallel_rtx`, or `parallel_rbi`. Parallel control uses the node's configured port. |
 | `audio_source` | `cm119` or `alsa`. Select the audio device in the node's radio settings. |
 | `allowed_rx_ranges_hz / allowed_tx_ranges_hz` | Comma-separated inclusive ranges in hertz. An empty transmit list permits no transmit frequencies. |
 | `receive_only_ranges_hz` | Receive ranges where transmit is barred. |
@@ -73,6 +73,15 @@ not accepted. `hamlib_device` names the serial device, USB device, or network
 | `power_low_w / power_medium_w / power_high_w` | RF power presets for the three power commands. |
 | `scan_slow_ms / scan_medium_ms / scan_fast_ms` | Positive dwell times for the three scan speeds. |
 | `tune_duration_ms` | Test-tone duration, 1–5000 ms. Default: 1000 ms. |
+
+Doug Hall RBI-1 uses Generic firmware 3.1 or newer. Connect port data
+bits D0 and D1 to the RBI-1 data and clock inputs. The radio's COS and
+active-low PTT use separate lines. The controller sends frequency on the
+radio's native grid, native repeater shift direction, and one CTCSS tone
+with independent transmit and receive enables. Configure known low,
+medium, and high power presets to enable preset selection. Frequencies,
+split settings, and offsets that the radio format cannot represent fail
+admission. [Doug Hall manual](https://www.repeater-builder.com/other-mfrs/pdfs/doug-hall-rbi1.pdf)
 
 Choose CTCSS or DCS separately for encode and decode. Set
 `ctcss_encode_source` and `ctcss_decode_source`, or their `dcs_` equivalents,

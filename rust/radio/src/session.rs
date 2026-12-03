@@ -1,6 +1,6 @@
 use super::*;
 
-/// Validated process-lifetime ABI-5 radio capability.
+/// Validated process-lifetime ABI-5 radio capability with protected programme timing.
 #[derive(Clone, Copy)]
 pub struct RadioProvider {
     functions: Functions,
@@ -71,9 +71,21 @@ impl RadioProvider {
             return Err(RadioError::IncompatibleAdapter);
         };
         let feature_offset = std::mem::offset_of!(QualificationDescriptor, qualification_features);
-        let external_tone = header.struct_size as usize >= feature_offset + size_of::<u32>()
-            // SAFETY: the size includes this aligned immutable capability word.
-            && unsafe { ptr::addr_of!((*raw_descriptor.cast::<QualificationDescriptor>()).qualification_features).read() } & 1 != 0;
+        if (header.struct_size as usize) < feature_offset + size_of::<u32>() {
+            return Err(RadioError::IncompatibleAdapter);
+        }
+        // SAFETY: the advertised extent includes this aligned immutable capability word.
+        let features = unsafe {
+            ptr::addr_of!(
+                (*raw_descriptor.cast::<QualificationDescriptor>()).qualification_features
+            )
+            .read()
+        };
+        // Prior radio libraries left the programme timing field as unused padding.
+        if features & 2 == 0 {
+            return Err(RadioError::IncompatibleAdapter);
+        }
+        let external_tone = features & 1 != 0;
         Ok(Self {
             external_tone,
             functions: Functions {

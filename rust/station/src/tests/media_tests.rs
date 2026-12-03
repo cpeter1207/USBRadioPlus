@@ -31,6 +31,7 @@ thread_local! {
     pub(crate) static DESTROYED_SEVEN: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static DESTROYED_FAILURE: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static PROGRAM_SAMPLE: std::cell::Cell<f32> = const { std::cell::Cell::new(0.25) };
+    pub(crate) static PROGRAM_PRESERVE_TIMING: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
 pub(crate) fn program_sample(sample: f32) {
@@ -195,6 +196,8 @@ struct FakeDescriptor {
     apply_receive_update: Option<ApplyUpdate>,
     apply_transmit_update: Option<ApplyUpdate>,
     destroy_update: Option<Destroy>,
+    profiled_functions: [Option<unsafe extern "C" fn()>; 9],
+    qualification_features: u32,
 }
 
 unsafe extern "C" fn apply_update(session: *mut c_void, update: *mut c_void) -> c_int {
@@ -441,6 +444,7 @@ unsafe extern "C" fn transmit(
         if status != RADIO_OK {
             return status;
         }
+        PROGRAM_PRESERVE_TIMING.set(program.preserve_timing());
         if controls.render_admitted == 0 {
             mono.fill(0.0);
         }
@@ -544,6 +548,8 @@ static DESCRIPTOR: FakeDescriptor = FakeDescriptor {
     apply_receive_update: Some(apply_update),
     apply_transmit_update: Some(apply_transmit_update),
     destroy_update: Some(destroy),
+    profiled_functions: [None; 9],
+    qualification_features: 3,
 };
 
 pub(crate) fn radio_provider() -> RadioProvider {

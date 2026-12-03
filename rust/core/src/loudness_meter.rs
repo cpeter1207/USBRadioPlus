@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-2.0-only
+// SPDX-License-Identifier: GPL-2.0-or-later
 //! Integrated mono output loudness and true-peak observation without changing audio.
 use ebur128::{EbuR128, Mode};
 use std::fmt;

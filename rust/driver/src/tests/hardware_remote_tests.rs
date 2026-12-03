@@ -298,3 +298,47 @@ fn non_fm_half_duplex_receive_waits_for_confirmed_physical_unkey() {
         }
     }
 }
+
+#[test]
+fn rbi1_uses_native_shift_and_shared_tone_without_acknowledging_other_states() {
+    let mut configured = crate::remote_request::tests::configuration();
+    configured.power_presets_mw = [Some(5000), Some(10000), Some(25000)];
+    // SAFETY: this C request has only integer scalars and scalar-only signal records.
+    let mut state: raw::RptAdvRemoteState = unsafe { std::mem::zeroed() };
+    state.mode = 1;
+    state.receive_hz = 146_940_000;
+    state.transmit_hz = 146_940_000;
+    state.offset_hz = -600_000;
+    state.flags = 3;
+    state.power_mw = 10000;
+    state.encode.source = 3;
+    state.encode.enabled = 1;
+    state.encode.ctcss_tenths_hz = 1000;
+    state.decode.control_source = 3;
+    state.decode.enabled = 1;
+    state.decode.ctcss_tenths_hz = 1000;
+    let keyed = rbi1_request(&configured, &state, true).unwrap();
+    assert_eq!(
+        keyed,
+        ParallelRbi1 {
+            frequency_hz: 146_940_000,
+            offset: -1,
+            power: 1,
+            ctcss_tenths_hz: 1000,
+            tone_flags: 3,
+        }
+    );
+    assert_eq!(
+        rbi1_request(&configured, &state, false).unwrap().tone_flags,
+        2
+    );
+    let mut wrong = state;
+    wrong.decode.ctcss_tenths_hz = 885;
+    assert_eq!(rbi1_request(&configured, &wrong, true), Err(CallError(-6)));
+    wrong = state;
+    wrong.offset_hz = -700_000;
+    assert_eq!(rbi1_request(&configured, &wrong, true), Err(CallError(-6)));
+    wrong = state;
+    wrong.power_mw = 10500;
+    assert_eq!(rbi1_request(&configured, &wrong, true), Err(CallError(-6)));
+}

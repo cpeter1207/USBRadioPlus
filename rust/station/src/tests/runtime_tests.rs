@@ -2312,7 +2312,7 @@ fn remote_radio_callback_inhibition_mutes_routes_without_hiding_raw_activity() {
     assert_eq!(permitted, CALLBACK_OK);
     assert_eq!(output, [-0.375; 8]);
     let calls = capture.transmit_calls;
-    capture.metadata_source = 2;
+    capture.metadata_source = 4;
     output.fill(1.0);
     assert_eq!(
         // SAFETY: the stopped runtime retains this TX context and writable stereo span.
@@ -3079,6 +3079,68 @@ fn metadata_omits_voter_status_when_it_is_not_reportable() {
         );
         assert_eq!(metadata.statuses, [None, None]);
     }
+}
+
+#[test]
+fn direct_metadata_protects_only_the_block_that_requested_original_timing() {
+    use crate::media::tests::PROGRAM_PRESERVE_TIMING;
+
+    unsafe extern "C" fn metadata(context: *mut c_void, _: u32, result: *mut u32) -> c_int {
+        // SAFETY: this test supplies one serial TX context and writable result flag.
+        unsafe {
+            let capture = &mut *context.cast::<DirectCapture>();
+            *result = [2, 0, 0, 3, 0, 4][capture.metadata_calls as usize];
+            capture.metadata_calls += 1;
+        }
+        CALLBACK_OK
+    }
+
+    let (mut media, selected) =
+        media_with_maximum(crate::ControllerTransport::RptAdvanced, 24, 960);
+    let mut capture = DirectCapture {
+        tx_keyed: 1,
+        ctcss_enabled: 1,
+        ..Default::default()
+    };
+    let callbacks = crate::DirectCallbacks {
+        struct_size: size_of::<crate::DirectCallbacks>() as u32,
+        abi_version: crate::DirectCallbacks::ABI_VERSION,
+        receive_context: ptr::from_mut(&mut capture).cast(),
+        receive: Some(direct_receive),
+        transmit_context: ptr::from_mut(&mut capture).cast(),
+        transmit: Some(direct_transmit),
+        metadata: Some(metadata),
+        accepted_abi_version: 0,
+    };
+    // SAFETY: this stopped fixture retains the sole TX context until teardown.
+    unsafe { media.set_direct_callbacks(callbacks) }.unwrap();
+    let (runtime, _) = StationRuntime::open(media, &selected, audio_provider()).unwrap();
+    let mut output = [0.0; 8];
+    for (status, protected) in [
+        (CALLBACK_OK, Some(false)),
+        (CALLBACK_OK, Some(true)),
+        (CALLBACK_FAILED, None),
+    ] {
+        // SAFETY: the stopped runtime lends an exact stereo span to its sole owner.
+        assert_eq!(
+            unsafe {
+                transmit_callback(
+                    runtime._transmit_context.get().cast(),
+                    output.as_mut_ptr(),
+                    4,
+                )
+            },
+            status
+        );
+        if let Some(protected) = protected {
+            assert_eq!(PROGRAM_PRESERVE_TIMING.get(), protected);
+            assert_eq!(output, [-0.375; 8]);
+        } else {
+            assert_eq!(output, [0.0; 8]);
+            assert!(!runtime.hardware.outputs().logical_ptt);
+        }
+    }
+    assert_eq!(capture.metadata_calls, 6);
 }
 
 #[test]

@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: GPL-2.0-only */
+/* SPDX-License-Identifier: GPL-2.0-or-later */
 /** @file Public Asterisk declarations used only by the Rust host boundary. */
 #include <asterisk.h>
 #include <asterisk/abstract_jb.h>

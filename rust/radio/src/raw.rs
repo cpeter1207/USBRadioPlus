@@ -278,8 +278,8 @@ pub(super) struct RawDescriptor {
 /// Nine released profiled-session/speech-analysis functions follow the session prefix.
 #[repr(C)]
 pub(super) struct QualificationDescriptor {
-    prefix: RawDescriptor,
-    released_functions: [Option<unsafe extern "C" fn()>; 9],
+    pub(super) prefix: RawDescriptor,
+    pub(super) released_functions: [Option<unsafe extern "C" fn()>; 9],
     pub(super) qualification_features: u32,
 }
 

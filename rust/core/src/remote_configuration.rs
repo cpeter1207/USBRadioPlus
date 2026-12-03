@@ -36,6 +36,8 @@ pub enum RemoteBackend {
     ParallelChannel,
     /// Existing two-word parallel RTX programming.
     ParallelRtx,
+    /// Doug Hall RBI-1 Generic clock and data programming.
+    ParallelRbi,
 }
 
 /// Physical audio admission; both paths use the shared PortAudio adapter.
@@ -563,6 +565,7 @@ impl ResolvedRemoteConfiguration {
             "hamlib" => RemoteBackend::Hamlib,
             "parallel_channel" => RemoteBackend::ParallelChannel,
             "parallel_rtx" => RemoteBackend::ParallelRtx,
+            "parallel_rbi" => RemoteBackend::ParallelRbi,
             _ => return Err(values.error("backend")),
         };
         // These defaulted values have already passed overlay's validation.
@@ -932,7 +935,10 @@ fn valid_value(key: &str, value: &str) -> bool {
         }
         "external_encode_output" => value.is_empty() || encoder_output(value).is_some(),
         "audio_source" => matches!(value, "cm119" | "alsa"),
-        "backend" => matches!(value, "hamlib" | "parallel_channel" | "parallel_rtx"),
+        "backend" => matches!(
+            value,
+            "hamlib" | "parallel_channel" | "parallel_rtx" | "parallel_rbi"
+        ),
         "dtmf_access" => matches!(value, "open" | "locked" | "disabled"),
         "dtmf_prefix" => {
             (1..=63).contains(&value.len()) && value.bytes().all(|byte| byte.is_ascii_digit())

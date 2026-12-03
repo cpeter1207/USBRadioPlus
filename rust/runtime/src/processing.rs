@@ -875,10 +875,11 @@ struct OutputLoudnessStage {
     graph: SharedGraph,
     meter: UnsafeCell<OutputLoudnessMeter>,
     observer: OutputLoudnessObserver,
+    receive_headroom: Option<UnsafeCell<PeakGuard>>,
     programme_fence: UnsafeCell<Option<BoundProgrammeFence>>,
 }
 
-// SAFETY: only the original serial TX owner mutates the meter and graph.
+// SAFETY: only the original serial RX or TX owner mutates its meter, gain and graph.
 // Control-plane callers read the independent atomic observer only.
 unsafe impl Sync for OutputLoudnessStage {}
 
@@ -960,7 +961,7 @@ impl ProcessingGeneration {
                 .as_ref()
                 .expect("prepared RX meter")
                 .clone(),
-            None => Self::new_output_meter(self.receive_dynamics.clone(), maximum)?,
+            None => Self::new_output_meter(self.receive_dynamics.clone(), maximum, true)?,
         });
         self.transmit_loudness = Some(
             match previous
@@ -971,7 +972,7 @@ impl ProcessingGeneration {
                     .as_ref()
                     .expect("prepared TX meter")
                     .clone(),
-                None => Self::new_output_meter(self.transmit_program.clone(), maximum)?,
+                None => Self::new_output_meter(self.transmit_program.clone(), maximum, false)?,
             },
         );
         Ok(self)
@@ -980,6 +981,7 @@ impl ProcessingGeneration {
     fn new_output_meter(
         graph: SharedGraph,
         maximum: u32,
+        receive: bool,
     ) -> Result<Arc<OutputLoudnessStage>, ProcessingRuntimeError> {
         let meter = OutputLoudnessMeter::new(48_000, maximum as usize)
             .map_err(ProcessingRuntimeError::Loudness)?;
@@ -988,6 +990,7 @@ impl ProcessingGeneration {
             graph,
             meter: UnsafeCell::new(meter),
             observer,
+            receive_headroom: receive.then(|| UnsafeCell::new(PeakGuard::new(48_000))),
             programme_fence: UnsafeCell::new(None),
         }))
     }
@@ -1234,6 +1237,12 @@ unsafe extern "C" fn metered_graph_process(
             unsafe { slice::from_raw_parts_mut(output, frame_count as usize) }.fill(0.0);
         }
     }
+    if let Some(guard) = &stage.receive_headroom {
+        // SAFETY: the graph validated the writable span and the serial RX callback owns its guard.
+        unsafe {
+            (&mut *guard.get()).apply(slice::from_raw_parts_mut(output, frame_count as usize))
+        };
+    }
     // SAFETY: successful graph processing validated this exact output span;
     // its final handoff mix is complete and the corresponding serial callback exclusively owns the meter.
     let (samples, meter) = unsafe {
@@ -1245,6 +1254,43 @@ unsafe extern "C" fn metered_graph_process(
     match meter.process(samples) {
         Ok(()) => PORT_OK,
         Err(_) => PORT_ERROR,
+    }
+}
+
+/// Block peak protection for a serial mono output, without additional lookahead.
+pub struct PeakGuard {
+    gain: f32,
+    release_step: f32,
+}
+
+impl PeakGuard {
+    /// Start at unity with a 100 ms release at the stream's validated, nonzero rate.
+    pub fn new(sample_rate_hz: u32) -> Self {
+        assert!(sample_rate_hz > 0);
+        Self {
+            gain: 1.0,
+            release_step: 10.0 / sample_rate_hz as f32,
+        }
+    }
+
+    /// Silence nonfinite samples and preserve a finite block's shape on overload.
+    pub fn apply(&mut self, samples: &mut [f32]) {
+        let mut peak = 0.0_f32;
+        for sample in samples.iter_mut() {
+            if sample.is_finite() {
+                peak = peak.max(sample.abs());
+            } else {
+                *sample = 0.0;
+            }
+        }
+        let available = if peak > 1.0 { 0.9 / peak } else { 1.0 };
+        self.gain = self.gain.min(available);
+        if self.gain < 1.0 {
+            for sample in samples {
+                *sample *= self.gain;
+                self.gain = (self.gain + self.release_step).min(available);
+            }
+        }
     }
 }
 

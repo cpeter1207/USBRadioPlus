@@ -1,7 +1,15 @@
+usbradioplus (0.1.0~alpha39-1) UNRELEASED; urgency=medium
+
+  * Use direct callback ABI 7 and matching radio alpha15 for TX settle.
+  * Keep controller telemetry at its original rate while live voice catches up.
+
+ -- codex <codex@localhost>  Thu, 03 Dec 2026 17:00:00 +0000
+
 usbradioplus (0.1.0~alpha38-1) UNRELEASED; urgency=medium
 
   * Export checked station ownership from product SONAME 1 and typed station
     binding from Asterisk adapter SONAME 1.
+  * Require radio core alpha14 for actuator-free speaker rendering.
 
  -- codex <codex@localhost>  Sat, 21 Nov 2026 08:45:00 -0600
 

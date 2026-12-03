@@ -68,13 +68,13 @@ esac
 pkg-config --atleast-version="$urp_ring_min_version" rate_adjusting_pcm_ring3 || \
 	die "rate_adjusting_pcm_ring3 $urp_ring_min_version or newer is unavailable"
 case "$(pkg-config --modversion rptadvradio)" in
-	*-alpha.*) urp_radio_min_version=0.1.0-alpha.13 ;;
-	*) urp_radio_min_version=0.1.0~alpha13 ;;
+	*-alpha.*) urp_radio_min_version=0.1.0-alpha.15 ;;
+	*) urp_radio_min_version=0.1.0~alpha15 ;;
 esac
 pkg-config --atleast-version="$urp_radio_min_version" rptadvradio || \
 	die "rptadvradio $urp_radio_min_version or newer is unavailable"
 [ "$(pkg-config --variable=abi_version rptadvradio)" = 5 ] || \
-	die "rptadvradio descriptor ABI 5 (alpha.13 or newer) is unavailable"
+	die "rptadvradio descriptor ABI 5 (alpha.15 or newer) is unavailable"
 pkg-config --atleast-version=0.1.0~alpha2 rptadv_samplerate_adapter || \
 	die "rptadv_samplerate_adapter 0.1.0~alpha2 or newer is unavailable"
 pkg-config --atleast-version=0.1.0~alpha2 rptadv_ffmpeg_adapter || \

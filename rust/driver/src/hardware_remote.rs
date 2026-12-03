@@ -100,12 +100,73 @@ fn writable(settings: &[Setting], selector: u32) -> bool {
 /// Tone programming and enable controls are independent backend capabilities.
 fn add_rig_controls(caps: &mut SelectedCapabilities, settings: &[Setting]) {
     caps.power_mw = writable(settings, 11);
-    if writable(settings, 12) && writable(settings, 16) {
+    if writable(settings, 12) && writable(settings, 16)
+        || writable(settings, 14) && writable(settings, 113)
+    {
         caps.encode_sources |= 1 << 3;
     }
-    if writable(settings, 13) && writable(settings, 17) {
+    if writable(settings, 13) && writable(settings, 17)
+        || writable(settings, 15) && writable(settings, 114)
+    {
         caps.decode_control_sources |= 1 << 3;
     }
+}
+
+/// Only program an offset the radio can represent. Generic RBI-1 sends the
+/// native direction; it carries no separate repeater offset magnitude.
+fn rbi1_request(
+    config: &usbradioplus_core::ResolvedRemoteConfiguration,
+    state: &raw::RptAdvRemoteState,
+    enable_encode: bool,
+) -> Result<ParallelRbi1, CallError> {
+    let unavailable = || CallError(-6);
+    let frequency_hz = u32::try_from(state.receive_hz).map_err(|_| unavailable())?;
+    let offset = if state.flags & 1 == 0 {
+        0
+    } else {
+        let band_offset = match state.receive_hz / 10_000_000 {
+            14 => 600_000,
+            22 => 1_600_000,
+            44 => 5_000_000,
+            _ => 0,
+        };
+        if state.transmit_hz != state.receive_hz
+            || (state.offset_hz != 0 && state.offset_hz.unsigned_abs() != band_offset)
+        {
+            return Err(unavailable());
+        }
+        state.offset_hz.signum() as i32
+    };
+    let power = if state.flags & 2 == 0 {
+        0
+    } else {
+        config
+            .power_presets_mw
+            .iter()
+            .position(|preset| *preset == Some(state.power_mw))
+            .ok_or_else(unavailable)? as u32
+    };
+    let encode = state.encode.source == 3 && state.encode.enabled != 0;
+    let decode = state.decode.control_source == 3 && state.decode.enabled != 0;
+    if encode && (state.encode.dcs_code != 0 || state.encode.ctcss_tenths_hz == 0)
+        || decode && (state.decode.dcs_code != 0 || state.decode.ctcss_tenths_hz == 0)
+        || encode && decode && state.encode.ctcss_tenths_hz != state.decode.ctcss_tenths_hz
+    {
+        return Err(unavailable());
+    }
+    Ok(ParallelRbi1 {
+        frequency_hz,
+        offset,
+        power,
+        ctcss_tenths_hz: if decode {
+            state.decode.ctcss_tenths_hz
+        } else if encode {
+            state.encode.ctcss_tenths_hz
+        } else {
+            0
+        },
+        tone_flags: u32::from(encode && enable_encode) | (u32::from(decode) << 1),
+    })
 }
 
 impl RemoteGeneration {
@@ -184,6 +245,15 @@ impl RemoteGeneration {
                 };
                 caps.receive = ranges(&setup.configuration().receive_ranges);
                 caps.transmit = ranges(&setup.configuration().transmit_ranges);
+                if setup.configuration().backend == RemoteBackend::ParallelRbi {
+                    caps.power_mw = setup
+                        .configuration()
+                        .power_presets_mw
+                        .iter()
+                        .any(Option::is_some);
+                    caps.encode_sources |= 1 << 3;
+                    caps.decode_control_sources |= 1 << 3;
+                }
             }
             caps.scan_modes = match wiring.carrier {
                 CarrierSource::Disabled | CarrierSource::Open => 0,
@@ -342,11 +412,18 @@ impl RemoteGeneration {
                 && activity.ctcss_requested
                 && worker.state.remote_control().transmit_permitted;
             if self.encode_gate != Some(enabled) {
-                self.rig
-                    .as_mut()
-                    .ok_or(CallError(-6))?
-                    .rig()
-                    .set(16, i64::from(enabled))?;
+                if self.setup.configuration().backend == RemoteBackend::ParallelRbi {
+                    let frame = rbi1_request(self.setup.configuration(), &self.current, enabled)?;
+                    outputs.program_rbi1(frame, devices).map_err(failure)?;
+                } else {
+                    let rig = self.rig.as_mut().ok_or(CallError(-6))?;
+                    if encode.dcs_code != 0 && writable(rig.settings(), 113) {
+                        let code = if enabled { encode.dcs_code } else { 0 };
+                        rig.rig().set(14, i64::from(code))?;
+                    } else {
+                        rig.rig().set(16, i64::from(enabled))?;
+                    }
+                }
                 self.encode_gate = Some(enabled);
             }
         }
@@ -467,17 +544,19 @@ impl OperatingIo for PhysicalBackend<'_> {
             // These transports have FM/channel/frequency control only. Never
             // acknowledge an RF control the existing hardware cannot program.
             // FM is already enforced by the admitted parallel capability mask.
+            let backend = self.setup.configuration().backend;
             if state.bandwidth_hz != 0
                 || state.receive_vfo != 0
                 || state.transmit_vfo != 0
                 || state.rit_hz != 0
                 || state.xit_hz != 0
-                || state.flags & (2 | 16 | 32) != 0
+                || state.flags & (16 | 32) != 0
+                || backend != RemoteBackend::ParallelRbi && state.flags & 2 != 0
             {
                 return Err(CallError(-6));
             }
             // A live Hamlib generation always owns a rig; only parallel remains.
-            if self.setup.configuration().backend == RemoteBackend::ParallelChannel {
+            if backend == RemoteBackend::ParallelChannel {
                 if !self.setup.configuration().memories.iter().any(|memory| {
                     memory.state.channel == Some(state.channel as u8)
                         && memory.state.receive_hz == state.receive_hz
@@ -489,6 +568,12 @@ impl OperatingIo for PhysicalBackend<'_> {
                 self.outputs
                     .select_channel(state.channel as u8, self.devices)
                     .map_err(failure)?;
+            } else if backend == RemoteBackend::ParallelRbi {
+                let frame = rbi1_request(self.setup.configuration(), state, false)?;
+                self.outputs
+                    .program_rbi1(frame, self.devices)
+                    .map_err(failure)?;
+                *self.encode_gate = Some(false);
             } else {
                 let transmit = if state.flags & 1 == 0 {
                     0

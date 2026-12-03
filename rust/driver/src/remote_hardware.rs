@@ -145,6 +145,7 @@ pub(crate) fn external_encoder(
             let reserved = match config.backend {
                 RemoteBackend::ParallelChannel => 0xf0,
                 RemoteBackend::ParallelRtx => 0x1f,
+                RemoteBackend::ParallelRbi => 0x03,
                 RemoteBackend::Hamlib => 0,
             };
             if plan.config.output_enable_mask & mask == 0 || (plan.ptt_mask | reserved) & mask != 0
@@ -208,14 +209,14 @@ impl RemotePhysicalWiring {
         };
         if config.backend != RemoteBackend::Hamlib {
             let parallel = plan.parallel.as_ref().ok_or_else(unavailable)?;
-            let owned = if config.backend == RemoteBackend::ParallelChannel {
-                0xf0
-            } else {
-                0x1f
+            let owned = match config.backend {
+                RemoteBackend::ParallelChannel => 0xf0,
+                RemoteBackend::ParallelRtx => 0x1f,
+                RemoteBackend::ParallelRbi => 0x03,
+                RemoteBackend::Hamlib => unreachable!("parallel backends only"),
             };
             if parallel.config.output_enable_mask & owned != owned
-                || config.backend == RemoteBackend::ParallelChannel
-                    && parallel.ptt_mask & owned != 0
+                || config.backend != RemoteBackend::ParallelRtx && parallel.ptt_mask & owned != 0
                 || config.backend == RemoteBackend::ParallelRtx
                     && (ptt != RemotePttSource::Parallel
                         || parallel.ptt_mask != 8
@@ -229,7 +230,7 @@ impl RemotePhysicalWiring {
                     if state.channel.is_none_or(|channel| channel > 15) {
                         return Err(unavailable());
                     }
-                } else {
+                } else if config.backend == RemoteBackend::ParallelRtx {
                     let transmit = state
                         .transmit_hz
                         .map_or(Some(0), |value| value.checked_add_signed(state.offset_hz))

@@ -258,6 +258,54 @@ fn alsa_remote_does_not_inherit_cm119_wiring_or_ignore_parallel_pin_claims() {
 }
 
 #[test]
+fn rbi1_typed_preparation_keeps_clock_data_and_ptt_separate() {
+    let mut dto: Value = serde_json::from_str(include_str!("remote.json")).unwrap();
+    dto["physical"] = json!({"parallel_carrier_inverted":false,"parallel_ctcss_inverted":false});
+    dto["station"] = json!({
+        "parallel_port": {
+            "device": "/dev/parport0",
+            "output_assignments":["low","low",null,"push_to_talk",null,null,null,null]
+        }
+    });
+    dto["remote"]["backend"] = json!("parallel_rbi");
+    dto["remote"]["audio_source"] = json!("alsa");
+    dto["remote"]["ptt_source"] = json!("parallel");
+    dto["remote"]["hamlib_model"] = json!("");
+    dto["remote"]["hamlib_options"] = json!({});
+    dto["remote"]["maximum_power_mw"] = json!(null);
+    let state = &mut dto["remote"]["memories"][0]["state"];
+    state["receive_vfo"] = json!(0);
+    state["transmit_vfo"] = json!(0);
+    state["split"] = json!(false);
+    state["rit_hz"] = json!(0);
+    state["power_mw"] = json!(null);
+    state["encode"]["tone_tenths_hz"] = json!(0);
+    state["decode"] = json!({"source":"disabled","enabled":false,
+        "tone_tenths_hz":0,"dcs_code":0,"inverted":false});
+    let owner = prepare_with(
+        crate::usbradioplus_physical_preparation_descriptor(),
+        &standalone_radio(),
+        &serde_json::to_vec(&dto).unwrap(),
+        |station| {
+            station.device_selection = 0;
+            station.device_identifier = b"hw:3,0".as_ptr();
+            station.device_identifier_length = 6;
+        },
+    )
+    .unwrap();
+    // SAFETY: the prepared owner remains live for this synchronous borrow.
+    let request = unsafe { crate::native_configuration::prepared(owner.0).unwrap() };
+    assert_eq!(
+        request.remote.as_ref().unwrap().ptt_source.as_deref(),
+        Some("parallel")
+    );
+    let parallel = request.hardware.parallel.as_ref().unwrap();
+    assert_eq!(parallel.config.output_enable_mask, 0x0b);
+    assert_eq!(parallel.config.output_initial_mask & 0x03, 0);
+    assert_eq!(parallel.ptt_mask, 0x08);
+}
+
+#[test]
 fn remote_record_deserializer_explains_malformed_transport_records() {
     // The shared type is also consumed independently of the controller's named-record DTO.
     use usbradioplus_core::ResolvedRemoteConfiguration;

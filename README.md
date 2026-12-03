@@ -51,7 +51,7 @@ must use the matching header, verify the returned record size and ABI version,
 and retain the provider while an observer is live. rpt_advanced alpha21 is the
 matching standalone consumer. SDK alpha31 adds Earshot receive VAD with
 Off, Kerchunk filter, and On modes, retaining speech onset in the existing
-PCM delay line. It requires radio ABI 5 and direct callback ABI 6;
+PCM delay line. It requires radio ABI 5 and direct callback ABI 7;
 rpt_advanced alpha22 is its matching standalone consumer.
 
 This is alpha software. Test it on a non-critical node, retain a working
@@ -109,3 +109,10 @@ commands.
   reproducible test containers.
 
 Start with `man 7 usbradioplus`.
+
+## License
+
+USBRadioPlus project code is available under the GNU General Public License
+version 2 or, at your option, any later version. See [COPYING](COPYING).
+The [Debian copyright notices](debian/copyright) include the MIT terms for
+the RMS AGC component. Separate dependencies retain their own licenses.

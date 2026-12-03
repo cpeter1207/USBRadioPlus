@@ -551,6 +551,7 @@ pub struct ProgramRingResult {
     receiver_keyed: u32,
     ctcss_decoded_index: i32,
     dcs_valid: u32,
+    preserve_timing: u32,
 }
 
 impl ProgramRingResult {
@@ -567,7 +568,21 @@ impl ProgramRingResult {
             receiver_keyed: u32::from(receiver_keyed),
             ctcss_decoded_index: ctcss_decoded.map_or(-1, |index| i32::from(index.get())),
             dcs_valid: u32::from(dcs_valid),
+            preserve_timing: 0,
         }
+    }
+
+    /// Preserve the nominal playout rate for this entire PCM block after TX settle.
+    #[must_use]
+    pub fn with_preserved_timing(mut self, preserve: bool) -> Self {
+        self.preserve_timing = u32::from(preserve);
+        self
+    }
+
+    /// Whether this block is protected from TX settle catch-up.
+    #[must_use]
+    pub fn preserve_timing(self) -> bool {
+        self.preserve_timing != 0
     }
 }
 
