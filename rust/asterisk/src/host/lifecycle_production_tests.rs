@@ -398,6 +398,12 @@ fn typed_station_lifecycle(fixture_kind: u32) {
         }
         0
     }
+    unsafe extern "C" fn nested(context: *mut c_void, _: *const std::ffi::c_char) -> c_int {
+        // SAFETY: outer with_request retains this live plan; a nested request must reject its occupied slot.
+        let ops = unsafe { &*usbradioplus_asterisk_station_binding_descriptor() };
+        // SAFETY: the same valid context is lent again; occupied-slot rejection returns before recursion.
+        unsafe { ops.with_request.unwrap()(context, context, Some(nested)) }
+    }
     let _fixture = Fixture::new();
     let _providers = PROVIDER_TEST_LOCK
         .lock()
@@ -442,6 +448,40 @@ fn typed_station_lifecycle(fixture_kind: u32) {
     let mut plan = ptr::dangling_mut();
     // SAFETY: all requests, plans, channels and test-provider DSOs stay live through each synchronous call.
     unsafe {
+        let prepare = ops.prepare.unwrap();
+        assert_eq!(prepare(ptr::null(), ptr::null_mut()), -1);
+        #[repr(align(8))]
+        struct Short(u32);
+        let short = Short(4);
+        for raw in [
+            ptr::null(),
+            ptr::without_provenance(1),
+            ptr::from_ref(&short.0).cast(),
+        ] {
+            assert_eq!(prepare(raw, &mut plan), -1);
+            assert!(plan.is_null());
+        }
+        for invalid in [
+            UrpBoundStationRequest {
+                abi_version: 2,
+                ..request
+            },
+            UrpBoundStationRequest {
+                candidate_identity: 0,
+                ..request
+            },
+            UrpBoundStationRequest {
+                prepared: ptr::null(),
+                ..request
+            },
+        ] {
+            assert_eq!(prepare(&invalid, &mut plan), -1);
+            assert!(plan.is_null());
+        }
+        ops.release.unwrap()(ptr::null_mut());
+        assert_eq!(ops.stage.unwrap()(ptr::null_mut(), ptr::null()), -1);
+        assert_eq!(ops.finish.unwrap()(ptr::null_mut(), 0), -1);
+        assert_eq!(ops.finish.unwrap()(ptr::null_mut(), 2), -1);
         assert_ne!(ops.prepare.unwrap()(&request, &mut plan), 0);
         assert!(plan.is_null());
         request.product = manifest.product;
@@ -454,6 +494,10 @@ fn typed_station_lifecycle(fixture_kind: u32) {
         assert_eq!(ops.prepare.unwrap()(&request, &mut previous), 0);
         (*manifest.product).native_configuration_destroy.unwrap()(source);
         let with = ops.with_request.unwrap();
+        assert_eq!(with(ptr::null(), ptr::null_mut(), Some(dial)), -1);
+        assert_eq!(with(plan, ptr::null_mut(), None), -1);
+        assert_eq!(with(plan, plan, Some(nested)), -5);
+
         assert_ne!(
             with(plan, ptr::from_mut(&mut channel).cast(), Some(dial)),
             0
@@ -491,6 +535,10 @@ fn typed_station_lifecycle(fixture_kind: u32) {
         request.prepared = source;
         assert_eq!(ops.prepare.unwrap()(&request, &mut candidate), 0);
         (*manifest.product).native_configuration_destroy.unwrap()(source);
+        assert_eq!(
+            ops.stage.unwrap()(owner.cast(), candidate),
+            URP_AST_NOT_READY
+        );
         product_support::station_audio_clock(true);
         product_support::set_start_levels([750, 795, 245]);
         if fixture_kind == 1 {
@@ -553,6 +601,8 @@ fn typed_station_lifecycle(fixture_kind: u32) {
             );
             (command.value, command.flags)
         };
+        assert_eq!(ops.finish.unwrap()(owner.cast(), 0), 0);
+        assert_ne!(ops.finish.unwrap()(owner.cast(), 1), 0);
         assert_eq!(receive_policy(), (0, 0));
         if fixture_kind != 2 {
             let mut handoff = ptr::null_mut();
@@ -582,7 +632,33 @@ fn typed_station_lifecycle(fixture_kind: u32) {
                 std::thread::sleep(std::time::Duration::from_millis(2));
             }
         };
+        if fixture_kind == 0 {
+            let stage = ops.stage.unwrap();
+            let finish = ops.finish.unwrap();
+            assert_eq!(stage(owner.cast(), plan), crate::URP_AST_INVALID_ARGUMENT);
+            assert_eq!(stage(owner.cast(), candidate), 2);
+            assert_eq!(finish(owner.cast(), 1), URP_AST_NOT_READY);
+
+            // A separate ticket and different content under the pending ticket are both busy.
+            assert_eq!(
+                urp_test_physical_station(manifest.product, 0, 0, fixture_kind, &mut source),
+                0
+            );
+            for identity in [54, 52] {
+                request.candidate_identity = identity;
+                request.prepared = source;
+                let mut conflict = ptr::null_mut();
+                assert_eq!(ops.prepare.unwrap()(&request, &mut conflict), 0);
+                assert_eq!(stage(owner.cast(), conflict), URP_AST_CHANNEL_BUSY);
+                ops.release.unwrap()(conflict);
+            }
+            (*manifest.product).native_configuration_destroy.unwrap()(source);
+            assert_eq!(poll(&mut || finish(owner.cast(), 0)), 0);
+            assert_eq!(receive_policy(), (0, 0));
+            assert_eq!(finish(owner.cast(), 1), URP_AST_NOT_READY);
+        }
         assert_eq!(poll(&mut || ops.stage.unwrap()(owner.cast(), candidate)), 0);
+        assert_eq!(ops.stage.unwrap()(owner.cast(), candidate), 0);
         assert_eq!(poll(&mut || ops.finish.unwrap()(owner.cast(), 1)), 0);
         assert_eq!(receive_policy(), (2, 7680));
         // A later unrelated port fails. Reverse through the explicit original preparation

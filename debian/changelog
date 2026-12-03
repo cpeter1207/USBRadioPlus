@@ -2,8 +2,10 @@ usbradioplus (0.1.0~alpha39-1) UNRELEASED; urgency=medium
 
   * Use direct callback ABI 7 and matching radio alpha15 for TX settle.
   * Keep controller telemetry at its original rate while live voice catches up.
+  * Prepare actuator-free ordinary stations and require the radio
+    renderer for speaker programme independent of physical PTT.
 
- -- codex <codex@localhost>  Thu, 03 Dec 2026 17:00:00 +0000
+ -- Chris Peterson <cpeter1207@users.noreply.github.com>  Thu, 03 Dec 2026 17:00:00 +0000
 
 usbradioplus (0.1.0~alpha38-1) UNRELEASED; urgency=medium
 
@@ -11,14 +13,14 @@ usbradioplus (0.1.0~alpha38-1) UNRELEASED; urgency=medium
     binding from Asterisk adapter SONAME 1.
   * Require radio core alpha14 for actuator-free speaker rendering.
 
- -- codex <codex@localhost>  Sat, 21 Nov 2026 08:45:00 -0600
+ -- Chris Peterson <cpeter1207@users.noreply.github.com>  Sat, 21 Nov 2026 08:45:00 -0600
 
 usbradioplus (0.1.0~alpha37-1) UNRELEASED; urgency=medium
 
   * Add the separately sized physical station preparation capability to SONAME 1.
   * Require GPIO adapter alpha5 and radio alpha13 for physical qualification.
 
- -- codex <codex@localhost>  Fri, 20 Nov 2026 23:00:00 -0600
+ -- Chris Peterson <cpeter1207@users.noreply.github.com>  Fri, 20 Nov 2026 23:00:00 -0600
 
 usbradioplus (0.1.0~alpha36-1) UNRELEASED; urgency=medium
 

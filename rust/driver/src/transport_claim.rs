@@ -82,8 +82,10 @@ impl TransportClaim {
                 conflicts(other, &claim)
                     || conflicts(&claim, other)
                     || claim.serial.is_some() && claim.serial == other.serial
-                    || claim.unspecified_cat && (other.unspecified_cat || !other.cat.is_empty())
-                    || other.unspecified_cat && !claim.cat.is_empty()
+                    // An unpinned CAT transport conflicts with every retained physical claim.
+                    // Network and device-free requests returned above without entering ACTIVE.
+                    || claim.unspecified_cat
+                    || other.unspecified_cat
                     || !claim.cat.is_disjoint(&other.cat)
             })
         {
@@ -131,67 +133,11 @@ impl Drop for Lease {
     fn drop(&mut self) {
         if let Some(claim) = self.claim.take() {
             let mut active = ACTIVE.lock().unwrap_or_else(|error| error.into_inner());
-            if let Some(i) = active.iter().position(|c| *c == claim) {
-                active.swap_remove(i);
-            }
+            active.retain(|entry| *entry != claim);
         }
     }
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-    #[test]
-    fn physical_implicit_cat_excludes_other_unresolved_or_explicit_local_cat() {
-        let unspecified = BTreeMap::new();
-        let local = BTreeMap::from([("rig_pathname".into(), "/dev/zero".into())]);
-        let implicit = Some(("RIG_MODEL_IC7300", &unspecified));
-        let explicit = Some(("RIG_MODEL_IC7300", &local));
-        for (first, second) in [
-            (implicit, implicit),
-            (implicit, explicit),
-            (explicit, implicit),
-        ] {
-            let held = TransportClaim::acquire(None, first).unwrap();
-            assert!(
-                TransportClaim::acquire(None, second).is_err(),
-                "uncertain local CAT ownership overlapped"
-            );
-            drop(held);
-            assert!(TransportClaim::acquire(None, second).is_ok());
-        }
-    }
-
-    #[test]
-    fn physical_alias_claim_blocks_both_cat_orders_without_opening_a_tty() {
-        let target = "/dev/null";
-        let alias = std::env::temp_dir().join(format!("urp-modem-alias-{}", std::process::id()));
-        std::os::unix::fs::symlink(target, &alias).unwrap();
-        let options = BTreeMap::from([("rig_pathname".into(), alias.to_str().unwrap().into())]);
-        let cat = Some(("RIG_MODEL_DUMMY", &options));
-        assert!(TransportClaim::acquire(Some(target), cat).is_err());
-        let owner = TransportClaim::acquire(None, cat).unwrap();
-        assert!(TransportClaim::acquire(Some(target), None).is_err());
-        drop(owner);
-        let owner = TransportClaim::acquire(Some(target), None).unwrap();
-        assert!(TransportClaim::acquire(None, cat).is_err());
-        drop(owner);
-        let owner = TransportClaim::acquire(None, cat).unwrap();
-        let pinned = owner
-            .cat_options(&options)
-            .unwrap()
-            .remove("rig_pathname")
-            .unwrap();
-        std::fs::remove_file(&alias).unwrap();
-        std::os::unix::fs::symlink("/dev/zero", &alias).unwrap();
-        assert_eq!(
-            std::fs::metadata(&pinned).unwrap().rdev(),
-            std::fs::metadata(target).unwrap().rdev()
-        );
-        assert_ne!(
-            std::fs::metadata(&alias).unwrap().rdev(),
-            std::fs::metadata(&pinned).unwrap().rdev()
-        );
-        std::fs::remove_file(alias).unwrap();
-    }
-}
+#[path = "transport_claim_tests.rs"]
+mod tests;

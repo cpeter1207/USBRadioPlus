@@ -163,11 +163,14 @@ impl SerialDevice {
 impl Drop for SerialDevice {
     fn drop(&mut self) {
         if self.close().is_err() {
-            if let Some(handle) = self.handle.take() {
-                // SAFETY: transfer sole ownership to the process-lifetime adapter. A future
-                // open must retire this physical tty before configuring its successor.
-                unsafe { self.ops.quarantine.unwrap()(handle.as_ptr()) };
-            }
+            let handle = self.handle.take().expect("failed close retains the modem");
+            // SAFETY: transfer sole ownership to the process-lifetime adapter. A future
+            // open must retire this physical tty before configuring its successor.
+            unsafe { self.ops.quarantine.unwrap()(handle.as_ptr()) };
         }
     }
 }
+
+#[cfg(test)]
+#[path = "serial_tests.rs"]
+mod tests;

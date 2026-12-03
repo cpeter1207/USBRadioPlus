@@ -393,7 +393,7 @@ unsafe extern "C" fn parallel_capabilities(
     RESULT_OK
 }
 
-fn descriptor() -> Descriptor {
+pub(super) fn descriptor() -> Descriptor {
     Descriptor {
         struct_size: size_of::<Descriptor>() as u32,
         abi_version: ABI_VERSION,
@@ -430,7 +430,7 @@ fn descriptor() -> Descriptor {
     }
 }
 
-fn adapter(raw: &Descriptor) -> GpioAdapter {
+pub(super) fn adapter(raw: &Descriptor) -> GpioAdapter {
     // SAFETY: the local descriptor and its functions live throughout each test.
     unsafe { GpioAdapter::from_raw(ptr::from_ref(raw).cast::<c_void>()).unwrap() }
 }
@@ -738,6 +738,15 @@ fn physical_extension_reads_only_complete_slots_in_the_advertised_prefix() {
         keyboard: Some(unavailable),
         parallel_program_rbi1: Some(program_rbi1),
     };
+    let blank = EepromImage::default();
+    assert!(!blank.checksum_valid && !blank.magic_valid);
+    assert!(blank.words.iter().all(|word| *word == 0));
+    let mut input_only = cm119_config();
+    input_only.disable_ptt = true;
+    assert_eq!(
+        adapter(&raw.base).open_cm119(&input_only).err(),
+        Some(GpioError::IncompatibleAdapter)
+    );
     let direction = std::mem::offset_of!(ExtendedDescriptor, serial);
     let serial = std::mem::offset_of!(ExtendedDescriptor, keyboard);
     let keyboard = std::mem::offset_of!(ExtendedDescriptor, parallel_program_rbi1);
@@ -795,6 +804,11 @@ fn descriptor_and_adapter_failures_are_rejected() {
     let result = unsafe { GpioAdapter::from_raw(ptr::null()) };
     assert!(matches!(result, Err(GpioError::IncompatibleAdapter)));
     let mut raw = descriptor();
+    assert!(matches!(
+        // SAFETY: an unaligned address is rejected before reading any part of a descriptor.
+        unsafe { GpioAdapter::from_raw(ptr::without_provenance(1)) },
+        Err(GpioError::IncompatibleAdapter)
+    ));
     let short = [8_u32, ABI_VERSION];
     // SAFETY: the readable header declares its exact short extent; no table follows.
     let result = unsafe { GpioAdapter::from_raw(ptr::from_ref(&short).cast()) };

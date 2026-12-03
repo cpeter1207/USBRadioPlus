@@ -57,7 +57,11 @@ impl GpioAdapter {
     pub fn open_keyboard(&self, path: &str, keys: &[u32]) -> Result<KeyboardDevice, GpioError> {
         let api = self.keyboard_operations()?;
         let path = CString::new(path).map_err(|_| GpioError::InvalidArgument)?;
-        let count = u32::try_from(keys.len()).map_err(|_| GpioError::InvalidArgument)?;
+        let count = match keys {
+            [_] => 1,
+            [_, _] => 2,
+            _ => return Err(GpioError::InvalidArgument),
+        };
         let mut handle = ptr::null_mut();
         // SAFETY: the setup buffers span this synchronous call and the result transfers sole ownership.
         map_result(unsafe { api.open.unwrap()(path.as_ptr(), keys.as_ptr(), count, &mut handle) })?;
@@ -98,3 +102,7 @@ impl Drop for KeyboardDevice {
         unsafe { self.api.close.unwrap()(self.handle.as_ptr()) };
     }
 }
+
+#[cfg(test)]
+#[path = "keyboard_tests.rs"]
+mod tests;
