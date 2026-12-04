@@ -1,0 +1,129 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.9.8" xml:lang="en-US">
+  <compounddef id="structUrpStationOwnershipDescriptor" kind="struct" language="C++" prot="public">
+    <compoundname>UrpStationOwnershipDescriptor</compoundname>
+    <includes refid="usbradioplus__product_8h" local="no">usbradioplus_product.h</includes>
+    <sectiondef kind="public-attrib">
+      <memberdef kind="variable" id="structUrpStationOwnershipDescriptor_1a31998c5a5e1624dfbb8f19a5e1803e22" prot="public" static="no" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t UrpStationOwnershipDescriptor::struct_size</definition>
+        <argsstring></argsstring>
+        <name>struct_size</name>
+        <qualifiedname>UrpStationOwnershipDescriptor::struct_size</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Complete readable descriptor size. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="rust/product/include/usbradioplus_product.h" line="1774" column="10" bodyfile="rust/product/include/usbradioplus_product.h" bodystart="1774" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structUrpStationOwnershipDescriptor_1aa48dbac247d4e7d682f7e6237de405e8" prot="public" static="no" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t UrpStationOwnershipDescriptor::abi_version</definition>
+        <argsstring></argsstring>
+        <name>abi_version</name>
+        <qualifiedname>UrpStationOwnershipDescriptor::abi_version</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>One. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="rust/product/include/usbradioplus_product.h" line="1775" column="10" bodyfile="rust/product/include/usbradioplus_product.h" bodystart="1775" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structUrpStationOwnershipDescriptor_1a327601eb9cb8a6384ab3ce5b759893dc" prot="public" static="no" mutable="no">
+        <type>const char *</type>
+        <definition>const char* UrpStationOwnershipDescriptor::capability_name</definition>
+        <argsstring></argsstring>
+        <name>capability_name</name>
+        <qualifiedname>UrpStationOwnershipDescriptor::capability_name</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Exact usbradioplus.station-ownership1. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="rust/product/include/usbradioplus_product.h" line="1776" column="12" bodyfile="rust/product/include/usbradioplus_product.h" bodystart="1776" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structUrpStationOwnershipDescriptor_1a52e74def17cf2b4a00d817fa224908ee" prot="public" static="no" mutable="no">
+        <type>int(*</type>
+        <definition>int(* UrpStationOwnershipDescriptor::copy_prepared) (const struct UrpAstDescriptor *product, const void *prepared, void **output)</definition>
+        <argsstring>)(const struct UrpAstDescriptor *product, const void *prepared, void **output)</argsstring>
+        <name>copy_prepared</name>
+        <qualifiedname>UrpStationOwnershipDescriptor::copy_prepared</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Copy a live typed configuration from the identified product1 module. Success transfers one independent configuration, released by that module&apos;s native_configuration_destroy. Keep the same DSO alive until the last owned configuration is released. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="rust/product/include/usbradioplus_product.h" line="1780" column="1" bodyfile="rust/product/include/usbradioplus_product.h" bodystart="1780" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structUrpStationOwnershipDescriptor_1a14da79e00cc93e38a5ef1cabe2d5f6ae" prot="public" static="no" mutable="no">
+        <type>int(*</type>
+        <definition>int(* UrpStationOwnershipDescriptor::channel_reserve) (void *driver, const UrpBoundStationRequest *, const UrpAstChannelReserveArgs *, void **channel)</definition>
+        <argsstring>)(void *driver, const UrpBoundStationRequest *, const UrpAstChannelReserveArgs *, void **channel)</argsstring>
+        <name>channel_reserve</name>
+        <qualifiedname>UrpStationOwnershipDescriptor::channel_reserve</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Reserve the exact station after publication on its existing Asterisk driver. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="rust/product/include/usbradioplus_product.h" line="1783" column="1" bodyfile="rust/product/include/usbradioplus_product.h" bodystart="1783" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structUrpStationOwnershipDescriptor_1a27dde1219fde6bd859cd3ce469f58fee" prot="public" static="no" mutable="no">
+        <type>int(*</type>
+        <definition>int(* UrpStationOwnershipDescriptor::channel_stage) (void *channel, const UrpBoundStationRequest *)</definition>
+        <argsstring>)(void *channel, const UrpBoundStationRequest *)</argsstring>
+        <name>channel_stage</name>
+        <qualifiedname>UrpStationOwnershipDescriptor::channel_stage</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Stage on this mounted station. Zero staged, one untouched handoff, two pending. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="rust/product/include/usbradioplus_product.h" line="1786" column="1" bodyfile="rust/product/include/usbradioplus_product.h" bodystart="1786" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structUrpStationOwnershipDescriptor_1a4bccc09a2f299707935d584dea6b8005" prot="public" static="no" mutable="no">
+        <type>int(*</type>
+        <definition>int(* UrpStationOwnershipDescriptor::channel_finish) (void *channel, uint32_t commit)</definition>
+        <argsstring>)(void *channel, uint32_t commit)</argsstring>
+        <name>channel_finish</name>
+        <qualifiedname>UrpStationOwnershipDescriptor::channel_finish</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Commit or abort. Zero confirmed, two pending. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="rust/product/include/usbradioplus_product.h" line="1788" column="1" bodyfile="rust/product/include/usbradioplus_product.h" bodystart="1788" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+<para>Immutable extension for hosts retaining independently owned typed station plans. </para>
+    </detaileddescription>
+    <location file="rust/product/include/usbradioplus_product.h" line="1773" column="1" bodyfile="rust/product/include/usbradioplus_product.h" bodystart="1773" bodyend="1789"/>
+    <listofallmembers>
+      <member refid="structUrpStationOwnershipDescriptor_1aa48dbac247d4e7d682f7e6237de405e8" prot="public" virt="non-virtual"><scope>UrpStationOwnershipDescriptor</scope><name>abi_version</name></member>
+      <member refid="structUrpStationOwnershipDescriptor_1a327601eb9cb8a6384ab3ce5b759893dc" prot="public" virt="non-virtual"><scope>UrpStationOwnershipDescriptor</scope><name>capability_name</name></member>
+      <member refid="structUrpStationOwnershipDescriptor_1a4bccc09a2f299707935d584dea6b8005" prot="public" virt="non-virtual"><scope>UrpStationOwnershipDescriptor</scope><name>channel_finish</name></member>
+      <member refid="structUrpStationOwnershipDescriptor_1a14da79e00cc93e38a5ef1cabe2d5f6ae" prot="public" virt="non-virtual"><scope>UrpStationOwnershipDescriptor</scope><name>channel_reserve</name></member>
+      <member refid="structUrpStationOwnershipDescriptor_1a27dde1219fde6bd859cd3ce469f58fee" prot="public" virt="non-virtual"><scope>UrpStationOwnershipDescriptor</scope><name>channel_stage</name></member>
+      <member refid="structUrpStationOwnershipDescriptor_1a52e74def17cf2b4a00d817fa224908ee" prot="public" virt="non-virtual"><scope>UrpStationOwnershipDescriptor</scope><name>copy_prepared</name></member>
+      <member refid="structUrpStationOwnershipDescriptor_1a31998c5a5e1624dfbb8f19a5e1803e22" prot="public" virt="non-virtual"><scope>UrpStationOwnershipDescriptor</scope><name>struct_size</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

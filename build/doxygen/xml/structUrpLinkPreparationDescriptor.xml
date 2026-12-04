@@ -1,0 +1,129 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.9.8" xml:lang="en-US">
+  <compounddef id="structUrpLinkPreparationDescriptor" kind="struct" language="C++" prot="public">
+    <compoundname>UrpLinkPreparationDescriptor</compoundname>
+    <includes refid="usbradioplus__product_8h" local="no">usbradioplus_product.h</includes>
+    <sectiondef kind="public-attrib">
+      <memberdef kind="variable" id="structUrpLinkPreparationDescriptor_1a1d904729c0239c681e55c03df41a7c7b" prot="public" static="no" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t UrpLinkPreparationDescriptor::struct_size</definition>
+        <argsstring></argsstring>
+        <name>struct_size</name>
+        <qualifiedname>UrpLinkPreparationDescriptor::struct_size</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>At least sizeof(UrpLinkPreparationDescriptor). </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="rust/product/include/usbradioplus_product.h" line="1720" column="10" bodyfile="rust/product/include/usbradioplus_product.h" bodystart="1720" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structUrpLinkPreparationDescriptor_1a9a33139e394676f173d165f264d77705" prot="public" static="no" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t UrpLinkPreparationDescriptor::abi_version</definition>
+        <argsstring></argsstring>
+        <name>abi_version</name>
+        <qualifiedname>UrpLinkPreparationDescriptor::abi_version</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>One. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="rust/product/include/usbradioplus_product.h" line="1722" column="10" bodyfile="rust/product/include/usbradioplus_product.h" bodystart="1722" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structUrpLinkPreparationDescriptor_1a4f8121080eeafb39bf3ce0abe520b32a" prot="public" static="no" mutable="no">
+        <type>const char *</type>
+        <definition>const char* UrpLinkPreparationDescriptor::capability_name</definition>
+        <argsstring></argsstring>
+        <name>capability_name</name>
+        <qualifiedname>UrpLinkPreparationDescriptor::capability_name</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>NUL-terminated usbradioplus.link-preparation1. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="rust/product/include/usbradioplus_product.h" line="1724" column="12" bodyfile="rust/product/include/usbradioplus_product.h" bodystart="1724" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structUrpLinkPreparationDescriptor_1a9621fe0e516a68084eb51700cd2d8c57" prot="public" static="no" mutable="no">
+        <type>int(*</type>
+        <definition>int(* UrpLinkPreparationDescriptor::prepare) (const uint8_t *settings, uint32_t settings_length, UrpNativeProcessingDiagnostic diagnostic, void *context, UrpPreparedLinkRole **output)</definition>
+        <argsstring>)(const uint8_t *settings, uint32_t settings_length, UrpNativeProcessingDiagnostic diagnostic, void *context, UrpPreparedLinkRole **output)</argsstring>
+        <name>prepare</name>
+        <qualifiedname>UrpLinkPreparationDescriptor::prepare</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Copy the bounded UTF-8 link DTO and report a rejected static field synchronously. On failure the output is null. No station, device or graph provider is required. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="rust/product/include/usbradioplus_product.h" line="1727" column="1" bodyfile="rust/product/include/usbradioplus_product.h" bodystart="1727" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structUrpLinkPreparationDescriptor_1a2b356acac05cbb7eed5db9c98f8d0301" prot="public" static="no" mutable="no">
+        <type>int(*</type>
+        <definition>int(* UrpLinkPreparationDescriptor::equal) (const UrpPreparedLinkRole *, const UrpPreparedLinkRole *, uint32_t *)</definition>
+        <argsstring>)(const UrpPreparedLinkRole *, const UrpPreparedLinkRole *, uint32_t *)</argsstring>
+        <name>equal</name>
+        <qualifiedname>UrpLinkPreparationDescriptor::equal</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Compare role presence and effective settings. Write a boolean on success. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="rust/product/include/usbradioplus_product.h" line="1731" column="1" bodyfile="rust/product/include/usbradioplus_product.h" bodystart="1731" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structUrpLinkPreparationDescriptor_1aee2ddb93c52990d12fa553892957b526" prot="public" static="no" mutable="no">
+        <type>int(*</type>
+        <definition>int(* UrpLinkPreparationDescriptor::link_prepare) (const UrpPreparedLinkRole *, const void *ffmpeg, uint32_t sample_rate_hz, uint32_t maximum_frames, void **output)</definition>
+        <argsstring>)(const UrpPreparedLinkRole *, const void *ffmpeg, uint32_t sample_rate_hz, uint32_t maximum_frames, void **output)</argsstring>
+        <name>link_prepare</name>
+        <qualifiedname>UrpLinkPreparationDescriptor::link_prepare</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Prepare a product1 peer. Retain the FFmpeg provider until product1 link_destroy. On failure the output is null. Each successful peer is independent of its role. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="rust/product/include/usbradioplus_product.h" line="1734" column="1" bodyfile="rust/product/include/usbradioplus_product.h" bodystart="1734" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structUrpLinkPreparationDescriptor_1a559245dd1d195cf86843b53e1c29b6b8" prot="public" static="no" mutable="no">
+        <type>void(*</type>
+        <definition>void(* UrpLinkPreparationDescriptor::destroy) (UrpPreparedLinkRole *)</definition>
+        <argsstring>)(UrpPreparedLinkRole *)</argsstring>
+        <name>destroy</name>
+        <qualifiedname>UrpLinkPreparationDescriptor::destroy</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Release one live role or accept null. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="rust/product/include/usbradioplus_product.h" line="1737" column="1" bodyfile="rust/product/include/usbradioplus_product.h" bodystart="1737" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+<para>Immutable ABI 1 capability. Check the complete size, identity, version and all operations. </para>
+    </detaileddescription>
+    <location file="rust/product/include/usbradioplus_product.h" line="1718" column="1" bodyfile="rust/product/include/usbradioplus_product.h" bodystart="1718" bodyend="1738"/>
+    <listofallmembers>
+      <member refid="structUrpLinkPreparationDescriptor_1a9a33139e394676f173d165f264d77705" prot="public" virt="non-virtual"><scope>UrpLinkPreparationDescriptor</scope><name>abi_version</name></member>
+      <member refid="structUrpLinkPreparationDescriptor_1a4f8121080eeafb39bf3ce0abe520b32a" prot="public" virt="non-virtual"><scope>UrpLinkPreparationDescriptor</scope><name>capability_name</name></member>
+      <member refid="structUrpLinkPreparationDescriptor_1a559245dd1d195cf86843b53e1c29b6b8" prot="public" virt="non-virtual"><scope>UrpLinkPreparationDescriptor</scope><name>destroy</name></member>
+      <member refid="structUrpLinkPreparationDescriptor_1a2b356acac05cbb7eed5db9c98f8d0301" prot="public" virt="non-virtual"><scope>UrpLinkPreparationDescriptor</scope><name>equal</name></member>
+      <member refid="structUrpLinkPreparationDescriptor_1aee2ddb93c52990d12fa553892957b526" prot="public" virt="non-virtual"><scope>UrpLinkPreparationDescriptor</scope><name>link_prepare</name></member>
+      <member refid="structUrpLinkPreparationDescriptor_1a9621fe0e516a68084eb51700cd2d8c57" prot="public" virt="non-virtual"><scope>UrpLinkPreparationDescriptor</scope><name>prepare</name></member>
+      <member refid="structUrpLinkPreparationDescriptor_1a1d904729c0239c681e55c03df41a7c7b" prot="public" virt="non-virtual"><scope>UrpLinkPreparationDescriptor</scope><name>struct_size</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

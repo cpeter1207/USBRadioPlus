@@ -1,0 +1,126 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.9.8" xml:lang="en-US">
+  <compounddef id="structUrpBoundStationRequest" kind="struct" language="C++" prot="public">
+    <compoundname>UrpBoundStationRequest</compoundname>
+    <includes refid="usbradioplus__product_8h" local="no">usbradioplus_product.h</includes>
+    <sectiondef kind="public-attrib">
+      <memberdef kind="variable" id="structUrpBoundStationRequest_1abc8f85b9b710ab5587e79e4a7a42ca87" prot="public" static="no" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t UrpBoundStationRequest::struct_size</definition>
+        <argsstring></argsstring>
+        <name>struct_size</name>
+        <qualifiedname>UrpBoundStationRequest::struct_size</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Complete request size. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="rust/product/include/usbradioplus_product.h" line="1742" column="10" bodyfile="rust/product/include/usbradioplus_product.h" bodystart="1742" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structUrpBoundStationRequest_1aa4e86d5399c3abdbfd221321c3e63b9b" prot="public" static="no" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t UrpBoundStationRequest::abi_version</definition>
+        <argsstring></argsstring>
+        <name>abi_version</name>
+        <qualifiedname>UrpBoundStationRequest::abi_version</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>One. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="rust/product/include/usbradioplus_product.h" line="1743" column="10" bodyfile="rust/product/include/usbradioplus_product.h" bodystart="1743" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structUrpBoundStationRequest_1a75c0e6c88cb85cf87b5c4d3a338d1edb" prot="public" static="no" mutable="no">
+        <type>uint8_t</type>
+        <definition>uint8_t UrpBoundStationRequest::port_uuid[16]</definition>
+        <argsstring>[16]</argsstring>
+        <name>port_uuid</name>
+        <qualifiedname>UrpBoundStationRequest::port_uuid</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Registry port UUID in network byte order. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="rust/product/include/usbradioplus_product.h" line="1744" column="9" bodyfile="rust/product/include/usbradioplus_product.h" bodystart="1744" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structUrpBoundStationRequest_1acfa360febbde5ee7af880507292be598" prot="public" static="no" mutable="no">
+        <type>uint64_t</type>
+        <definition>uint64_t UrpBoundStationRequest::candidate_identity</definition>
+        <argsstring></argsstring>
+        <name>candidate_identity</name>
+        <qualifiedname>UrpBoundStationRequest::candidate_identity</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Nonzero semantic selection, independent of hardware generation. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="rust/product/include/usbradioplus_product.h" line="1745" column="10" bodyfile="rust/product/include/usbradioplus_product.h" bodystart="1745" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structUrpBoundStationRequest_1ab969b13e2677b75d06024f5afd7e571b" prot="public" static="no" mutable="no">
+        <type>const struct <ref refid="structUrpAstDescriptor" kindref="compound">UrpAstDescriptor</ref> *</type>
+        <definition>const struct UrpAstDescriptor* UrpBoundStationRequest::product</definition>
+        <argsstring></argsstring>
+        <name>product</name>
+        <qualifiedname>UrpBoundStationRequest::product</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Producer of the preparation. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="rust/product/include/usbradioplus_product.h" line="1747" column="29" bodyfile="rust/product/include/usbradioplus_product.h" bodystart="1747" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structUrpBoundStationRequest_1a0c165a80529c8a343031d164660d8631" prot="public" static="no" mutable="no">
+        <type>const void *</type>
+        <definition>const void* UrpBoundStationRequest::prepared</definition>
+        <argsstring></argsstring>
+        <name>prepared</name>
+        <qualifiedname>UrpBoundStationRequest::prepared</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Immutable physical preparation from product. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="rust/product/include/usbradioplus_product.h" line="1748" column="12" bodyfile="rust/product/include/usbradioplus_product.h" bodystart="1748" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+<para>A borrowed exact prepared station, valid through this synchronous call. </para>
+    </detaileddescription>
+    <collaborationgraph>
+      <node id="2">
+        <label>UrpAstDescriptor</label>
+        <link refid="structUrpAstDescriptor"/>
+      </node>
+      <node id="1">
+        <label>UrpBoundStationRequest</label>
+        <link refid="structUrpBoundStationRequest"/>
+        <childnode refid="2" relation="usage">
+          <edgelabel>product</edgelabel>
+        </childnode>
+      </node>
+    </collaborationgraph>
+    <location file="rust/product/include/usbradioplus_product.h" line="1741" column="1" bodyfile="rust/product/include/usbradioplus_product.h" bodystart="1741" bodyend="1749"/>
+    <listofallmembers>
+      <member refid="structUrpBoundStationRequest_1aa4e86d5399c3abdbfd221321c3e63b9b" prot="public" virt="non-virtual"><scope>UrpBoundStationRequest</scope><name>abi_version</name></member>
+      <member refid="structUrpBoundStationRequest_1acfa360febbde5ee7af880507292be598" prot="public" virt="non-virtual"><scope>UrpBoundStationRequest</scope><name>candidate_identity</name></member>
+      <member refid="structUrpBoundStationRequest_1a75c0e6c88cb85cf87b5c4d3a338d1edb" prot="public" virt="non-virtual"><scope>UrpBoundStationRequest</scope><name>port_uuid</name></member>
+      <member refid="structUrpBoundStationRequest_1a0c165a80529c8a343031d164660d8631" prot="public" virt="non-virtual"><scope>UrpBoundStationRequest</scope><name>prepared</name></member>
+      <member refid="structUrpBoundStationRequest_1ab969b13e2677b75d06024f5afd7e571b" prot="public" virt="non-virtual"><scope>UrpBoundStationRequest</scope><name>product</name></member>
+      <member refid="structUrpBoundStationRequest_1abc8f85b9b710ab5587e79e4a7a42ca87" prot="public" virt="non-virtual"><scope>UrpBoundStationRequest</scope><name>struct_size</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

@@ -1,0 +1,145 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.9.8" xml:lang="en-US">
+  <compounddef id="structUrpAstStationBindingDescriptor" kind="struct" language="C++" prot="public">
+    <compoundname>UrpAstStationBindingDescriptor</compoundname>
+    <includes refid="usbradioplus__product_8h" local="no">usbradioplus_product.h</includes>
+    <sectiondef kind="public-attrib">
+      <memberdef kind="variable" id="structUrpAstStationBindingDescriptor_1a1c63fa430ab9e64f8bf3afb5475f95b5" prot="public" static="no" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t UrpAstStationBindingDescriptor::struct_size</definition>
+        <argsstring></argsstring>
+        <name>struct_size</name>
+        <qualifiedname>UrpAstStationBindingDescriptor::struct_size</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Complete table size. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="rust/product/include/usbradioplus_product.h" line="1755" column="10" bodyfile="rust/product/include/usbradioplus_product.h" bodystart="1755" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structUrpAstStationBindingDescriptor_1a34f17998fb2baa058c9b5f53a544c522" prot="public" static="no" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t UrpAstStationBindingDescriptor::abi_version</definition>
+        <argsstring></argsstring>
+        <name>abi_version</name>
+        <qualifiedname>UrpAstStationBindingDescriptor::abi_version</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>One. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="rust/product/include/usbradioplus_product.h" line="1756" column="10" bodyfile="rust/product/include/usbradioplus_product.h" bodystart="1756" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structUrpAstStationBindingDescriptor_1ac6d3a346521b64b0eb7fbff729eb400c" prot="public" static="no" mutable="no">
+        <type>const char *</type>
+        <definition>const char* UrpAstStationBindingDescriptor::capability_name</definition>
+        <argsstring></argsstring>
+        <name>capability_name</name>
+        <qualifiedname>UrpAstStationBindingDescriptor::capability_name</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Exact usbradioplus.asterisk-station1. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="rust/product/include/usbradioplus_product.h" line="1757" column="12" bodyfile="rust/product/include/usbradioplus_product.h" bodystart="1757" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structUrpAstStationBindingDescriptor_1a5ba9dacc5fdb3e31c31ec5fa6f7e24fe" prot="public" static="no" mutable="no">
+        <type>int(*</type>
+        <definition>int(* UrpAstStationBindingDescriptor::prepare) (const UrpBoundStationRequest *, void **plan)</definition>
+        <argsstring>)(const UrpBoundStationRequest *, void **plan)</argsstring>
+        <name>prepare</name>
+        <qualifiedname>UrpAstStationBindingDescriptor::prepare</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Pin the registered module and driver, copy the immutable provider request and return a dormant owner. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="rust/product/include/usbradioplus_product.h" line="1760" column="1" bodyfile="rust/product/include/usbradioplus_product.h" bodystart="1760" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structUrpAstStationBindingDescriptor_1a21dd130d3db16bd216d7e77197641d58" prot="public" static="no" mutable="no">
+        <type>int(*</type>
+        <definition>int(* UrpAstStationBindingDescriptor::with_request) (const void *plan, void *context, UrpStationRequestChannel)</definition>
+        <argsstring>)(const void *plan, void *context, UrpStationRequestChannel)</argsstring>
+        <name>with_request</name>
+        <qualifiedname>UrpAstStationBindingDescriptor::with_request</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Lend a single-use address during the synchronous request; cancellation is implicit on return. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="rust/product/include/usbradioplus_product.h" line="1763" column="1" bodyfile="rust/product/include/usbradioplus_product.h" bodystart="1763" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structUrpAstStationBindingDescriptor_1acb7a8091511ba9baff4945cff663c8b9" prot="public" static="no" mutable="no">
+        <type>int(*</type>
+        <definition>int(* UrpAstStationBindingDescriptor::stage) (void *asterisk_channel, const void *plan)</definition>
+        <argsstring>)(void *asterisk_channel, const void *plan)</argsstring>
+        <name>stage</name>
+        <qualifiedname>UrpAstStationBindingDescriptor::stage</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Stage through the matching mounted channel&apos;s original taskprocessor. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="rust/product/include/usbradioplus_product.h" line="1765" column="1" bodyfile="rust/product/include/usbradioplus_product.h" bodystart="1765" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structUrpAstStationBindingDescriptor_1a0c93d82cb5526e96798efee36e2c8f8f" prot="public" static="no" mutable="no">
+        <type>int(*</type>
+        <definition>int(* UrpAstStationBindingDescriptor::finish) (void *asterisk_channel, uint32_t commit)</definition>
+        <argsstring>)(void *asterisk_channel, uint32_t commit)</argsstring>
+        <name>finish</name>
+        <qualifiedname>UrpAstStationBindingDescriptor::finish</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Commit or restore the mounted channel&apos;s staged station operation. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="rust/product/include/usbradioplus_product.h" line="1767" column="1" bodyfile="rust/product/include/usbradioplus_product.h" bodystart="1767" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structUrpAstStationBindingDescriptor_1abc735e124b272f59f047fb438988743f" prot="public" static="no" mutable="no">
+        <type>void(*</type>
+        <definition>void(* UrpAstStationBindingDescriptor::release) (void *plan)</definition>
+        <argsstring>)(void *plan)</argsstring>
+        <name>release</name>
+        <qualifiedname>UrpAstStationBindingDescriptor::release</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Release the dormant plan; active and queued uses hold independent owners. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="rust/product/include/usbradioplus_product.h" line="1769" column="1" bodyfile="rust/product/include/usbradioplus_product.h" bodystart="1769" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+<para>Registered RadioPlusAdvanced technology operations supplied by libusbradioplus_asterisk. </para>
+    </detaileddescription>
+    <location file="rust/product/include/usbradioplus_product.h" line="1754" column="1" bodyfile="rust/product/include/usbradioplus_product.h" bodystart="1754" bodyend="1770"/>
+    <listofallmembers>
+      <member refid="structUrpAstStationBindingDescriptor_1a34f17998fb2baa058c9b5f53a544c522" prot="public" virt="non-virtual"><scope>UrpAstStationBindingDescriptor</scope><name>abi_version</name></member>
+      <member refid="structUrpAstStationBindingDescriptor_1ac6d3a346521b64b0eb7fbff729eb400c" prot="public" virt="non-virtual"><scope>UrpAstStationBindingDescriptor</scope><name>capability_name</name></member>
+      <member refid="structUrpAstStationBindingDescriptor_1a0c93d82cb5526e96798efee36e2c8f8f" prot="public" virt="non-virtual"><scope>UrpAstStationBindingDescriptor</scope><name>finish</name></member>
+      <member refid="structUrpAstStationBindingDescriptor_1a5ba9dacc5fdb3e31c31ec5fa6f7e24fe" prot="public" virt="non-virtual"><scope>UrpAstStationBindingDescriptor</scope><name>prepare</name></member>
+      <member refid="structUrpAstStationBindingDescriptor_1abc735e124b272f59f047fb438988743f" prot="public" virt="non-virtual"><scope>UrpAstStationBindingDescriptor</scope><name>release</name></member>
+      <member refid="structUrpAstStationBindingDescriptor_1acb7a8091511ba9baff4945cff663c8b9" prot="public" virt="non-virtual"><scope>UrpAstStationBindingDescriptor</scope><name>stage</name></member>
+      <member refid="structUrpAstStationBindingDescriptor_1a1c63fa430ab9e64f8bf3afb5475f95b5" prot="public" virt="non-virtual"><scope>UrpAstStationBindingDescriptor</scope><name>struct_size</name></member>
+      <member refid="structUrpAstStationBindingDescriptor_1a21dd130d3db16bd216d7e77197641d58" prot="public" virt="non-virtual"><scope>UrpAstStationBindingDescriptor</scope><name>with_request</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>
