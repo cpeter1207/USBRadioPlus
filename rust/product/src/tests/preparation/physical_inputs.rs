@@ -206,6 +206,14 @@ fn hamlib_ptt_validates_the_model_and_polling_limits_without_opening_a_rig() {
         invalid["physical"]["hamlib"][field] = value;
         assert_eq!(resolve(&invalid, 0, 0).err().as_deref(), Some("hamlib_ptt"));
     }
+    assert_eq!(
+        resolve_with(&settings, 0, 0, |station| station.ptt_inverted = 1)
+            .err()
+            .as_deref(),
+        Some("hamlib_ptt")
+    );
+    settings["physical"]["ordinary"] = json!({"audio_source":"cm119","ptt_source":"usb"});
+    assert_eq!(resolve(&settings, 0, 0).err().as_deref(), Some("physical"));
 }
 
 #[test]
@@ -228,4 +236,308 @@ fn inverted_parallel_inputs_require_both_the_selected_source_and_the_assigned_pi
             (!valid).then_some("parallel_input")
         );
     }
+}
+
+#[test]
+fn physical_plan_requires_one_kind_of_station() {
+    let mut neither = cm119_settings();
+    neither["physical"]
+        .as_object_mut()
+        .unwrap()
+        .remove("ordinary");
+    assert_eq!(resolve(&neither, 0, 0).err().as_deref(), Some("physical"));
+
+    let mut both = cm119_settings();
+    let remote: Value = serde_json::from_str(include_str!("remote.json")).unwrap();
+    both["remote"] = remote["remote"].clone();
+    assert_eq!(resolve(&both, 0, 0).err().as_deref(), Some("physical"));
+}
+
+#[test]
+fn ordinary_alsa_rejects_usb_controls_that_cannot_apply_to_raw_audio() {
+    let mut settings = cm119_settings();
+    settings["physical"]["ordinary"] = json!({"audio_source":"alsa"});
+    assert!(resolve(&settings, 0, 0).is_ok());
+
+    let error = resolve_with(&settings, 0, 0, |station| station.device_selection = 1).err();
+    assert_eq!(error.as_deref(), Some("audio_backend"));
+
+    for name in [b"default".as_slice(), b"hw:4294967296,0"] {
+        let error = resolve_with(&settings, 0, 0, |station| {
+            station.device_identifier = name.as_ptr();
+            station.device_identifier_length = name.len() as u32;
+        })
+        .err();
+        assert_eq!(error.as_deref(), Some("audio_backend"));
+    }
+    assert_eq!(
+        resolve(&settings, 3, 0).err().as_deref(),
+        Some("audio_backend")
+    );
+    assert_eq!(
+        resolve(&settings, 0, 2).err().as_deref(),
+        Some("audio_backend")
+    );
+    let gpio = resolve_with(&settings, 0, 0, |station| {
+        station.gpio_output_enable_mask = 1;
+    })
+    .err();
+    assert_eq!(gpio.as_deref(), Some("audio_backend"));
+
+    let error = resolve_with(&settings, 0, 0, |station| {
+        station.usb_serial = b"usb".as_ptr();
+        station.usb_serial_length = 3;
+    })
+    .err();
+    assert_eq!(error.as_deref(), Some("audio_backend"));
+
+    let error = resolve_with(&settings, 0, 0, |station| {
+        station.hardware_gain_mask = crate::native::URP_NATIVE_HARDWARE_GAIN_INPUT;
+        station.hardware_input_gain_db = 1.0;
+    })
+    .err();
+    assert_eq!(error.as_deref(), Some("audio_backend"));
+
+    settings["station"]["eeprom_enabled"] = json!(true);
+    assert_eq!(
+        resolve(&settings, 0, 0).err().as_deref(),
+        Some("audio_backend")
+    );
+}
+
+#[test]
+fn ordinary_ptt_rejects_missing_actuators_and_unkeyed_external_encoders() {
+    let mut usb = cm119_settings();
+    usb["physical"]["ordinary"]["audio_source"] = json!("alsa");
+    assert_eq!(resolve(&usb, 0, 0).err().as_deref(), Some("ptt_source"));
+
+    let mut parallel = cm119_settings();
+    parallel["physical"]["ordinary"]["ptt_source"] = json!("parallel");
+    parallel["station"] = json!({"parallel_port":{
+        "output_assignments":["high",null,null,null,null,null,null,null]}});
+    assert_eq!(
+        resolve(&parallel, 0, 0).err().as_deref(),
+        Some("ptt_source")
+    );
+
+    let mut serial = serial_settings();
+    serial["physical"]["serial"]["carrier"] = json!(1);
+    serial["physical"]["serial"]["outputs"] = json!(0);
+    assert_eq!(resolve(&serial, 7, 0).err().as_deref(), Some("ptt_source"));
+
+    let mut hamlib = cm119_settings();
+    hamlib["physical"]["ordinary"]["ptt_source"] = json!("hamlib");
+    assert_eq!(resolve(&hamlib, 0, 0).err().as_deref(), Some("ptt_source"));
+
+    let mut encoder = cm119_settings();
+    let ordinary = encoder["physical"]["ordinary"].as_object_mut().unwrap();
+    ordinary.remove("ptt_source");
+    ordinary.insert("external_encode_output".into(), json!({"usb":1}));
+    let error = resolve_with(&encoder, 0, 0, |station| {
+        station.gpio_output_enable_mask = 1;
+    })
+    .err();
+    assert_eq!(error.as_deref(), Some("ptt_source"));
+
+    let mut inverted = cm119_settings();
+    inverted["physical"]["ordinary"]["external_encode_inverted"] = json!(true);
+    assert_eq!(
+        resolve(&inverted, 0, 0).err().as_deref(),
+        Some("external_encode_output")
+    );
+}
+
+#[test]
+fn input_roles_and_serial_outputs_must_match_the_selected_wiring() {
+    let ordinary = cm119_settings();
+    assert_eq!(
+        resolve(&ordinary, 7, 0).err().as_deref(),
+        Some("carrier_source")
+    );
+    assert_eq!(resolve(&ordinary, 0, 6).err().as_deref(), Some("physical"));
+
+    let mut serial = serial_settings();
+    serial["physical"]["ordinary"] = ordinary["physical"]["ordinary"].clone();
+    assert_eq!(resolve(&serial, 0, 0).err().as_deref(), Some("physical"));
+
+    let mut serial = serial_settings();
+    serial["physical"]["serial"]["tone_inverted"] = json!(true);
+    assert_eq!(resolve(&serial, 0, 0).err().as_deref(), Some("serial"));
+    serial["physical"]["serial"]["tone_inverted"] = json!(false);
+    serial["physical"]["serial"]["outputs"] = json!(0);
+    assert_eq!(resolve(&serial, 0, 0).err().as_deref(), Some("serial"));
+}
+
+#[test]
+fn remote_serial_and_keyboard_roles_require_the_matching_physical_plan() {
+    let remote: Value = serde_json::from_str(include_str!("remote.json")).unwrap();
+    let empty_physical = json!({"parallel_carrier_inverted":false,"parallel_ctcss_inverted":false});
+    for (role, value, expected) in [
+        ("ptt_source", "serial", "physical"),
+        ("cor_source", "serial", "serial"),
+        ("cor_source", "key_down", "keyboard"),
+    ] {
+        let mut settings = remote.clone();
+        settings["remote"][role] = json!(value);
+        let missing_physical =
+            prepare(&standalone_radio(), settings.to_string().as_bytes(), |_| {})
+                .err()
+                .unwrap();
+        assert_eq!(missing_physical.1, "physical", "{role}: {value}");
+        settings["physical"] = empty_physical.clone();
+        assert_eq!(resolve(&settings, 0, 0).err().as_deref(), Some(expected));
+    }
+    let mut raw = standalone_radio();
+    raw.qualification.subaudible_source = 6;
+    assert_eq!(prepare(&raw, b"{}", |_| {}).err().unwrap().1, "physical");
+
+    let mut invalid_encoder = remote;
+    invalid_encoder["physical"] = empty_physical;
+    invalid_encoder["remote"]["external_encode_output"] = json!({"serial":0});
+    assert_eq!(
+        resolve(&invalid_encoder, 0, 0).err().as_deref(),
+        Some("external_encode_output")
+    );
+    invalid_encoder["remote"]["external_encode_output"] = json!({"serial":1});
+    assert_eq!(
+        resolve(&invalid_encoder, 0, 0).err().as_deref(),
+        Some("serial")
+    );
+}
+
+#[test]
+fn active_low_serial_ptt_requires_the_matching_safe_idle_output() {
+    let mut settings = serial_settings();
+    let active_low = |station: &mut UrpNativeStationConfig| station.ptt_inverted = 1;
+    assert_eq!(
+        resolve_with(&settings, 0, 0, active_low).err().as_deref(),
+        Some("serial")
+    );
+    settings["physical"]["serial"]["idle"] = json!(1);
+    let owner = resolve_with(&settings, 0, 0, active_low).unwrap();
+    // SAFETY: the station owner stays live while inspecting its serial output plan.
+    let request = unsafe { crate::native_configuration::prepared(owner.0) }.unwrap();
+    let serial = request.hardware.serial.as_ref().unwrap();
+    assert_eq!(serial.ptt, serial.port.idle);
+    assert!(request.hardware.ptt_inverted);
+}
+
+#[test]
+fn parallel_polarity_can_be_set_for_only_one_input() {
+    for (carrier, tone, assignments, flag) in [
+        (
+            5,
+            0,
+            json!(["carrier", null, null, null]),
+            "parallel_carrier_inverted",
+        ),
+        (
+            0,
+            4,
+            json!(["ctcss", null, null, null]),
+            "parallel_ctcss_inverted",
+        ),
+    ] {
+        let mut settings = cm119_settings();
+        settings["physical"][flag] = json!(true);
+        assert_eq!(
+            resolve(&settings, carrier, tone).err().as_deref(),
+            Some("parallel_input")
+        );
+        settings["station"]["parallel_port"]["input_assignments"] = assignments;
+        let owner = resolve(&settings, carrier, tone).unwrap();
+        // SAFETY: the typed preparation remains live through the immutable borrow.
+        let request = unsafe { crate::native_configuration::prepared(owner.0) }.unwrap();
+        let parallel = request.hardware.parallel.as_ref().unwrap();
+        assert_ne!(parallel.inverted_input_mask, 0);
+        assert_eq!(
+            parallel.inverted_input_mask,
+            parallel.carrier_mask | parallel.ctcss_mask
+        );
+    }
+}
+
+#[test]
+fn native_creation_refuses_absent_physical_provider_capabilities() {
+    #[link(name = "rptadv_gpio_adapter")]
+    unsafe extern "C" {
+        fn rptadv_gpio_adapter_descriptor() -> *const c_void;
+    }
+
+    let _guard = PROVIDER_TEST_LOCK
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    fixture::clear_failure();
+
+    let mut keyboard = cm119_settings();
+    keyboard["physical"]["keyboard"] = json!({"device":"/dev/fixture-key","carrier":42});
+    let keyboard = resolve(&keyboard, 7, 0).unwrap();
+
+    let serial = resolve(&serial_settings(), 0, 0).unwrap();
+    let mut tone = serial_settings();
+    tone["physical"]["serial"]["tone"] = json!(2);
+    let tone = resolve(&tone, 0, 6).unwrap();
+
+    let mut speaker = cm119_settings();
+    speaker["physical"]["ordinary"]
+        .as_object_mut()
+        .unwrap()
+        .remove("ptt_source");
+    let speaker = resolve(&speaker, 3, 0).unwrap();
+
+    let descriptor = crate::usbradioplus_physical_preparation_descriptor();
+    let callbacks = direct_callbacks();
+    let original = fixture::audio_lifecycle();
+    // SAFETY: the linked GPIO SDK returns the same immutable descriptor as the installed adapter.
+    let gpio = unsafe { rptadv_gpio_adapter_descriptor() };
+    let actual_gpio = UrpAstProviderManifest {
+        gpio,
+        ..fixture::manifest()
+    };
+    let old_radio = UrpAstProviderManifest {
+        gpio,
+        ..fixture::manifest_without_external_tone()
+    };
+    let create = |owner: &Owner, providers: &UrpAstProviderManifest| {
+        let args = UrpNativeCreateArgs {
+            struct_size: size_of::<UrpNativeCreateArgs>() as u32,
+            abi_version: 1,
+            config: ptr::null(),
+            providers,
+            callbacks: &callbacks,
+            generation_id: 1,
+            maximum_frames: 960,
+        };
+        let mut output = ptr::dangling_mut();
+        // SAFETY: all sized inputs and output storage remain live through validation.
+        let result = unsafe { ((*descriptor).create)(owner.0, &args, &mut output) };
+        assert!(output.is_null());
+        result
+    };
+    for (owner, providers, missing) in [
+        (&keyboard, fixture::manifest(), "keyboard"),
+        (&serial, fixture::manifest(), "serial"),
+        (
+            &speaker,
+            fixture::manifest_without_input_only_gpio(),
+            "input-only USB",
+        ),
+        (&tone, old_radio, "external tone"),
+    ] {
+        assert_eq!(
+            create(owner, &providers),
+            URP_AST_INCOMPATIBLE_ABI,
+            "{missing}"
+        );
+    }
+    fixture::set_failure(fixture::FAIL_PREFLIGHT);
+    let result = [
+        create(&keyboard, &actual_gpio),
+        create(&serial, &actual_gpio),
+        create(&speaker, &fixture::manifest()),
+        create(&tone, &actual_gpio),
+    ];
+    fixture::clear_failure();
+    assert_eq!(result, [URP_AST_SETUP_FAILED; 4]);
+    assert_eq!(fixture::audio_lifecycle(), original);
 }

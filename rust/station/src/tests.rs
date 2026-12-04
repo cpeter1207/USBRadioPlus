@@ -18,6 +18,22 @@ fn channel() -> ChannelConfiguration {
 }
 
 #[test]
+fn hamlib_ptt_debug_keeps_private_transport_options_out_of_logs() {
+    let plan = HamlibPttPlan {
+        model: "dummy".into(),
+        options: [("transport_option".into(), "private_test_value".into())].into(),
+        timeout_ms: 100,
+        retries: 0,
+        timeout_retries: 0,
+        poll_interval_ms: 100,
+    };
+    let diagnostic = format!("{plan:?}");
+    assert!(diagnostic.contains("dummy"));
+    assert!(!diagnostic.contains("transport_option"));
+    assert!(!diagnostic.contains("private_test_value"));
+}
+
+#[test]
 fn defaults_translate_to_the_complete_app_rpt_session() {
     let mut input = channel();
     input.station.receive.noise_filter_type = 1;

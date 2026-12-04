@@ -980,6 +980,38 @@ fn fixed_fm_rig_programs_frequencies_but_rejects_mode_changes_and_defers_tx_dcs_
         assert!(writes.contains(&(113, 1)) && writes.contains(&(114, 1)));
         assert!(writes.contains(&(14, 0)) && writes.contains(&(15, 0o23)));
     });
+
+    // Returning to simplex updates both frequencies and clears the old codes.
+    state.flags = 1;
+    state.transmit_hz = state.receive_hz;
+    state.bandwidth_hz = 0;
+    state.encode.enabled = 0;
+    state.decode.enabled = 0;
+    SET_VALUES.with_borrow_mut(Vec::clear);
+    rig.apply(&state, || false).unwrap();
+    SET_VALUES.with_borrow(|writes| {
+        assert!(writes.contains(&(1, 445_975_000)));
+        assert!(writes.contains(&(2, 445_975_000)));
+        assert!(writes.contains(&(14, 0)) && writes.contains(&(15, 0)));
+        assert!(
+            !writes
+                .iter()
+                .any(|(selector, _)| matches!(selector, 4 | 113 | 114))
+        );
+    });
+
+    // A fixed-mode rig can offer frequency tuning without TX frequency, width, or DCS control.
+    let mut receive_only = HamlibOperating::new(rig_with_catalog(&[(1, 2), (114, 2)], |api| {
+        api.range = Some(fixed_fm_range)
+    }))
+    .unwrap();
+    SET_VALUES.with_borrow_mut(Vec::clear);
+    state.bandwidth_hz = 12_500;
+    assert_eq!(receive_only.apply(&state, || false), Err(CallError(-6)));
+    SET_VALUES.with_borrow(|writes| assert!(writes.is_empty()));
+    state.bandwidth_hz = 0;
+    receive_only.apply(&state, || false).unwrap();
+    SET_VALUES.with_borrow(|writes| assert_eq!(writes.as_slice(), &[(1, 445_975_000)]));
 }
 
 #[test]

@@ -19,6 +19,8 @@ DRIVER_CASES = (
     ("physical_pending_cat_query_expires_held_key_before_reply", False),
     ("physical_failed_serial_start_retires_on_the_station_owner", False),
     ("physical_pending_cat_preserves_confirmed_key_in_tx_callback", False),
+    ("physical_cat_fails_closed_and_retries_terminal_readback", False),
+    ("physical_remote_station_holds_cat_port_until_worker_stop", False),
 )
 STATION_CASES = ("physical_remote_inverted_carrier_expiry", "physical_remote_inverted_tone_expiry")
 

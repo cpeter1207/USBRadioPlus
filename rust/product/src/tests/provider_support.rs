@@ -1890,3 +1890,25 @@ pub(crate) fn incompatible_manifest() -> UrpAstProviderManifest {
         ..manifest()
     }
 }
+
+pub(crate) fn manifest_without_input_only_gpio() -> UrpAstProviderManifest {
+    static LEGACY_GPIO: GpioDescriptor = GpioDescriptor {
+        open_without_ptt: None,
+        ..GPIO
+    };
+    UrpAstProviderManifest {
+        gpio: ptr::from_ref(&LEGACY_GPIO).cast(),
+        ..manifest()
+    }
+}
+
+pub(crate) fn manifest_without_external_tone() -> UrpAstProviderManifest {
+    static LEGACY_RADIO: RadioDescriptor = RadioDescriptor {
+        qualification_features: 2,
+        ..RADIO
+    };
+    UrpAstProviderManifest {
+        radio: ptr::from_ref(&LEGACY_RADIO).cast(),
+        ..manifest()
+    }
+}

@@ -15,15 +15,21 @@
 #include <unistd.h>
 static unsigned char parallel_trace[1024];
 static int parallel_writes;
-static atomic_int pause_cat, cat_entered;
+static atomic_int pause_cat, cat_entered, fail_cat, cat_reads;
 void rpt_test_cat_pause(int pause) { atomic_store(&pause_cat, pause); }
 int rpt_test_cat_pending(void) { return atomic_load(&cat_entered); }
+void rpt_test_cat_fail(int fail) { atomic_store(&fail_cat, fail); }
+int rpt_test_cat_reads(void) { return atomic_load(&cat_reads); }
 /* Same C ABI as Hamlib rig_get_ptt; no private rig fields are examined. */
 int rig_get_ptt(void *rig, int vfo, int *ptt) {
     int (*next)(void *, int, int *) = dlsym(RTLD_NEXT, "rig_get_ptt");
     atomic_store(&cat_entered, 1);
     while (atomic_load(&pause_cat)) usleep(1000);
     atomic_store(&cat_entered, 0);
+    atomic_fetch_add(&cat_reads, 1);
+    int failure = atomic_load(&fail_cat);
+    /* A negative value persists; positive one injects one failed read. */
+    if (failure < 0 || (failure == 1 && atomic_compare_exchange_strong(&fail_cat, &failure, 0))) return -1;
     return next(rig, vfo, ptt);
 }
 int rpt_test_parallel_writes(void) { return parallel_writes; }
@@ -32,7 +38,8 @@ static unsigned char supported[96], pressed[96];
 static int keyboard_offline;
 static unsigned keyboard_bytes = sizeof(pressed);
 static int modem_state;
-static unsigned long fail_request, persistent_request;
+static unsigned long fail_request;
+static _Atomic unsigned long persistent_request;
 static int fault_after_setup;
 static unsigned long fault_request;
 static int fault_skip, fault_times, mismatch_field, termios_reads, ignore_set;

@@ -193,7 +193,7 @@ impl HamlibOperating {
                 self.rig
                     .set_mode_width(i64::from(state.mode), state.bandwidth_hz)
             );
-        } else if state.bandwidth_hz != 0 && self.writable(4) {
+        } else if state.bandwidth_hz != 0 {
             call!(self.rig.set(4, i64::from(state.bandwidth_hz)));
         }
         call!(self.rig.set(

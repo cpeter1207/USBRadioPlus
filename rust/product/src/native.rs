@@ -286,9 +286,9 @@ pub(super) unsafe fn create_from(
                         | usbradioplus_station::OrdinaryPtt::Usb
                 )
                 && !gpio.has_input_only_ptt()
-            || (radio.qualification.subaudible_source
+            // Physical preparation admits a serial tone pin only with this source.
+            || radio.qualification.subaudible_source
                 == usbradioplus_radio::SubaudibleSource::External
-                || hardware.serial.as_ref().is_some_and(|s| s.tone != 0))
                 && !radio_provider.has_external_tone()
         {
             return Err(Status::IncompatibleAbi);

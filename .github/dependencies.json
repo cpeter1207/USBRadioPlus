@@ -6,7 +6,7 @@
   },
   {
     "repository": "rptadv-gpio-adapter",
-    "sha": "66726ead2d43945d9e6e090d369288d950bba754",
+    "sha": "da8ef4e7470c804f17423c66ff86e09db0b99d38",
     "packages": ["librptadv-gpio-adapter1", "librptadv-gpio-adapter-dev"]
   },
   {

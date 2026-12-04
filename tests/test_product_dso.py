@@ -94,8 +94,9 @@ assert all(getattr(link_api, name) for name, _ in LinkPreparation._fields_)
         environment = os.environ.copy()
         environment.pop("LD_PRELOAD", None)
         environment.pop("LD_AUDIT", None)
+        product = os.environ.get("URP_PRODUCT_DSO") or str(self.artifact(PRODUCT))
         result = subprocess.run(
-            [sys.executable, "-c", probe, str(self.artifact(PRODUCT))],
+            [sys.executable, "-c", probe, product],
             capture_output=True,
             text=True,
             check=False,

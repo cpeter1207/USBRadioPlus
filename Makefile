@@ -486,6 +486,8 @@ rust-coverage:
 		$(CARGO_LLVM_COV) clean --workspace; \
 		$(CARGO) build --locked -p usbradioplus-product; \
 		URP_PRODUCT_DSO="$$CARGO_TARGET_DIR/debug/libusbradioplus_product.so" \
+			$(PYTHON) tests/test_product_dso.py ProductDsoTests.test_product_loads_and_exports_descriptor_without_asterisk; \
+		URP_PRODUCT_DSO="$$CARGO_TARGET_DIR/debug/libusbradioplus_product.so" \
 			$(CARGO) test --workspace --all-targets --locked; \
 		$(PYTHON) tests/run_physical_fixtures.py "$(CARGO)" "$(abspath $(BUILD_DIR)/coverage/rust/modem_ioctl.so)" \
 			"$(RPTADV_RADIO_LIBS)" "$(shell $(PKG_CONFIG) --variable=libdir rptadv_gpio_adapter)/librptadv_gpio_adapter.so.1"

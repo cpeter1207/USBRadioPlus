@@ -71,6 +71,15 @@ fn remote_parallel_setup_checks_owned_pins_and_exact_register_grid() {
         "off-grid RTX must not be acknowledged"
     );
     config.memories[0].state.receive_hz -= 1;
+    config.memories[0].state.transmit_hz = Some(100_000);
+    config.memories[0].state.offset_hz = -600_000;
+    assert!(select(&config, &plan).is_err(), "effective TX underflows");
+    config.memories[0].state.transmit_hz = None;
+    config.memories[0].state.offset_hz = 0;
+    assert!(
+        select(&config, &plan).is_ok(),
+        "receive-only RTX needs no TX frequency"
+    );
     for (mask, ptt, inverted) in [(0x1e, 8, false), (0xff, 4, false), (0xff, 8, true)] {
         let mut invalid = plan.clone();
         invalid.parallel.as_mut().unwrap().config.output_enable_mask = mask;
@@ -87,6 +96,14 @@ fn remote_parallel_setup_checks_owned_pins_and_exact_register_grid() {
     let mut conflict = plan.clone();
     conflict.parallel.as_mut().unwrap().ptt_mask = 0x80;
     assert!(select(&config, &conflict).is_err());
+
+    config.backend = RemoteBackend::ParallelRbi;
+    assert!(select(&config, &plan).is_ok());
+    conflict.parallel.as_mut().unwrap().ptt_mask = 1;
+    assert!(
+        select(&config, &conflict).is_err(),
+        "RBI clock pin cannot also drive PTT"
+    );
 }
 
 #[test]
@@ -231,6 +248,8 @@ fn external_parallel_encoder_respects_enable_ptt_and_backend_owned_pins() {
         (RemoteBackend::ParallelChannel, 6, false),
         (RemoteBackend::ParallelRtx, 7, true),
         (RemoteBackend::ParallelRtx, 2, false),
+        (RemoteBackend::ParallelRbi, 4, true),
+        (RemoteBackend::ParallelRbi, 3, false),
     ] {
         let mut config = configuration();
         config.backend = backend;
@@ -510,4 +529,32 @@ fn remote_serial_wiring_requires_each_assigned_line_and_preserves_encoder_polari
         select(&config, &plan).unwrap().external_decode,
         SubaudibleSource::Disabled
     );
+}
+
+#[test]
+fn remote_key_down_carrier_needs_a_keyboard_and_keeps_rig_ptt() {
+    let mut config = configuration();
+    config.cor_source = Some("key_down".into());
+    let rig_settings = [setting(20, true, true), setting(21, true, true)];
+    let mut plan = plan();
+    plan.serial = None;
+    let select = |plan: &HardwarePlan| {
+        RemotePhysicalWiring::select(
+            &config,
+            plan,
+            CarrierSource::Dsp,
+            SubaudibleSource::Disabled,
+            &rig_settings,
+        )
+    };
+    assert!(select(&plan).is_err());
+    plan.keyboard = Some(usbradioplus_station::KeyboardPlan {
+        device: "/dev/input/event0".into(),
+        carrier: 42,
+        carrier_inverted: false,
+    });
+    let wiring = select(&plan).unwrap();
+    assert_eq!(wiring.carrier, CarrierSource::External);
+    assert!(!wiring.rig_carrier);
+    assert_eq!(wiring.ptt, RemotePttSource::Rig);
 }

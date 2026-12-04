@@ -55,13 +55,14 @@ impl OversizedCString {
             // SAFETY: each MAP_FIXED range lies wholly inside our reservation.
             let address = unsafe { base.cast::<u8>().add(offset) }.cast();
             assert_eq!(
-                // SAFETY: map the sealed nonzero backing into the reserved block.
+                // SAFETY: the test only reads the sealed pages, so private mapping shares
+                // the backing without requiring sealed shared-mapping support in the kernel.
                 unsafe {
                     libc::mmap(
                         address,
                         BLOCK,
                         libc::PROT_READ,
-                        libc::MAP_SHARED | libc::MAP_FIXED,
+                        libc::MAP_PRIVATE | libc::MAP_FIXED,
                         backing.as_raw_fd(),
                         0,
                     )

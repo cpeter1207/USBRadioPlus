@@ -108,11 +108,11 @@ unsafe fn operations(
     // SAFETY: dladdr writes one record for this still-loaded immutable product descriptor.
     let mut info = unsafe { std::mem::zeroed::<libc::Dl_info>() };
     // SAFETY: the product table is live and info is writable for this lookup.
-    if unsafe { libc::dladdr(product.cast(), &mut info) } == 0 || info.dli_fname.is_null() {
+    if unsafe { libc::dladdr(product.cast(), &mut info) } == 0 {
         return None;
     }
-    // SAFETY: this checks the already loaded object identified by dladdr; the registered module
-    // keeps it resident after the transient loader reference is dropped.
+    // SAFETY: successful Linux dladdr supplies the containing object's path. The registered
+    // module keeps that object resident after the transient loader reference is dropped.
     let library = unsafe { libc::dlopen(info.dli_fname, libc::RTLD_NOW | libc::RTLD_NOLOAD) };
     if library.is_null() {
         return None;
@@ -331,9 +331,11 @@ unsafe extern "C" fn stage(owner: *mut c_void, raw: *const c_void) -> i32 {
         return -1;
     };
     mounted(owner, |channel, current| {
-        if next.request.port_uuid != current.port
-            || next.host.driver as usize != current.driver
-            || next.host.technology as usize != current.technology
+        if (
+            next.request.port_uuid,
+            next.host.driver as usize,
+            next.host.technology as usize,
+        ) != (current.port, current.driver, current.technology)
         {
             return -1;
         }
@@ -348,3 +350,7 @@ unsafe extern "C" fn finish(owner: *mut c_void, commit: u32) -> i32 {
         channel.control_status(ControlOperation::TypedFinish(mounted.finish, commit == 1))
     })
 }
+
+#[cfg(test)]
+#[path = "station_tests.rs"]
+mod tests;

@@ -207,14 +207,14 @@ impl RemotePhysicalWiring {
             None if parallel_ptt => RemotePttSource::Parallel,
             _ => return Err(unavailable()),
         };
-        if config.backend != RemoteBackend::Hamlib {
+        let owned = match config.backend {
+            RemoteBackend::Hamlib => None,
+            RemoteBackend::ParallelChannel => Some(0xf0),
+            RemoteBackend::ParallelRtx => Some(0x1f),
+            RemoteBackend::ParallelRbi => Some(0x03),
+        };
+        if let Some(owned) = owned {
             let parallel = plan.parallel.as_ref().ok_or_else(unavailable)?;
-            let owned = match config.backend {
-                RemoteBackend::ParallelChannel => 0xf0,
-                RemoteBackend::ParallelRtx => 0x1f,
-                RemoteBackend::ParallelRbi => 0x03,
-                RemoteBackend::Hamlib => unreachable!("parallel backends only"),
-            };
             if parallel.config.output_enable_mask & owned != owned
                 || config.backend != RemoteBackend::ParallelRtx && parallel.ptt_mask & owned != 0
                 || config.backend == RemoteBackend::ParallelRtx

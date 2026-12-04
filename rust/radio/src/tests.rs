@@ -668,6 +668,14 @@ fn prior_radio_descriptors_must_advertise_protected_programme_timing() {
     let provider = unsafe { RadioProvider::from_raw_descriptor(ptr::from_ref(&supported).cast()) }
         .expect("programme timing capability");
     assert!(provider.has_external_tone());
+    let mut config = SessionConfig::new(42, 16, 16);
+    config.qualification.subaudible_source = SubaudibleSource::External;
+    assert!(provider.prepare(&config, SessionPorts::default()).is_ok());
+    assert!(
+        provider
+            .prepare_update(&config, SessionPorts::default())
+            .is_ok()
+    );
 }
 
 #[test]

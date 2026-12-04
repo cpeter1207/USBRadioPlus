@@ -1965,10 +1965,7 @@ unsafe extern "C" fn channel_reserve(
             preflight,
             jitter,
             None,
-        )
-        .map_err(|error| {
-            reservation_setup_failure(&driver.0, &reservation, format!("{error:?}"))
-        })?;
+        );
         // SAFETY: the caller receives the sole channel owner.
         unsafe { output.as_ptr().write(Box::into_raw(handle).cast()) };
         Ok(())
@@ -1986,10 +1983,10 @@ fn prepared_channel(
     preflight: HardwarePreflight,
     jitter: UrpAstJitterConfig,
     typed: Option<station_ownership::TypedChannel>,
-) -> Result<Box<ChannelHandle>, Status> {
+) -> Box<ChannelHandle> {
     let (program, consumer) =
-        LatestHandoff::split(HANDOFF_SLOTS).map_err(|_| Status::SetupFailed)?;
-    let handle = Box::new(ChannelHandle {
+        LatestHandoff::split(HANDOFF_SLOTS).expect("fixed station handoff capacity is valid");
+    Box::new(ChannelHandle {
         driver: NonNull::from(driver),
         reservation: reservation.to_owned(),
         channel_context: context as usize,
@@ -2011,8 +2008,7 @@ fn prepared_channel(
             programme_fence: None,
         }),
         rollback: Mutex::new(None),
-    });
-    Ok(handle)
+    })
 }
 
 unsafe extern "C" fn channel_start(channel: *mut c_void) -> c_int {

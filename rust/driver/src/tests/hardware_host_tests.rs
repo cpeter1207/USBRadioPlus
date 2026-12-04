@@ -34,6 +34,7 @@ static MIXER_SWITCH_WRITES: AtomicU32 = AtomicU32::new(0);
 static TUNING_IO_CALLS: AtomicU32 = AtomicU32::new(0);
 static GPIO_OPENS: AtomicU32 = AtomicU32::new(0);
 static GPIO_CLOSES: AtomicU32 = AtomicU32::new(0);
+static SHUTDOWN_CLOSE_STAGE: AtomicU32 = AtomicU32::new(0);
 static SHUTDOWN_PULSE_STAGE: AtomicU32 = AtomicU32::new(0);
 static SHUTDOWN_SERVICE_FAILURES: AtomicU32 = AtomicU32::new(0);
 static PARALLEL_PUBLISHED_MASK: AtomicU32 = AtomicU32::new(0);
@@ -47,6 +48,7 @@ static PARALLEL_FINAL_BYTE: AtomicU32 = AtomicU32::new(0);
 static PARALLEL_CLOSE_BLOCKED: AtomicU32 = AtomicU32::new(0);
 static PARALLEL_RAW_CLOSES: AtomicU32 = AtomicU32::new(0);
 static PARALLEL_REMOTE_RECEIVE: AtomicU32 = AtomicU32::new(0);
+static RBI1_FRAMES: Mutex<Vec<ParallelRbi1>> = Mutex::new(Vec::new());
 
 const FAIL_AUDIO_START: u32 = 1;
 const FAIL_AUDIO_SELECT: u32 = 2;
@@ -77,6 +79,7 @@ const FAIL_CLEAR_REMOTE: u32 = 27;
 const FAIL_PARALLEL_CLOSE: u32 = 28;
 const FAIL_CM119_CAPABILITIES: u32 = 29;
 const FAIL_PARALLEL_CAPABILITIES: u32 = 30;
+const FAIL_PARALLEL_FEEDBACK: u32 = 31;
 const FAIL_OPEN_TX: u32 = 40;
 const FAIL_OPEN_SIDETONE: u32 = 41;
 const FAIL_OPEN_COMPATIBILITY: u32 = 42;
@@ -109,6 +112,7 @@ pub(super) fn reset_test_state() {
     TUNING_IO_CALLS.store(0, Ordering::Release);
     GPIO_OPENS.store(0, Ordering::Release);
     GPIO_CLOSES.store(0, Ordering::Release);
+    SHUTDOWN_CLOSE_STAGE.store(0, Ordering::Release);
     SHUTDOWN_PULSE_STAGE.store(0, Ordering::Release);
     SHUTDOWN_SERVICE_FAILURES.store(0, Ordering::Release);
     PARALLEL_PUBLISHED_MASK.store(0, Ordering::Release);
@@ -122,6 +126,7 @@ pub(super) fn reset_test_state() {
     PARALLEL_CLOSE_BLOCKED.store(0, Ordering::Release);
     PARALLEL_RAW_CLOSES.store(0, Ordering::Release);
     PARALLEL_REMOTE_RECEIVE.store(0, Ordering::Release);
+    RBI1_FRAMES.lock().unwrap().clear();
 }
 
 pub(super) fn test_guard() -> std::sync::MutexGuard<'static, ()> {
@@ -773,6 +778,7 @@ fn physical_ordinary_parallel_ptt_uses_only_the_selected_serviced_bank() {
     let port = plan.parallel.as_mut().unwrap();
     port.ptt_mask = 3;
     port.config.output_enable_mask |= 3;
+    port.carrier_mask = 0x10;
     let selected = plan
         .select(
             &audio_provider()
@@ -794,6 +800,20 @@ fn physical_ordinary_parallel_ptt_uses_only_the_selected_serviced_bank() {
         assert_eq!(PARALLEL_PUBLISHED_MASK.load(Ordering::Acquire) & 3, 3);
         assert_eq!(state.inputs().physical_ptt, acknowledged);
     }
+    PARALLEL_INPUTS.store(0x10, Ordering::Release);
+    FAILURE.store(FAIL_PARALLEL_FEEDBACK, Ordering::Release);
+    assert_eq!(
+        failed_operation(service_native_once(
+            &mut devices,
+            &mut outputs,
+            &worker,
+            true
+        )),
+        HardwareOperation::ReadParallelStatistics
+    );
+    assert!(state.inputs().parallel_carrier);
+    assert!(!state.inputs().physical_ptt);
+
     service_native_once(&mut devices, &mut outputs, &worker, false).unwrap();
     assert_eq!(PARALLEL_PUBLISHED_MASK.load(Ordering::Acquire) & 3, 0);
     devices
@@ -1489,6 +1509,9 @@ struct GpioDescriptor {
     interlock_operations: [Option<unsafe extern "C" fn()>; 8],
     parallel_close_outputs: Option<unsafe extern "C" fn(*mut c_void, u32) -> c_int>,
     open_without_ptt: Option<GpioOpen>,
+    serial: Option<unsafe extern "C" fn() -> *const c_void>,
+    keyboard: Option<unsafe extern "C" fn() -> *const c_void>,
+    program_rbi1: Option<unsafe extern "C" fn(*mut c_void, u32, i32, u32, u32, u32) -> c_int>,
 }
 
 // SAFETY: the test descriptor and all referenced functions are immutable.
@@ -1750,6 +1773,10 @@ unsafe extern "C" fn parallel_statistics(
     if fail_once(FAIL_PARALLEL_STATISTICS) {
         return -1;
     }
+    if fail_once(FAIL_PARALLEL_FEEDBACK) {
+        // The first statistics call samples the bank. The next confirms PTT.
+        FAILURE.store(FAIL_PARALLEL_STATISTICS, Ordering::Release);
+    }
     // SAFETY: the wrapper supplies writable snapshot storage.
     unsafe {
         *output = GpioParallelStatistics {
@@ -1795,6 +1822,27 @@ unsafe extern "C" fn parallel_program_rtx(
         return -1;
     }
     PARALLEL_REMOTE_RECEIVE.store(receive_hz, Ordering::Release);
+    OK
+}
+
+unsafe extern "C" fn parallel_program_rbi1(
+    _device: *mut c_void,
+    frequency_hz: u32,
+    offset: i32,
+    power: u32,
+    ctcss_tenths_hz: u32,
+    tone_flags: u32,
+) -> c_int {
+    if fail_once(FAIL_PROGRAM_REMOTE) {
+        return -1;
+    }
+    RBI1_FRAMES.lock().unwrap().push(ParallelRbi1 {
+        frequency_hz,
+        offset,
+        power,
+        ctcss_tenths_hz,
+        tone_flags,
+    });
     OK
 }
 
@@ -1882,6 +1930,9 @@ static GPIO_DESCRIPTOR: GpioDescriptor = GpioDescriptor {
     interlock_operations: [None; 8],
     parallel_close_outputs: Some(parallel_close_outputs),
     open_without_ptt: Some(gpio_open),
+    serial: None,
+    keyboard: None,
+    program_rbi1: Some(parallel_program_rbi1),
 };
 
 fn audio_provider() -> AudioProvider {
@@ -2558,6 +2609,78 @@ fn remote_station_gates_rig_and_external_encode_independently_of_decode_programm
             );
         }
     }
+}
+
+#[test]
+fn remote_rbi1_worker_programs_the_selected_tone_as_transmit_demand_changes() {
+    use crate::{RemoteSetup, remote_request::tests::configuration};
+    use usbradioplus_core::{
+        CarrierSource, RemoteBackend, RemoteSignal, RemoteSignalSource,
+        remote_operation::{RemoteOperation, RemoteOperationKind},
+    };
+    let _guard = test_guard();
+    reset_test_state();
+    let source = ConfigDocument::new(
+        "[usb]\n[hardware]\n\
+         hardware_parallel_port_device=/dev/parport0\n\
+         hardware_parallel_pin_2_assignment=out0\n\
+         hardware_parallel_pin_3_assignment=out0\n",
+    );
+    let channel =
+        ResolvedChannelConfiguration::from_document(&source, "radio.conf", "usb").unwrap();
+    let mut station = open_configured_hardware_station(channel);
+    let factory = StationFactory::new(
+        station_providers(graph_provider(), sample_rate_adapter()),
+        "agc.so",
+        960,
+    )
+    .unwrap();
+    let mut configuration = configuration();
+    configuration.backend = RemoteBackend::ParallelRbi;
+    configuration.ptt_source = Some("usb".into());
+    configuration.memories[0].state.encode = RemoteSignal {
+        source: RemoteSignalSource::Rig,
+        enabled: true,
+        tone_tenths_hz: 1000,
+        ..RemoteSignal::default()
+    };
+    let (setup, control) = RemoteSetup::prepare(
+        configuration,
+        station.control().plan().hardware().clone(),
+        CarrierSource::Dsp,
+        usbradioplus_radio::QualificationConfig::default(),
+    )
+    .unwrap();
+    station.bind_remote(setup, control).unwrap();
+    station.set_ctcss_inhibited(true);
+    station.start().unwrap();
+    for requested in [false, true, false] {
+        station.set_ctcss_inhibited(!requested);
+        let expected = ParallelRbi1 {
+            frequency_hz: 146_520_000,
+            offset: 0,
+            power: 0,
+            ctcss_tenths_hz: 1000,
+            tone_flags: u32::from(requested),
+        };
+        let deadline = Instant::now() + Duration::from_secs(2);
+        loop {
+            remote_station_command(
+                &mut station,
+                &factory,
+                RemoteOperation::new(RemoteOperationKind::Status),
+            )
+            .unwrap();
+            if RBI1_FRAMES.lock().unwrap().last() == Some(&expected) {
+                break;
+            }
+            assert!(
+                Instant::now() < deadline,
+                "RBI-1 frame {expected:?} was not sent"
+            );
+        }
+    }
+    station.stop().unwrap();
 }
 
 #[test]
@@ -4542,6 +4665,72 @@ fn reserved_parallel_radio_pins_report_failure_instead_of_acknowledging_no_write
 }
 
 #[test]
+fn rbi1_programming_reports_failures_and_preserves_unrelated_outputs() {
+    let _guard = test_guard();
+    reset_test_state();
+    let (mut plan, selected) = selected_hardware(true);
+    plan.parallel.as_mut().unwrap().config.output_enable_mask = 0xff;
+    let mut outputs = OutputState::new(&selected, plan.parallel.as_ref(), None);
+    outputs.parallel = 0x83;
+    let frame = ParallelRbi1 {
+        frequency_hz: 146_940_000,
+        offset: -1,
+        power: 2,
+        ctcss_tenths_hz: 1000,
+        tone_flags: 1,
+    };
+    let mut devices = ServiceDevices::open(gpio_provider(), &selected, None).unwrap();
+    assert_eq!(
+        failed_operation(outputs.program_rbi1(frame, &mut devices)),
+        HardwareOperation::ProgramRemoteRadio
+    );
+    assert_eq!(outputs.parallel, 0x83);
+    let mut devices =
+        ServiceDevices::open(gpio_provider(), &selected, plan.parallel.as_ref()).unwrap();
+    FAILURE.store(FAIL_PROGRAM_REMOTE, Ordering::Release);
+    assert_eq!(
+        failed_operation(outputs.program_rbi1(frame, &mut devices)),
+        HardwareOperation::ProgramRemoteRadio
+    );
+    assert_eq!(outputs.parallel, 0x83);
+    assert!(RBI1_FRAMES.lock().unwrap().is_empty());
+    outputs.program_rbi1(frame, &mut devices).unwrap();
+    assert_eq!(outputs.parallel, 0x80);
+    assert_eq!(*RBI1_FRAMES.lock().unwrap(), [frame]);
+
+    let mut outputs = OutputState::new(&selected, plan.parallel.as_ref(), None);
+    let generation = outputs.site[1].snapshot().generation;
+    outputs.site[1]
+        .bind(
+            SiteDigitalBinding {
+                generation,
+                output_mask: 1,
+                initial_high_mask: 1,
+                safe_high_mask: 0,
+            },
+            &mut outputs.parallel,
+        )
+        .unwrap();
+    assert_eq!(
+        failed_operation(outputs.program_rbi1(frame, &mut devices)),
+        HardwareOperation::ProgramRemoteRadio
+    );
+    assert_eq!(outputs.parallel & 1, 1);
+    assert_eq!(*RBI1_FRAMES.lock().unwrap(), [frame]);
+    let encoder = crate::remote_hardware::ExternalEncoder {
+        bank: EncoderBank::Site(SiteBank::Parallel),
+        mask: 1,
+        inverted: false,
+    };
+    assert_eq!(
+        failed_operation(outputs.bind_encoder(Some(encoder), &devices)),
+        HardwareOperation::RemoteControl
+    );
+    assert!(outputs.encoder.is_none());
+    assert_eq!(outputs.parallel & 1, 1);
+}
+
+#[test]
 fn service_devices_and_output_state_cover_all_hardware_operations() {
     let _guard = test_guard();
     reset_test_state();
@@ -6170,6 +6359,7 @@ struct ReleaseWorkerFaults;
 impl Drop for ReleaseWorkerFaults {
     fn drop(&mut self) {
         GPIO_APPLIED_PTT.store(u32::MAX, Ordering::Release);
+        SHUTDOWN_CLOSE_STAGE.store(0, Ordering::Release);
         SHUTDOWN_PULSE_STAGE.store(0, Ordering::Release);
         SHUTDOWN_SERVICE_FAILURES.store(0, Ordering::Release);
         FAILURE.store(0, Ordering::Release);
@@ -6289,8 +6479,22 @@ unsafe extern "C" fn shutdown_service_fault(device: *mut c_void) -> c_int {
     unsafe { gpio_service(device) }
 }
 
+unsafe extern "C" fn shutdown_hold_after_device_close(device: *mut c_void) {
+    // SAFETY: the retained descriptor forwards its unique device exactly once.
+    unsafe { gpio_close(device) };
+    if SHUTDOWN_CLOSE_STAGE
+        .compare_exchange(1, 2, Ordering::AcqRel, Ordering::Acquire)
+        .is_ok()
+    {
+        while SHUTDOWN_CLOSE_STAGE.load(Ordering::Acquire) == 2 {
+            thread::yield_now();
+        }
+    }
+}
+
 fn shutdown_fault_provider() -> GpioAdapter {
     let descriptor = GpioDescriptor {
+        close: Some(shutdown_hold_after_device_close),
         gpio_pulse: Some(shutdown_publish_fault_on_second_pulse),
         service: Some(shutdown_service_fault),
         ..GPIO_DESCRIPTOR
@@ -6333,6 +6537,7 @@ fn legacy_remote_worker_reopens_only_to_finish_safe_shutdown_and_retries_close()
         // poll. Fail both consecutive services so the normal poll also fails and
         // enters legacy retirement. Physical OFF either succeeds immediately or
         // remains unavailable until this test restores the device feedback.
+        SHUTDOWN_CLOSE_STAGE.store(1, Ordering::Release);
         SHUTDOWN_SERVICE_FAILURES.store(2, Ordering::Release);
         worker.unpark();
         let retirement_started = await_hardware_condition(|| {
@@ -6342,23 +6547,20 @@ fn legacy_remote_worker_reopens_only_to_finish_safe_shutdown_and_retries_close()
         });
         GPIO_APPLIED_PTT.store(0, Ordering::Release);
         worker.unpark();
-        let closed = await_hardware_condition(|| GPIO_CLOSES.load(Ordering::Acquire) >= 1);
-        let before_reopen = service.statistics().service_failures;
-        service.stop.store(true, Ordering::Release);
+        let closed = await_hardware_condition(|| SHUTDOWN_CLOSE_STAGE.load(Ordering::Acquire) == 2);
+        let before_shutdown = service.statistics().service_failures;
+        // Stop while the owner is still in the closure callback so normal
+        // service cannot consume the injected reopen failure.
         FAILURE.store(FAIL_CM119_OPEN, Ordering::Release);
-        worker.unpark();
-        let reopen_failed = await_hardware_condition(|| {
-            FAILURE.load(Ordering::Acquire) == 0
-                && service.statistics().service_failures > before_reopen
-        });
-        // No regular service occurs after stop. Reopen's remote unkey is pulse1;
-        // final close's pulse2 injects a failed safe write, followed by a retry.
-        let before_close = service.statistics().service_failures;
+        // The reopen's remote unkey is the first pulse. The second pulse
+        // injects a final safe-write failure that must also be retried.
         SHUTDOWN_PULSE_STAGE.store(1, Ordering::Release);
+        service.stop.store(true, Ordering::Release);
+        SHUTDOWN_CLOSE_STAGE.store(0, Ordering::Release);
         worker.unpark();
-        let close_failed = await_hardware_condition(|| {
+        let both_failed = await_hardware_condition(|| {
             SHUTDOWN_PULSE_STAGE.load(Ordering::Acquire) >= 3
-                && service.statistics().service_failures > before_close
+                && service.statistics().service_failures >= before_shutdown + 2
         });
         worker.unpark();
         service.stop().unwrap();
@@ -6373,12 +6575,8 @@ fn legacy_remote_worker_reopens_only_to_finish_safe_shutdown_and_retries_close()
         );
         assert!(closed, "recovery must close the retired device");
         assert!(
-            reopen_failed,
-            "shutdown must retry its failed device reopen"
-        );
-        assert!(
-            close_failed,
-            "final safe write must fail and retain ownership"
+            both_failed,
+            "shutdown must retry both the reopen and safe write"
         );
         assert!(SHUTDOWN_PULSE_STAGE.load(Ordering::Acquire) >= 4);
         assert_eq!(PTT.load(Ordering::Acquire), 0);
@@ -6413,6 +6611,12 @@ fn physical_ordinary_hamlib_demand_reaches_real_rig_without_rf_operating_owner()
         assert_eq!(state.inputs().physical_ptt, keyed);
         assert!(!state.remote_control().enabled);
     }
+    let mut disabled = settings;
+    disabled.options.insert("ptt_type".into(), "None".into());
+    assert!(matches!(
+        OrdinaryRig::open(&disabled),
+        Err(usbradioplus_remote::CallError(-6))
+    ));
 }
 
 fn physical_fixture_symbol(name: &std::ffi::CStr) -> *mut c_void {
@@ -6431,6 +6635,10 @@ fn physical_fixture_symbol(name: &std::ffi::CStr) -> *mut c_void {
 #[ignore = "requires the staged actual GPIO DSO and the Linux tty syscall fixture"]
 fn physical_serial_station_drives_and_reads_the_dedicated_uart() {
     use std::mem::transmute;
+    use usbradioplus_station::{
+        FEEDBACK_ACQUISITION_VALID, FEEDBACK_READBACK_VALID, FEEDBACK_SERVICE_VALID, RadioFeedback,
+        RadioFeedbackPort,
+    };
     type RawSymbol = *mut c_void;
     type DescriptorGetter = extern "C" fn() -> *const c_void;
     // SAFETY: the named functions match the published descriptor and tests/modem_ioctl.c.
@@ -6456,7 +6664,7 @@ fn physical_serial_station_drives_and_reads_the_dedicated_uart() {
     // SAFETY: preload retains the actual descriptor and DSO for the test process lifetime.
     let provider = unsafe { GpioAdapter::from_raw(get()) }.unwrap();
     let (mut plan, mut selected) = selected_hardware(false);
-    selected.cm119 = None;
+    let chip = selected.cm119.take().unwrap();
     plan.cm119 = None;
     plan.ordinary_ptt = usbradioplus_station::OrdinaryPtt::Serial;
     selected.serial = Some(usbradioplus_station::SerialPlan {
@@ -6484,7 +6692,27 @@ fn physical_serial_station_drives_and_reads_the_dedicated_uart() {
         carrier_inverted: true,
     });
     plan.keyboard = selected.keyboard.clone();
-    let state = SharedHardwareState::default();
+    let _guard = test_guard();
+    reset_test_state();
+    let mut observed = RadioFeedback::default();
+    unsafe extern "C" fn publish(context: *mut c_void, record: *const RadioFeedback) {
+        // SAFETY: the synchronous callback only writes the live capture.
+        unsafe { *context.cast::<RadioFeedback>() = *record };
+    }
+    let mut station = open_hardware_station();
+    let port = RadioFeedbackPort {
+        struct_size: size_of::<RadioFeedbackPort>() as u32,
+        abi_version: 1,
+        context: ptr::from_mut(&mut observed).cast(),
+        publish: Some(publish),
+    };
+    // SAFETY: the capture and callback remain valid until the station stops.
+    unsafe { station.bind_feedback(Some(port)) }.unwrap();
+    station.start().unwrap();
+    // Use the real UART as the only hardware owner feeding these callbacks.
+    station.maintenance.service.stop().unwrap();
+    let state = station.hardware_state();
+    assert!(state.feedback_request().is_some());
     let (mut worker, _, _) = service_worker(&plan, &selected, state.clone());
     worker.provider = provider;
     let mut devices = ServiceDevices::open(provider, &selected, None).unwrap();
@@ -6519,6 +6747,18 @@ fn physical_serial_station_drives_and_reads_the_dedicated_uart() {
             read_lines() & 6,
             (if keyed { 4 } else { 0 }) | (if encoded { 0 } else { 2 })
         );
+        assert_eq!(
+            // SAFETY: the fake stream has no thread and both callback contexts remain live.
+            unsafe { audio_stream_start(LAST_STREAM.load(Ordering::Acquire)) },
+            OK
+        );
+        assert_ne!(observed.flags & FEEDBACK_SERVICE_VALID, 0);
+        assert_eq!(observed.serviced_ptt != 0, keyed);
+        assert_eq!(
+            observed.flags & (FEEDBACK_READBACK_VALID | FEEDBACK_ACQUISITION_VALID),
+            0
+        );
+        assert_eq!(observed.service_request_id, 0);
         assert_eq!(inputs.keyboard_carrier, Some(true));
     }
     set_key(42, 1, 1);
@@ -6530,11 +6770,64 @@ fn physical_serial_station_drives_and_reads_the_dedicated_uart() {
     assert!(state.inputs().physical_ptt);
     assert_eq!(state.inputs().serial_carrier, Some(false));
     disconnect(0);
+    devices.keyboard_retry = Some(Instant::now() + RETRY_INTERVAL);
+    service_native_once(&mut devices, &mut outputs, &worker, false).unwrap();
+    assert_eq!(state.inputs().keyboard_carrier, None);
+    assert!(devices.keyboard.is_none());
     devices.keyboard_retry = Some(Instant::now());
     service_native_once(&mut devices, &mut outputs, &worker, false).unwrap();
     assert_eq!(state.inputs().keyboard_carrier, Some(false));
     devices.close_outputs(None, &mut outputs).unwrap();
     assert_eq!(read_lines() & 6, 2);
+
+    // Exercise the ordinary external encoder and check that a later GPIO
+    // publish failure cannot leave the independently serviced UART keyed.
+    selected.ordinary_encoder = Some((usbradioplus_core::RemoteEncoderOutput::Serial(2), true));
+    let chip_only = SelectedHardwarePlan {
+        cm119: Some(chip),
+        serial: None,
+        keyboard: None,
+        ..selected.clone()
+    };
+    let mut chip = ServiceDevices::open(gpio_provider(), &chip_only, None).unwrap();
+    let (mut worker, _, _) = service_worker(&plan, &selected, state.clone());
+    worker.provider = provider;
+    let mut devices = ServiceDevices::open(provider, &selected, None).unwrap();
+    devices.cm119 = chip.cm119.take();
+    let mut outputs = OutputState::new(&selected, None, None);
+    for (inhibited, keyed, expected) in [(false, true, 4), (true, true, 6), (true, false, 2)] {
+        station.set_ctcss_inhibited(inhibited);
+        assert_eq!(
+            // SAFETY: this fixture retains both callbacks without an audio thread.
+            unsafe { audio_stream_start(LAST_STREAM.load(Ordering::Acquire)) },
+            OK
+        );
+        assert_eq!(state.remote_activity().ctcss_requested, !inhibited);
+        service_native_once(&mut devices, &mut outputs, &worker, keyed).unwrap();
+        assert_eq!(read_lines() & 6, expected);
+    }
+    station.set_ctcss_inhibited(false);
+    assert_eq!(
+        // SAFETY: the retained fake stream still has a single synchronous owner.
+        unsafe { audio_stream_start(LAST_STREAM.load(Ordering::Acquire)) },
+        OK
+    );
+    service_native_once(&mut devices, &mut outputs, &worker, true).unwrap();
+    assert_eq!(read_lines() & 6, 4);
+    outputs.native_outputs = None;
+    FAILURE.store(FAIL_CM119_PUBLISH, Ordering::Release);
+    assert_eq!(
+        failed_operation(service_native_once(
+            &mut devices,
+            &mut outputs,
+            &worker,
+            true
+        )),
+        HardwareOperation::PublishCm119
+    );
+    assert_eq!(read_lines() & 6, 2);
+    devices.close_outputs(None, &mut outputs).unwrap();
+    station.stop().unwrap();
 }
 
 #[test]
@@ -7016,4 +7309,199 @@ fn native_ordinary_cat_worker_requires_confirmed_idle_and_reports_open_failure()
             assert_eq!(readiness, Err(service.remote_error()));
         }
     }
+}
+
+#[test]
+#[ignore = "requires the real Hamlib DSO and CAT syscall fixture"]
+fn physical_cat_fails_closed_and_retries_terminal_readback() {
+    use std::mem::transmute;
+    use usbradioplus_station::ControllerRequests;
+
+    struct ReadFailure {
+        cat: extern "C" fn(i32),
+        modem: extern "C" fn(libc::c_ulong),
+    }
+    impl Drop for ReadFailure {
+        fn drop(&mut self) {
+            (self.cat)(0);
+            (self.modem)(0);
+        }
+    }
+
+    // SAFETY: these named functions are exported by the retained test fixture.
+    let (provider, fail, reads, fail_modem) = unsafe {
+        let get = transmute::<*mut c_void, extern "C" fn() -> *const c_void>(
+            physical_fixture_symbol(c"rptadv_gpio_adapter_descriptor"),
+        );
+        (
+            GpioAdapter::from_raw(get()).unwrap(),
+            transmute::<*mut c_void, extern "C" fn(i32)>(physical_fixture_symbol(
+                c"rpt_test_cat_fail",
+            )),
+            transmute::<*mut c_void, extern "C" fn() -> i32>(physical_fixture_symbol(
+                c"rpt_test_cat_reads",
+            )),
+            transmute::<*mut c_void, extern "C" fn(libc::c_ulong)>(physical_fixture_symbol(
+                c"rpt_test_modem_fail_persistent",
+            )),
+        )
+    };
+    let _guard = test_guard();
+    reset_test_state();
+    crate::test_support::follow_radio_ptt_for_current_test();
+    let tty = std::env::var("RPT_TEST_PARALLEL").unwrap();
+    let (mut plan, mut selected) = selected_hardware(false);
+    plan.cm119 = None;
+    selected.cm119 = None;
+    plan.ordinary_ptt = usbradioplus_station::OrdinaryPtt::Hamlib;
+    selected.serial = Some(usbradioplus_station::SerialPlan {
+        port: usbradioplus_gpio::SerialConfig {
+            path: std::env::var("RPT_TEST_MODEM_TTY").unwrap(),
+            baud: 9600,
+            data_bits: 8,
+            parity: 0,
+            stop_half_bits: 2,
+            outputs: 0,
+            idle: 0,
+        },
+        ptt: 0,
+        encoder: 0,
+        carrier: 1,
+        tone: 0,
+        carrier_inverted: false,
+        tone_inverted: false,
+    });
+    plan.serial = selected.serial.clone();
+    plan.hamlib_ptt = Some(usbradioplus_station::HamlibPttPlan {
+        model: "RIG_MODEL_DUMMY".into(),
+        options: std::collections::BTreeMap::from([
+            ("ptt_type".into(), "RIG".into()),
+            ("rig_pathname".into(), tty.clone()),
+        ]),
+        timeout_ms: 500,
+        retries: 1,
+        timeout_retries: 0,
+        poll_interval_ms: 20,
+    });
+    let (mut runtime, _control) = StationRuntime::open(
+        station_media(resolved_hardware_channel()),
+        &selected,
+        audio_provider(),
+    )
+    .unwrap();
+    runtime.start().unwrap();
+    let state = runtime.hardware_state();
+    let mut service = HardwareService::native(&plan, selected, state.clone(), provider);
+    let failure = ReadFailure {
+        cat: fail,
+        modem: fail_modem,
+    };
+    service.start().unwrap();
+    assert!(await_hardware_condition(
+        || service.remote_ready() == Ok(true)
+    ));
+    state.publish_requests(ControllerRequests {
+        transmit: true,
+        render_admitted: true,
+        ..ControllerRequests::default()
+    });
+    let confirmed_key = || {
+        assert_eq!(
+            // SAFETY: the fixture retains the fake stream and runs both callbacks serially.
+            unsafe { audio_stream_start(LAST_STREAM.load(Ordering::Acquire)) },
+            OK
+        );
+        crate::test_support::LAST_APPLIED_PTT.get() == Some(true)
+    };
+    assert!(await_hardware_condition(confirmed_key));
+    assert!(state.outputs().logical_ptt);
+
+    // One failed read allows a confirmed forced unkey and subsequent recovery.
+    let failed_cycles = service.statistics().service_failures;
+    fail(1);
+    assert!(await_hardware_condition(|| service
+        .statistics()
+        .service_failures
+        > failed_cycles));
+    assert_eq!(service.remote_ready(), Ok(true));
+    assert!(await_hardware_condition(confirmed_key));
+
+    // An auxiliary receive UART must be healthy before the CAT actuator can key.
+    fail_modem(libc::TIOCMGET);
+    assert!(await_hardware_condition(|| {
+        service.statistics().last_failure == Some(HardwareOperation::Serial) && !confirmed_key()
+    }));
+    fail_modem(0);
+    assert!(await_hardware_condition(confirmed_key));
+    state.publish_requests(ControllerRequests::default());
+    runtime.stop().unwrap();
+    service.stop().unwrap();
+
+    fail(-1);
+    service.start().unwrap();
+    assert!(await_hardware_condition(|| {
+        service.remote_ready().is_err()
+            && service.statistics().last_failure == Some(HardwareOperation::HamlibPtt)
+    }));
+    assert!(!state.inputs().physical_ptt);
+    let before = reads();
+    assert!(!service.poll_stop().unwrap());
+    // A service cycle already in flight can perform at most two reads. A
+    // third read shows that the retiring worker still retries safe release.
+    assert!(await_hardware_condition(|| reads() >= before + 3));
+    assert!(transport_claim::TransportClaim::acquire(Some(&tty), None).is_err());
+    drop(failure);
+    service.stop().unwrap();
+    assert!(transport_claim::TransportClaim::acquire(Some(&tty), None).is_ok());
+    assert!(!state.inputs().physical_ptt);
+}
+
+#[test]
+#[ignore = "requires a dedicated tty identity from the Linux fixture"]
+fn physical_remote_station_holds_cat_port_until_worker_stop() {
+    use crate::{RemoteReply, RemoteSetup, remote_request::tests::configuration};
+    use usbradioplus_core::{
+        CarrierSource,
+        remote_operation::{RemoteOperation, RemoteOperationKind},
+    };
+
+    let _guard = test_guard();
+    reset_test_state();
+    let tty = std::env::var("RPT_TEST_MODEM_TTY").unwrap();
+    let mut station = open_hardware_station();
+    let factory = StationFactory::new(
+        station_providers(graph_provider(), sample_rate_adapter()),
+        "agc.so",
+        960,
+    )
+    .unwrap();
+    let mut configuration = configuration();
+    configuration.memories[0].state.power_mw = Some(5000);
+    configuration.ptt_source = Some("usb".into());
+    configuration
+        .hamlib_options
+        .insert("rig_pathname".into(), tty.clone());
+    let (setup, control) = RemoteSetup::prepare(
+        configuration,
+        station.control().plan().hardware().clone(),
+        CarrierSource::Dsp,
+        usbradioplus_radio::QualificationConfig::default(),
+    )
+    .unwrap();
+    station.bind_remote(setup, control).unwrap();
+
+    let serial = transport_claim::TransportClaim::acquire(Some(&tty), None).unwrap();
+    assert!(station.start().is_err());
+    drop(serial);
+    station.start().unwrap();
+    let status = remote_station_command(
+        &mut station,
+        &factory,
+        RemoteOperation::new(RemoteOperationKind::Status),
+    )
+    .unwrap();
+    assert!(matches!(status, RemoteReply::Status { .. }));
+    assert!(transport_claim::TransportClaim::acquire(Some(&tty), None).is_err());
+    station.stop().unwrap();
+    assert!(transport_claim::TransportClaim::acquire(Some(&tty), None).is_ok());
 }

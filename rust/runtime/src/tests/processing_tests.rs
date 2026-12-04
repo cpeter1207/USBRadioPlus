@@ -11,6 +11,14 @@ unsafe extern "C" {
 }
 
 #[test]
+fn peak_guard_silences_nonfinite_pcm_without_altering_in_range_samples() {
+    let mut guard = PeakGuard::new(48_000);
+    let mut samples = [0.25, f32::NAN, f32::INFINITY, -0.5, f32::NEG_INFINITY];
+    guard.apply(&mut samples);
+    assert_eq!(samples, [0.25, 0.0, 0.0, -0.5, 0.0]);
+}
+
+#[test]
 fn programme_retirement_prepares_only_fresh_transmit_without_audible_predecessor() {
     let factory = factory();
     let mut settings = plan();

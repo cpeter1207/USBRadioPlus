@@ -57,6 +57,11 @@ fn site_option_reaches_real_product_owner_and_retains_ownership_through_reload()
         assert_eq!(tech.call.unwrap()(owner, ptr::null(), 0), 0);
         (owner, tech.setoption.unwrap())
     };
+    // SAFETY: the ordinary Asterisk owner is live, but has no typed station transaction.
+    unsafe {
+        let station = &*channel::station::usbradioplus_asterisk_station_binding_descriptor();
+        assert_eq!(station.finish.unwrap()(owner.cast(), 0), -1);
+    }
     let send = |request: &mut UrpAstSiteControl| {
         // SAFETY: the loaded channel and complete envelope outlive each synchronous option call.
         unsafe {
@@ -365,6 +370,7 @@ fn typed_station_lifecycle(fixture_kind: u32) {
     }
     struct Request {
         tech: *const crate::ffi::ast_channel_tech,
+        alternate: *const crate::ffi::ast_channel_tech,
         address: Option<CString>,
         owner: *mut crate::ffi::ast_channel,
         open: bool,
@@ -390,6 +396,25 @@ fn typed_station_lifecycle(fixture_kind: u32) {
             unsafe { (&mut *context.cast::<Request>(), CStr::from_ptr(address)) };
         context.address = Some(address.to_owned());
         if context.open {
+            let mut incorrect = address.to_bytes().to_vec();
+            incorrect.push(b'0');
+            let incorrect = CString::new(incorrect).unwrap();
+            // SAFETY: both technologies and both exact request addresses are live inside this callback.
+            if unsafe {
+                let wrong_tech = &*context.alternate;
+                !context.dial(&incorrect).is_null()
+                    || !wrong_tech.requester.unwrap()(
+                        wrong_tech.type_,
+                        wrong_tech.capabilities,
+                        ptr::null(),
+                        ptr::null(),
+                        address.as_ptr(),
+                        ptr::null_mut(),
+                    )
+                    .is_null()
+            } {
+                return -7;
+            }
             // SAFETY: the driver remains registered during this synchronous public request.
             context.owner = unsafe { context.dial(address) };
             if context.owner.is_null() {
@@ -413,20 +438,37 @@ fn typed_station_lifecycle(fixture_kind: u32) {
     provider_support::clear_failure();
     with_state(|state| state.configuration_text = Some(c"[different-ini-site]\n".to_owned()));
     let manifest = providers();
+    // SAFETY: the adapter's immutable operation table lives for the entire test.
+    let ops = unsafe { &*usbradioplus_asterisk_station_binding_descriptor() };
+    let unregistered = UrpBoundStationRequest {
+        struct_size: size_of::<UrpBoundStationRequest>() as u32,
+        abi_version: 1,
+        port_uuid: [0x37; 16],
+        candidate_identity: 51,
+        product: manifest.product,
+        prepared: ptr::from_ref(&manifest).cast(),
+    };
+    let mut discarded = ptr::dangling_mut();
+    assert_eq!(
+        // SAFETY: the host is unregistered so the borrowed payload is never read.
+        unsafe { ops.prepare.unwrap()(&unregistered, &mut discarded) },
+        -2
+    );
+    assert!(discarded.is_null());
     assert_eq!(
         // SAFETY: the fake registered Asterisk host retains its callback table for the test.
         unsafe { loader_load(&manifest, ptr::dangling_mut::<u8>().cast()) },
         LOADER_OK
     );
     let tech = with_state(|s| s.registered[1]) as *const crate::ffi::ast_channel_tech;
+    let alternate = with_state(|s| s.registered[0]) as *const crate::ffi::ast_channel_tech;
     let mut channel = Request {
         tech,
+        alternate,
         address: None,
         owner: ptr::null_mut(),
         open: false,
     };
-    // SAFETY: the adapter publishes a complete static descriptor for this loaded test driver.
-    let ops = unsafe { &*usbradioplus_asterisk_station_binding_descriptor() };
     let baseline = with_state(|s| s.module_references);
     product_support::count_station_streams(true);
     let streams = product_support::station_audio_events();
@@ -518,6 +560,7 @@ fn typed_station_lifecycle(fixture_kind: u32) {
             0
         );
         let mut owner = channel.owner;
+        assert_eq!(ops.finish.unwrap()(ptr::dangling_mut::<u8>().cast(), 0), -1);
         assert!(channel.dial(channel.address.as_deref().unwrap()).is_null());
         assert_ne!(
             with(plan, ptr::from_mut(&mut channel).cast(), Some(dial)),

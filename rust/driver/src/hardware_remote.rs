@@ -97,6 +97,15 @@ fn writable(settings: &[Setting], selector: u32) -> bool {
         .any(|setting| setting.selector == selector && setting.writable)
 }
 
+fn rig_encode_gate(settings: &[Setting], dcs_code: u32, enabled: bool) -> (u32, i64) {
+    if dcs_code != 0 && writable(settings, 113) {
+        // DCS is armed with its configured code and disarmed with code zero.
+        (14, if enabled { i64::from(dcs_code) } else { 0 })
+    } else {
+        (16, i64::from(enabled))
+    }
+}
+
 /// Tone programming and enable controls are independent backend capabilities.
 fn add_rig_controls(caps: &mut SelectedCapabilities, settings: &[Setting]) {
     caps.power_mw = writable(settings, 11);
@@ -417,12 +426,9 @@ impl RemoteGeneration {
                     outputs.program_rbi1(frame, devices).map_err(failure)?;
                 } else {
                     let rig = self.rig.as_mut().ok_or(CallError(-6))?;
-                    if encode.dcs_code != 0 && writable(rig.settings(), 113) {
-                        let code = if enabled { encode.dcs_code } else { 0 };
-                        rig.rig().set(14, i64::from(code))?;
-                    } else {
-                        rig.rig().set(16, i64::from(enabled))?;
-                    }
+                    let (setting, value) =
+                        rig_encode_gate(rig.settings(), encode.dcs_code, enabled);
+                    rig.rig().set(setting, value)?;
                 }
                 self.encode_gate = Some(enabled);
             }

@@ -657,6 +657,7 @@ fn public_enum_text_and_error_context_are_complete() {
         (CtcssSource::Dsp.to_string(), "dsp"),
         (CtcssSource::Parallel.to_string(), "pp"),
         (CtcssSource::ParallelInverted.to_string(), "ppinvert"),
+        (CtcssSource::External.to_string(), "external"),
         (CtcssTurnoffMode::None.to_string(), "no"),
         (
             CtcssTurnoffMode::PhaseShift.to_string(),

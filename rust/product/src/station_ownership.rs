@@ -200,7 +200,7 @@ unsafe extern "C" fn reserve(
                 selected: Some(selected),
                 pending: None,
             };
-            prepared_channel(
+            Ok(prepared_channel(
                 driver,
                 &name,
                 args.channel_context,
@@ -210,7 +210,7 @@ unsafe extern "C" fn reserve(
                 preflight,
                 jitter,
                 Some(typed),
-            )
+            ))
         })();
         let handle = match result {
             Ok(value) => value,

@@ -439,6 +439,197 @@ fn station_binding_copies_the_matched_owned_physical_request() {
 }
 
 #[test]
+fn station_reservation_rejects_invalid_requests_without_claiming_the_port() {
+    let _guard = PROVIDER_TEST_LOCK
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    fixture::clear_failure();
+    let raw = standalone_radio();
+    let product = crate::usbradioplus_product_descriptor_v1();
+    let settings = br#"{"physical":{"ordinary":{"audio_source":"alsa","ptt_source":"parallel"},"parallel_carrier_inverted":false,"parallel_ctcss_inverted":false},"station":{"parallel_port":{"output_assignments":["push_to_talk",null,null,null,null,null,null,null]}}}"#;
+    let physical = prepare_with(
+        crate::usbradioplus_physical_preparation_descriptor(),
+        &raw,
+        settings,
+        speaker_card,
+    )
+    .unwrap();
+    let generic = prepare(&raw, b"{}", |_| {}).unwrap();
+    let call = RefCell::new(Calls::default());
+    let driver = create_driver(&call, b"[usb]\n");
+    let station = crate::station_ownership::UrpBoundStationRequest {
+        struct_size: size_of::<crate::station_ownership::UrpBoundStationRequest>() as u32,
+        abi_version: 1,
+        port_uuid: [43; 16],
+        candidate_identity: 12,
+        product,
+        prepared: physical.0,
+    };
+    let mut args = reserve_args(URP_AST_TRANSPORT_RPT_ADVANCED);
+    let mut channel = ptr::null_mut();
+    // SAFETY: only this test can mutate its driver, request owners and channel storage.
+    unsafe {
+        let ops = &*crate::usbradioplus_station_ownership_descriptor();
+        let reserve = ops.channel_reserve;
+        #[repr(align(8))]
+        struct Short(u32);
+        let short = Short(4);
+        for (invalid, expected) in [
+            (ptr::null(), URP_AST_INVALID_ARGUMENT),
+            (ptr::without_provenance(1), URP_AST_INVALID_ARGUMENT),
+            (ptr::from_ref(&short.0).cast(), URP_AST_INCOMPATIBLE_ABI),
+        ] {
+            assert_eq!(reserve(driver, invalid, &args, &mut channel), expected);
+            assert!(channel.is_null());
+        }
+        for invalid in [
+            crate::station_ownership::UrpBoundStationRequest {
+                abi_version: 2,
+                ..station
+            },
+            crate::station_ownership::UrpBoundStationRequest {
+                product: ptr::null(),
+                ..station
+            },
+            crate::station_ownership::UrpBoundStationRequest {
+                candidate_identity: 0,
+                ..station
+            },
+        ] {
+            assert_eq!(
+                reserve(driver, &invalid, &args, &mut channel),
+                URP_AST_INCOMPATIBLE_ABI
+            );
+            assert!(channel.is_null());
+        }
+        let invalid = crate::station_ownership::UrpBoundStationRequest {
+            prepared: generic.0,
+            ..station
+        };
+        assert_ne!(reserve(driver, &invalid, &args, &mut channel), 0);
+        assert!(channel.is_null());
+        assert_eq!(
+            reserve(driver, &station, &args, &mut channel),
+            URP_AST_INVALID_ARGUMENT
+        );
+        args.channel_context = ptr::from_ref(&call).cast_mut().cast();
+        args.transport = URP_AST_TRANSPORT_APP_RPT;
+        assert_eq!(
+            reserve(driver, &station, &args, &mut channel),
+            URP_AST_INVALID_ARGUMENT
+        );
+        args.transport = URP_AST_TRANSPORT_RPT_ADVANCED;
+        let generation = &crate::driver_ref(driver).unwrap().0.station_generation;
+        generation.store(u64::MAX, Ordering::Relaxed);
+        assert_eq!(
+            reserve(driver, &station, &args, &mut channel),
+            URP_AST_INTERNAL_FAILURE
+        );
+        assert!(channel.is_null());
+        generation.store(1, Ordering::Relaxed);
+        assert_eq!(reserve(driver, &station, &args, &mut channel), 0);
+        channel_destroy(channel);
+        driver_destroy(driver);
+    }
+}
+
+#[test]
+fn a_typed_station_retains_eeprom_tuning_when_the_next_preparation_is_cancelled() {
+    struct GraphDelay;
+    impl Drop for GraphDelay {
+        fn drop(&mut self) {
+            fixture::delay_graph_preparation(0);
+        }
+    }
+    let _guard = PROVIDER_TEST_LOCK
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    fixture::clear_failure();
+    let settings = br#"{"physical":{"ordinary":{"audio_source":"cm119","ptt_source":"usb"},"parallel_carrier_inverted":false,"parallel_ctcss_inverted":false},"station":{"eeprom_enabled":true}}"#;
+    let descriptor = crate::usbradioplus_physical_preparation_descriptor();
+    let mut raw = standalone_radio();
+    raw.qualification.carrier_source = 4;
+    let initial = prepare_with(descriptor, &raw, settings, |_| {}).unwrap();
+    let mut updated_radio = raw;
+    updated_radio.receive.vad_mode = 2;
+    let update = prepare_with(descriptor, &updated_radio, settings, |_| {}).unwrap();
+    const EEPROM_SQUELCH: u16 = 654;
+    const SQUELCH_OPEN_LEVEL: u32 = (999 - EEPROM_SQUELCH as u32) * 32767 / 1000;
+    updated_radio.receive.squelch_open_level = SQUELCH_OPEN_LEVEL;
+    let explicit_squelch = prepare_with(descriptor, &updated_radio, settings, |_| {}).unwrap();
+    let station = crate::station_ownership::UrpBoundStationRequest {
+        struct_size: size_of::<crate::station_ownership::UrpBoundStationRequest>() as u32,
+        abi_version: 1,
+        port_uuid: [87; 16],
+        candidate_identity: 1,
+        product: crate::usbradioplus_product_descriptor_v1(),
+        prepared: initial.0,
+    };
+    let call = RefCell::new(Calls::default());
+    let mut args = reserve_args(URP_AST_TRANSPORT_RPT_ADVANCED);
+    args.channel_context = ptr::from_ref(&call).cast_mut().cast();
+    let driver = create_driver(&call, b"[usb]\n");
+    let mut channel = ptr::null_mut();
+    // SAFETY: this test is the sole taskprocessor and retains each owner until destruction.
+    unsafe {
+        let ops = &*crate::usbradioplus_station_ownership_descriptor();
+        assert_eq!(
+            (ops.channel_reserve)(driver, &station, &args, &mut channel),
+            0
+        );
+        let (_, control) = crate::channel_control(channel).unwrap();
+        let plan = &control.media.as_ref().unwrap().plan;
+        assert_eq!(
+            plan.configuration().station.receive.squelch_level,
+            EEPROM_SQUELCH
+        );
+        assert_eq!(plan.radio().receive.squelch_open_level, SQUELCH_OPEN_LEVEL);
+        assert_eq!(channel_start(channel), 0);
+
+        let foreign = crate::station_ownership::UrpBoundStationRequest {
+            port_uuid: [88; 16],
+            ..station
+        };
+        assert_eq!(
+            (ops.channel_stage)(channel, &foreign),
+            URP_AST_INVALID_ARGUMENT
+        );
+
+        fixture::delay_graph_preparation(200);
+        let _delay = GraphDelay;
+        for (identity, candidate) in [(2, &update), (3, &explicit_squelch)] {
+            let next = crate::station_ownership::UrpBoundStationRequest {
+                candidate_identity: identity,
+                prepared: candidate.0,
+                ..station
+            };
+            assert_eq!((ops.channel_stage)(channel, &next), 2);
+            assert_eq!((ops.channel_stage)(channel, &next), 2);
+            assert_eq!((ops.channel_finish)(channel, 0), 2);
+            let deadline = std::time::Instant::now() + std::time::Duration::from_secs(2);
+            loop {
+                let status = (ops.channel_finish)(channel, 0);
+                if status != 2 {
+                    assert_eq!(status, 0);
+                    break;
+                }
+                assert!(std::time::Instant::now() < deadline);
+                std::thread::sleep(std::time::Duration::from_millis(2));
+            }
+        }
+        let (_, control) = crate::channel_control(channel).unwrap();
+        let hardware = control.hardware.as_ref().unwrap();
+        assert_eq!(
+            hardware.configuration().station.receive.squelch_level,
+            EEPROM_SQUELCH
+        );
+        assert_eq!(channel_stop(channel), 0);
+        channel_destroy(channel);
+        driver_destroy(driver);
+    }
+}
+
+#[test]
 fn raw_alsa_typed_native_vad_update_and_reverse_preserve_audio_without_mixer_access() {
     let _guard = PROVIDER_TEST_LOCK
         .lock()
