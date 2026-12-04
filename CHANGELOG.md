@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.1.0~alpha39 - Unreleased
+
+- Carry protected transmitter timing from the controller with direct callback ABI 7.
+- Require radio alpha15 to preserve controller telemetry at its original rate after TX settle.
+- Prepare actuator-free speaker stations with RX-only keyboard carrier and independent speaker routing.
+- Apply USB carrier and tone polarity changes on the active stream while keeping missing input inactive.
+- Offer project-owned code under GPL-2.0-or-later.
+
+## 0.1.0~alpha38 - Unreleased
+
+- Add independently sized station ownership and Asterisk station binding descriptors for typed physical radio reservations, live updates and rollback.
+- Require radio core alpha14 for actuator-free speaker rendering.
+
+## 0.1.0~alpha37 - Unreleased
+
+- Add explicit physical station preparation to product SONAME 1. Use GPIO adapter alpha5 and radio alpha13 for the new capabilities.
+
+## 0.1.0~alpha36 - Unreleased
+
+- Add independent link-role preparation for metered peers on ports without a physical station.
+- Add the independently sized ABI 1 typed station preparation descriptor to product SONAME 1.
+- Resolve station, per-role processing, remote policy and peer graphs on the control owner before activation.
+- Compare owned semantic settings and reuse native creation, update and rollback with prepared candidates.
+
 ## 0.1.0~alpha35 - 2026-11-12
 
 - Add acknowledged native and Asterisk bindings for a final-programme permission fence.

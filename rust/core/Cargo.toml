@@ -3,7 +3,7 @@ name = "usbradioplus-core"
 version = "0.1.0-alpha19"
 edition = "2024"
 rust-version = "1.85"
-license = "GPL-2.0-only"
+license = "GPL-2.0-or-later"
 description = "Adapter-neutral USBRadioPlus runtime core"
 publish = false
 
@@ -15,4 +15,5 @@ missing_docs = "deny"
 undocumented_unsafe_blocks = "deny"
 
 [dependencies]
+serde = { version = "1.0", features = ["derive"] }
 ebur128 = "=0.1.11"

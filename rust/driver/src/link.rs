@@ -8,6 +8,7 @@ use usbradioplus_core::{
     ChainRole, GraphDescriptionError, GraphDescriptionFactory, ProcessingChain,
 };
 use usbradioplus_ffmpeg::{GraphError, GraphProvider, PreparedGraph};
+use usbradioplus_runtime::PeakGuard;
 
 const GRAPH_WARMUP_BLOCKS: usize = 8;
 
@@ -130,19 +131,29 @@ impl LinkProcessingFactory {
         Ok(PreparedLink::new(
             sample_rate_hz,
             maximum,
-            Box::new(LinkGraph(graph)),
+            Box::new(LinkGraph {
+                graph,
+                peak_guard: PeakGuard::new(sample_rate_hz),
+            }),
         )?)
     }
 }
 
-struct LinkGraph(PreparedGraph);
+struct LinkGraph {
+    graph: PreparedGraph,
+    peak_guard: PeakGuard,
+}
 
 impl ExactRateGraph for LinkGraph {
     fn process_exact(&mut self, input: &[f32], output: &mut [f32]) -> bool {
-        self.0.process_block(input, output).is_ok()
+        if self.graph.process_block(input, output).is_err() {
+            return false;
+        }
+        self.peak_guard.apply(output);
+        true
     }
     fn buffering_state(&self) -> usbradioplus_core::ProgrammeBuffering {
-        self.0.buffering_state()
+        self.graph.buffering_state()
     }
 }
 

@@ -4,7 +4,8 @@
  * Copyright (C) 2026 USBRadioPlus contributors
  *
  * This program is free software, distributed under the terms of the GNU
- * General Public License Version 2. See COPYING for details.
+ * General Public License version 2 or, at your option, any later version.
+ * See COPYING for details.
  */
 
 /**

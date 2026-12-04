@@ -145,7 +145,13 @@ pub struct ProgramRingConsumer {
 /// are made during preparation, never from an audio callback.
 #[derive(Default)]
 pub(crate) struct DirectProgram {
-    block: UnsafeCell<Option<(Box<[f32]>, usize)>>,
+    block: UnsafeCell<Option<DirectBlock>>,
+}
+
+struct DirectBlock {
+    samples: Box<[f32]>,
+    count: usize,
+    preserve_timing: bool,
 }
 
 // SAFETY: all content access is unsafe and requires the sole TX owner's serial
@@ -169,25 +175,31 @@ impl DirectProgram {
     pub(crate) unsafe fn prepare(&self, maximum_frames: usize) {
         // SAFETY: the caller owns the quiescent preparation phase.
         unsafe {
-            *self.block.get() = Some((vec![0.0; maximum_frames].into_boxed_slice(), 0));
+            *self.block.get() = Some(DirectBlock {
+                samples: vec![0.0; maximum_frames].into_boxed_slice(),
+                count: 0,
+                preserve_timing: false,
+            });
         }
     }
 
     /// Stage within the sole TX owner, without overlapping any source render.
-    pub(crate) unsafe fn stage(&self, samples: &[f32]) {
+    pub(crate) unsafe fn stage(&self, samples: &[f32], preserve_timing: bool) {
         // SAFETY: the caller serializes staging against all source access.
-        let block = unsafe { &mut *self.block.get() };
-        let (buffer, count) = block.as_mut().expect("direct source was prepared");
-        buffer[..samples.len()].copy_from_slice(samples);
-        *count = samples.len();
+        let block = unsafe { &mut *self.block.get() }
+            .as_mut()
+            .expect("direct source was prepared");
+        block.samples[..samples.len()].copy_from_slice(samples);
+        block.count = samples.len();
+        block.preserve_timing = preserve_timing;
     }
 
-    unsafe fn render(&self, output: &mut [f32]) -> Option<Result<(), RingError>> {
+    unsafe fn render(&self, output: &mut [f32]) -> Option<Result<bool, RingError>> {
         // SAFETY: the radio's sole TX owner calls this after staging has returned.
-        let (samples, count) = unsafe { &*self.block.get() }.as_ref()?;
-        Some(if *count == output.len() {
-            output.copy_from_slice(&samples[..*count]);
-            Ok(())
+        let block = unsafe { &*self.block.get() }.as_ref()?;
+        Some(if block.count == output.len() {
+            output.copy_from_slice(&block.samples[..block.count]);
+            Ok(block.preserve_timing)
         } else {
             Err(RingError::InvalidArgument)
         })
@@ -212,12 +224,12 @@ unsafe extern "C" fn render_direct_program(
     };
     output.fill(0.0);
     // SAFETY: staging has returned before the session requests program samples.
-    if !matches!(unsafe { source.render(output) }, Some(Ok(()))) {
+    let Some(Ok(preserve_timing)) = (unsafe { source.render(output) }) else {
         return PROVIDER_FAILED;
-    }
+    };
     // SAFETY: the radio supplies a writable result for this synchronous call.
     unsafe {
-        result.write(ProgramRingResult::default());
+        result.write(ProgramRingResult::default().with_preserved_timing(preserve_timing));
     }
     PROVIDER_OK
 }
@@ -241,20 +253,20 @@ impl ProgramRingConsumer {
     fn render(
         &mut self,
         output: &mut [f32],
-    ) -> Result<(RingObservation, ReceiveQualification), RingError> {
+    ) -> Result<(RingObservation, ReceiveQualification, bool), RingError> {
         // SAFETY: the radio owns this consumer exclusively; staging uses its
         // independent source allocation and must finish before radio rendering.
         if let Some(result) = unsafe { self.direct.render(output) } {
-            result?;
             return Ok((
                 RingObservation::default(),
                 unpack_qualification(self.qualification.load(Ordering::Acquire)),
+                result?,
             ));
         }
         self.ring.render(output)?;
         let observation = self.ring.observe()?;
         let qualification = unpack_qualification(self.qualification.load(Ordering::Acquire));
-        Ok((observation, qualification))
+        Ok((observation, qualification, false))
     }
 }
 
@@ -279,7 +291,7 @@ unsafe extern "C" fn render_program(
     // SAFETY: construction binds the pointer to one live, uniquely assigned
     // ProgramRingConsumer for the complete borrow of the radio session.
     let consumer = unsafe { context.as_mut() };
-    let Ok((observation, qualification)) = consumer.render(output) else {
+    let Ok((observation, qualification, preserve_timing)) = consumer.render(output) else {
         return PROVIDER_FAILED;
     };
     let tone = qualification
@@ -289,12 +301,15 @@ unsafe extern "C" fn render_program(
     // SAFETY: result is a live, aligned writable destination supplied by the
     // radio ABI for this synchronous call.
     unsafe {
-        result.as_ptr().write(ProgramRingResult::new(
-            ring,
-            qualification.receiver_keyed,
-            tone,
-            qualification.dcs_valid,
-        ));
+        result.as_ptr().write(
+            ProgramRingResult::new(
+                ring,
+                qualification.receiver_keyed,
+                tone,
+                qualification.dcs_valid,
+            )
+            .with_preserved_timing(preserve_timing),
+        );
     }
     PROVIDER_OK
 }

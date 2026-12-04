@@ -71,6 +71,15 @@ fn remote_parallel_setup_checks_owned_pins_and_exact_register_grid() {
         "off-grid RTX must not be acknowledged"
     );
     config.memories[0].state.receive_hz -= 1;
+    config.memories[0].state.transmit_hz = Some(100_000);
+    config.memories[0].state.offset_hz = -600_000;
+    assert!(select(&config, &plan).is_err(), "effective TX underflows");
+    config.memories[0].state.transmit_hz = None;
+    config.memories[0].state.offset_hz = 0;
+    assert!(
+        select(&config, &plan).is_ok(),
+        "receive-only RTX needs no TX frequency"
+    );
     for (mask, ptt, inverted) in [(0x1e, 8, false), (0xff, 4, false), (0xff, 8, true)] {
         let mut invalid = plan.clone();
         invalid.parallel.as_mut().unwrap().config.output_enable_mask = mask;
@@ -87,6 +96,14 @@ fn remote_parallel_setup_checks_owned_pins_and_exact_register_grid() {
     let mut conflict = plan.clone();
     conflict.parallel.as_mut().unwrap().ptt_mask = 0x80;
     assert!(select(&config, &conflict).is_err());
+
+    config.backend = RemoteBackend::ParallelRbi;
+    assert!(select(&config, &plan).is_ok());
+    conflict.parallel.as_mut().unwrap().ptt_mask = 1;
+    assert!(
+        select(&config, &conflict).is_err(),
+        "RBI clock pin cannot also drive PTT"
+    );
 }
 
 #[test]
@@ -231,6 +248,8 @@ fn external_parallel_encoder_respects_enable_ptt_and_backend_owned_pins() {
         (RemoteBackend::ParallelChannel, 6, false),
         (RemoteBackend::ParallelRtx, 7, true),
         (RemoteBackend::ParallelRtx, 2, false),
+        (RemoteBackend::ParallelRbi, 4, true),
+        (RemoteBackend::ParallelRbi, 3, false),
     ] {
         let mut config = configuration();
         config.backend = backend;
@@ -242,7 +261,7 @@ fn external_parallel_encoder_respects_enable_ptt_and_backend_owned_pins() {
         assert_eq!(output.is_ok(), allowed, "{backend:?} pin{pin}");
         if allowed {
             let output = output.unwrap().unwrap();
-            assert_eq!(output.bank, crate::SiteBank::Parallel);
+            assert_eq!(output.bank, crate::SiteBank::Parallel.into());
             assert_eq!(output.mask, 1 << (pin - 2));
             plan.parallel.as_mut().unwrap().config.output_enable_mask &= !output.mask;
             assert!(external_encoder(&config, &plan).is_err());
@@ -430,4 +449,112 @@ fn remote_wiring_uses_available_parallel_qualifiers_and_rejects_missing_carriers
         .is_err(),
         "RTX must own the parallel PTT transaction"
     );
+}
+
+#[test]
+fn remote_serial_wiring_requires_each_assigned_line_and_preserves_encoder_polarity() {
+    use usbradioplus_core::RemoteEncoderOutput;
+    let mut config = configuration();
+    config.ptt_source = Some("serial".into());
+    config.cor_source = Some("serial".into());
+    config.external_encode_output = Some(RemoteEncoderOutput::Serial(2));
+    config.external_encode_inverted = true;
+    let mut plan = plan();
+    plan.cm119 = None;
+    let select = |config: &ResolvedRemoteConfiguration, plan: &HardwarePlan| {
+        RemotePhysicalWiring::select(
+            config,
+            plan,
+            CarrierSource::Dsp,
+            SubaudibleSource::External,
+            &[],
+        )
+    };
+    assert!(matches!(
+        select(&config, &plan),
+        Err(RemoteRequestError::Rejected(-6))
+    ));
+    let serial = usbradioplus_station::SerialPlan {
+        port: usbradioplus_gpio::SerialConfig {
+            path: "/dev/ttyS0".into(),
+            baud: 9600,
+            data_bits: 8,
+            parity: 0,
+            stop_half_bits: 2,
+            outputs: 3,
+            idle: 2,
+        },
+        ptt: 1,
+        encoder: 2,
+        carrier: 1,
+        tone: 2,
+        carrier_inverted: false,
+        tone_inverted: false,
+    };
+    plan.serial = Some(serial.clone());
+    let wiring = select(&config, &plan).unwrap();
+    assert_eq!(wiring.ptt, RemotePttSource::Serial);
+    assert_eq!(wiring.carrier, CarrierSource::External);
+    assert!(!wiring.rig_carrier);
+    assert_eq!(wiring.external_decode, SubaudibleSource::External);
+    assert_eq!(
+        wiring.external_encode,
+        Some(ExternalEncoder {
+            bank: EncoderBank::Serial,
+            mask: 2,
+            inverted: true,
+        })
+    );
+    for mask in [0, 1] {
+        config.external_encode_output = Some(RemoteEncoderOutput::Serial(mask));
+        assert!(matches!(
+            select(&config, &plan),
+            Err(RemoteRequestError::Rejected(-6))
+        ));
+    }
+    config.external_encode_output = Some(RemoteEncoderOutput::Serial(2));
+    for (ptt, carrier) in [(0, 1), (1, 0)] {
+        plan.serial = Some(usbradioplus_station::SerialPlan {
+            ptt,
+            carrier,
+            ..serial.clone()
+        });
+        assert!(matches!(
+            select(&config, &plan),
+            Err(RemoteRequestError::Rejected(-6))
+        ));
+    }
+    plan.serial = Some(usbradioplus_station::SerialPlan { tone: 0, ..serial });
+    assert_eq!(
+        select(&config, &plan).unwrap().external_decode,
+        SubaudibleSource::Disabled
+    );
+}
+
+#[test]
+fn remote_key_down_carrier_needs_a_keyboard_and_keeps_rig_ptt() {
+    let mut config = configuration();
+    config.cor_source = Some("key_down".into());
+    let rig_settings = [setting(20, true, true), setting(21, true, true)];
+    let mut plan = plan();
+    plan.serial = None;
+    let select = |plan: &HardwarePlan| {
+        RemotePhysicalWiring::select(
+            &config,
+            plan,
+            CarrierSource::Dsp,
+            SubaudibleSource::Disabled,
+            &rig_settings,
+        )
+    };
+    assert!(select(&plan).is_err());
+    plan.keyboard = Some(usbradioplus_station::KeyboardPlan {
+        device: "/dev/input/event0".into(),
+        carrier: 42,
+        carrier_inverted: false,
+    });
+    let wiring = select(&plan).unwrap();
+    assert_eq!(wiring.carrier, CarrierSource::External);
+    assert!(!wiring.rig_carrier);
+    assert_eq!(wiring.ptt, RemotePttSource::Rig);
 }

@@ -71,6 +71,56 @@ fn native_and_asl_links_forward_real_buffering_without_promoting_warmup_to_progr
 }
 
 #[test]
+fn real_link_output_applies_gain_after_limiting_and_bounds_float_and_signed_pcm() {
+    let provider =
+        // SAFETY: the linked provider and descriptor outlive all of these serial graphs.
+        unsafe { GraphProvider::from_raw_descriptor(rptadv_ffmpeg_adapter_descriptor()) }.unwrap();
+    let factory = LinkProcessingFactory::new(
+        provider,
+        GraphDescriptionFactory::new("/unused/agc.so").unwrap(),
+    );
+    for rate in [8_000, 16_000, 48_000] {
+        let frames = rate / 50;
+        for (trim, oversample, level, expected) in [
+            (-6.0, Some(4), 0.95, 0.2512),
+            (6.0, Some(1), 0.25, 0.4988),
+            (30.0, Some(4), 0.75, 0.9),
+            (30.0, None, 0.75, 0.9),
+        ] {
+            let mut profile = ProcessingChain::shipped(ChainRole::Link);
+            profile.enabled = false;
+            profile.input_gain_db = 0.0;
+            profile.output_gain_db = trim;
+            profile.peak_limiter.enabled = oversample.is_some();
+            profile.peak_limiter.oversample = oversample.unwrap_or(1);
+            profile.peak_limiter.ceiling_dbfs = -6.0;
+            let mut link = factory.prepare(&profile, rate, frames).unwrap();
+            let mut pcm = vec![level; frames as usize];
+            for _ in 0..20 {
+                pcm.fill(level);
+                assert_eq!(
+                    link.process_f32(LinkDirection::Read, rate, &mut pcm),
+                    LinkProcessOutcome::Processed
+                );
+                assert!(pcm.iter().all(|x| x.is_finite() && x.abs() <= 1.0));
+            }
+            let middle = frames as usize / 2;
+            assert!(
+                (pcm[middle] - expected).abs() < 0.01,
+                "rate={rate} trim={trim} pcm={}",
+                pcm[middle]
+            );
+            let mut signed = vec![(level * 32768.0) as i16; frames as usize];
+            assert_eq!(
+                link.process_s16(LinkDirection::Read, rate, &mut signed),
+                LinkProcessOutcome::Processed
+            );
+            assert!((f32::from(signed[middle]) / 32768.0 - expected).abs() < 0.01);
+        }
+    }
+}
+
+#[test]
 fn factory_prepares_warms_and_processes_at_the_link_rate() {
     let factory = LinkProcessingFactory::new(
         graph_provider(),

@@ -927,6 +927,93 @@ fn operating_readback_uses_only_actual_complete_getters_and_rejects_bad_observat
     );
 }
 
+unsafe extern "C" fn fixed_fm_range(
+    _: *mut std::ffi::c_void,
+    _: u32,
+    index: usize,
+    out: *mut raw::rptadv_hamlib_range,
+) -> i32 {
+    if index != 0 {
+        return 1;
+    }
+    // SAFETY: the adapter caller lends a writable initialized record.
+    unsafe {
+        (*out).modes = 1 << 1;
+        (*out).minimum_hz = 400_000_000;
+        (*out).maximum_hz = 480_000_000;
+    }
+    0
+}
+
+#[test]
+fn fixed_fm_rig_programs_frequencies_but_rejects_mode_changes_and_defers_tx_dcs_keying() {
+    let controls = [1, 2, 4, 8, 12, 13, 14, 15, 16, 17, 113, 114].map(|selector| (selector, 2));
+    let mut rig = HamlibOperating::new(rig_with_catalog(&controls, |api| {
+        api.range = Some(fixed_fm_range)
+    }))
+    .unwrap();
+    let mut state = complete_state();
+    state.receive_hz = 445_975_000;
+    state.transmit_hz = 440_975_000;
+    state.flags = 1 | 8;
+    state.offset_hz = 0;
+    state.rit_hz = 0;
+    state.xit_hz = 0;
+    state.receive_vfo = 0;
+    state.transmit_vfo = 0;
+    state.mode = 2;
+    assert_eq!(rig.apply(&state, || false), Err(CallError(-6)));
+    SET_VALUES.with_borrow(|writes| assert!(writes.is_empty()));
+    state.mode = 1;
+    state.bandwidth_hz = 12_500;
+    for signal in [&mut state.encode, &mut state.decode] {
+        signal.ctcss_tenths_hz = 0;
+        signal.dcs_code = 0o23;
+        signal.inverted = 1;
+    }
+    rig.apply(&state, || false).unwrap();
+    SET_VALUES.with_borrow(|writes| {
+        assert!(writes.contains(&(1, 445_975_000)));
+        assert!(writes.contains(&(2, 440_975_000)));
+        assert!(writes.contains(&(4, 12500)));
+        assert!(!writes.iter().any(|(selector, _)| *selector == 3));
+        assert!(writes.contains(&(113, 1)) && writes.contains(&(114, 1)));
+        assert!(writes.contains(&(14, 0)) && writes.contains(&(15, 0o23)));
+    });
+
+    // Returning to simplex updates both frequencies and clears the old codes.
+    state.flags = 1;
+    state.transmit_hz = state.receive_hz;
+    state.bandwidth_hz = 0;
+    state.encode.enabled = 0;
+    state.decode.enabled = 0;
+    SET_VALUES.with_borrow_mut(Vec::clear);
+    rig.apply(&state, || false).unwrap();
+    SET_VALUES.with_borrow(|writes| {
+        assert!(writes.contains(&(1, 445_975_000)));
+        assert!(writes.contains(&(2, 445_975_000)));
+        assert!(writes.contains(&(14, 0)) && writes.contains(&(15, 0)));
+        assert!(
+            !writes
+                .iter()
+                .any(|(selector, _)| matches!(selector, 4 | 113 | 114))
+        );
+    });
+
+    // A fixed-mode rig can offer frequency tuning without TX frequency, width, or DCS control.
+    let mut receive_only = HamlibOperating::new(rig_with_catalog(&[(1, 2), (114, 2)], |api| {
+        api.range = Some(fixed_fm_range)
+    }))
+    .unwrap();
+    SET_VALUES.with_borrow_mut(Vec::clear);
+    state.bandwidth_hz = 12_500;
+    assert_eq!(receive_only.apply(&state, || false), Err(CallError(-6)));
+    SET_VALUES.with_borrow(|writes| assert!(writes.is_empty()));
+    state.bandwidth_hz = 0;
+    receive_only.apply(&state, || false).unwrap();
+    SET_VALUES.with_borrow(|writes| assert_eq!(writes.as_slice(), &[(1, 445_975_000)]));
+}
+
 #[test]
 fn operating_apply_checks_independent_capabilities_before_any_write() {
     let state = complete_state();

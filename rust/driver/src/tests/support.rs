@@ -33,6 +33,7 @@ pub(crate) fn setting(
 }
 
 thread_local! {
+    pub(crate) static LAST_APPLIED_PTT: std::cell::Cell<Option<bool>> = const { std::cell::Cell::new(None) };
     static RADIO_FOLLOWS_PTT: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
@@ -480,6 +481,8 @@ struct RadioDescriptor {
     apply_receive_update: Option<unsafe extern "C" fn(*mut c_void, *mut c_void) -> c_int>,
     apply_transmit_update: Option<unsafe extern "C" fn(*mut c_void, *mut c_void) -> c_int>,
     destroy_update: Option<unsafe extern "C" fn(*mut c_void)>,
+    profiled_functions: [Option<unsafe extern "C" fn()>; 9],
+    qualification_features: u32,
 }
 
 // SAFETY: The descriptor and every referenced function are static.
@@ -547,6 +550,8 @@ unsafe extern "C" fn radio_transmit(
     // SAFETY: The fake handle and result destination originate from the radio wrapper.
     unsafe {
         let radio = &*handle.cast::<RadioState>();
+        // RawTransmitInput carries physical_ptt_applied immediately after external_ptt_request.
+        LAST_APPLIED_PTT.set(Some(controls.cast::<u32>().add(1).read() != 0));
         // The radio ABI starts transmit controls with u32 external_ptt_request.
         let keyed = if radio.follows_ptt {
             controls.cast::<u32>().read()
@@ -601,6 +606,8 @@ static RADIO: RadioDescriptor = RadioDescriptor {
     apply_receive_update: Some(radio_apply_update),
     apply_transmit_update: Some(radio_apply_update),
     destroy_update: Some(radio_destroy),
+    profiled_functions: [None; 9],
+    qualification_features: 3,
 };
 
 #[repr(C)]

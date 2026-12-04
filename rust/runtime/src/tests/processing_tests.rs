@@ -11,6 +11,14 @@ unsafe extern "C" {
 }
 
 #[test]
+fn peak_guard_silences_nonfinite_pcm_without_altering_in_range_samples() {
+    let mut guard = PeakGuard::new(48_000);
+    let mut samples = [0.25, f32::NAN, f32::INFINITY, -0.5, f32::NEG_INFINITY];
+    guard.apply(&mut samples);
+    assert_eq!(samples, [0.25, 0.0, 0.0, -0.5, 0.0]);
+}
+
+#[test]
 fn programme_retirement_prepares_only_fresh_transmit_without_audible_predecessor() {
     let factory = factory();
     let mut settings = plan();
@@ -2103,6 +2111,60 @@ fn setup_errors_remain_specific_and_human_readable() {
         ProcessingRuntimeError::IncorrectChainRole.to_string(),
         "processing chain has the wrong role"
     );
+}
+
+#[test]
+fn real_receive_graph_applies_gain_after_limiting_and_protects_float_output() {
+    let provider =
+        // SAFETY: the linked provider and its code outlive all prepared graphs.
+        unsafe { GraphProvider::from_raw_descriptor(rptadv_ffmpeg_adapter_descriptor()) }.unwrap();
+    let factory =
+        NativeProcessingFactory::new_explicit(provider, None, "/unused/agc.so", 960).unwrap();
+
+    let render = |gain_db: f64, oversample: Option<u8>, input_level: f32| {
+        let mut settings = explicit_raw_plan();
+        settings.receive_graph = "anull".into();
+        settings.transmit_graph = "anull".into();
+        let mut local = ProcessingChain::shipped(ChainRole::LocalReceive);
+        local.enabled = false;
+        local.output_gain_db = gain_db;
+        local.peak_limiter.enabled = oversample.is_some();
+        local.peak_limiter.oversample = oversample.unwrap_or(1);
+        local.peak_limiter.ceiling_dbfs = -6.0;
+        settings.local = Some(local);
+        let generation = factory.prepare(&settings).unwrap();
+        let stage = generation.receive_loudness.as_ref().unwrap();
+        let input = [input_level; 960];
+        let mut output = [0.0; 960];
+        for _ in 0..20 {
+            assert_eq!(
+                // SAFETY: this test is the sole callback owner and the spans are disjoint.
+                unsafe {
+                    metered_graph_process(
+                        NonNull::from(stage.as_ref()).cast().as_ptr(),
+                        input.as_ptr(),
+                        output.as_mut_ptr(),
+                        960,
+                    )
+                },
+                PORT_OK,
+            );
+            assert!(
+                output
+                    .iter()
+                    .all(|sample| sample.is_finite() && sample.abs() <= 1.0)
+            );
+        }
+        output[480]
+    };
+
+    // A constant above the -6 dB ceiling is limited first, then cut another 6 dB.
+    assert!((render(-6.0, Some(1), 0.95) - 0.25118864).abs() < 0.005);
+    // Positive trim preserves nominal gain below full scale.
+    assert!((render(6.0, None, 0.25) - 0.49881557).abs() < 0.005);
+    // Both a resampled limiter and an unbounded DSP graph must hand off safe float.
+    assert!((0.8..=1.0).contains(&render(30.0, Some(4), 0.95)));
+    assert!((0.8..=1.0).contains(&render(30.0, None, 0.95)));
 }
 
 #[test]

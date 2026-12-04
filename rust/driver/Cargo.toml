@@ -3,12 +3,13 @@ name = "usbradioplus-driver"
 version = "0.1.0-alpha19"
 edition = "2024"
 rust-version = "1.85"
-license = "GPL-2.0-only"
+license = "GPL-2.0-or-later"
 description = "USBRadioPlus channel-driver ownership and lifecycle"
 publish = false
 
 [dependencies]
 crossbeam-queue = "0.3"
+libc = "0.2"
 usbradioplus-asl3 = { path = "../asl3" }
 usbradioplus-audio = { path = "../audio" }
 usbradioplus-core = { path = "../core" }

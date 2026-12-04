@@ -11,7 +11,10 @@ _Static_assert(offsetof(UrpRadioFeedback, programme_buffering) == 112,
 _Static_assert(sizeof(UrpRadioFeedback) == 184, "optional programme tail layout");
 _Static_assert(offsetof(UrpRadioFeedback, request_id) == 32, "request identity offset");
 _Static_assert(offsetof(UrpRadioFeedback, physical_duplex) == 88, "physical duplex offset");
-_Static_assert(URP_AST_DIRECT_CALLBACKS_ABI_VERSION == 6, "PCM ABI remains unchanged");
+_Static_assert(URP_AST_DIRECT_CALLBACKS_ABI_VERSION == 7,
+	       "Direct metadata carries protected timing");
+_Static_assert(URP_AST_DIRECT_TX_LINKED == 1, "linked-source metadata flag");
+_Static_assert(URP_AST_DIRECT_TX_PRESERVE_TIMING == 2, "protected-timing metadata flag");
 _Static_assert(sizeof(UrpAstFeedbackBinding) == 40, "acknowledged option envelope layout");
 _Static_assert(offsetof(UrpAstFeedbackBinding, accepted_abi_version) == 32,
 	       "feedback option ack offset");

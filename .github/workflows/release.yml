@@ -49,3 +49,4 @@ jobs:
       package_version: ${{ inputs.release_version }}
     secrets:
       APT_SIGNING_KEY: ${{ secrets.APT_SIGNING_KEY }}
+      IMAGE_BUILD_DISPATCH_TOKEN: ${{ secrets.IMAGE_BUILD_DISPATCH_TOKEN }}

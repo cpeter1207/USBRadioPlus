@@ -149,6 +149,8 @@ pub enum SubaudibleSource {
     Parallel = 4,
     /// Inverted parallel-port subaudible indication.
     ParallelInverted = 5,
+    /// Independent normalized external tone with required validity.
+    External = 6,
 }
 
 /// Transmit CTCSS/DCS turn-off policy.
@@ -181,6 +183,8 @@ pub enum OutputRoute {
     Composite = 3,
     /// Route the auxiliary program voice path.
     AuxiliaryVoice = 4,
+    /// Route selected programme to an always-on speaker, independent of PTT.
+    Speaker = 6,
 }
 
 /// Zero-based index in the established CTCSS frequency table.
@@ -483,6 +487,8 @@ pub struct ReceiveControls {
     /// Independent normalized carrier. None is unavailable/stale, never a
     /// request to fall back to GPIO or a DSP detector.
     pub external_carrier: Option<bool>,
+    /// Independent normalized tone, absent on stale or failed acquisition.
+    pub external_subaudible: Option<bool>,
     /// Normal USB GPIO carrier input.
     pub hardware_carrier: bool,
     /// Normal parallel-port carrier input.
@@ -545,6 +551,7 @@ pub struct ProgramRingResult {
     receiver_keyed: u32,
     ctcss_decoded_index: i32,
     dcs_valid: u32,
+    preserve_timing: u32,
 }
 
 impl ProgramRingResult {
@@ -561,7 +568,21 @@ impl ProgramRingResult {
             receiver_keyed: u32::from(receiver_keyed),
             ctcss_decoded_index: ctcss_decoded.map_or(-1, |index| i32::from(index.get())),
             dcs_valid: u32::from(dcs_valid),
+            preserve_timing: 0,
         }
+    }
+
+    /// Preserve the nominal playout rate for this entire PCM block after TX settle.
+    #[must_use]
+    pub fn with_preserved_timing(mut self, preserve: bool) -> Self {
+        self.preserve_timing = u32::from(preserve);
+        self
+    }
+
+    /// Whether this block is protected from TX settle catch-up.
+    #[must_use]
+    pub fn preserve_timing(self) -> bool {
+        self.preserve_timing != 0
     }
 }
 

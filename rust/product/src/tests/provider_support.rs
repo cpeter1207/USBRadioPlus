@@ -33,6 +33,12 @@ static EXCLUSIVE_AUDIO: AtomicU32 = AtomicU32::new(0);
 static AUDIO_STREAMS: AtomicU32 = AtomicU32::new(0);
 static AUDIO_CREATES: AtomicU32 = AtomicU32::new(0);
 static AUDIO_DESTROYS: AtomicU32 = AtomicU32::new(0);
+// A single atomic record pairs the serial fake DAC callback count with its actual PCM state.
+static RENDERED_AUDIO: AtomicU32 = AtomicU32::new(0);
+pub(super) fn rendered_audio_block() -> (u32, bool) {
+    let record = RENDERED_AUDIO.load(Ordering::Acquire);
+    (record >> 1, record & 1 != 0)
+}
 static PERIODIC_AUDIO: AtomicBool = AtomicBool::new(false);
 static EXECUTE_TX_GRAPH: AtomicBool = AtomicBool::new(false);
 static TX_GRAPH_AUDIBLE: AtomicBool = AtomicBool::new(false);
@@ -50,6 +56,10 @@ static GRAPH_DELAY_MS: AtomicU32 = AtomicU32::new(0);
 static GRAPH_PREPARING: AtomicBool = AtomicBool::new(false);
 static MIXER_LEVELS: [AtomicU32; 3] = [const { AtomicU32::new(500) }; 3];
 static AUDIO_START_MIXER_LEVELS: [AtomicU32; 3] = [const { AtomicU32::new(0) }; 3];
+static MIXER_DISCOVERIES: AtomicU32 = AtomicU32::new(0);
+pub(super) fn mixer_discoveries() -> u32 {
+    MIXER_DISCOVERIES.load(Ordering::Acquire)
+}
 static MIXER_OTHER_WRITES: AtomicU32 = AtomicU32::new(0);
 
 pub(super) fn restored_mixer_levels(levels: [u32; 3]) {
@@ -646,6 +656,8 @@ struct RadioDescriptor {
     apply_receive_update: Option<unsafe extern "C" fn(*mut c_void, *mut c_void) -> c_int>,
     apply_transmit_update: Option<unsafe extern "C" fn(*mut c_void, *mut c_void) -> c_int>,
     destroy_update: Option<unsafe extern "C" fn(*mut c_void)>,
+    profiled_functions: [Option<unsafe extern "C" fn()>; 9],
+    qualification_features: u32,
 }
 
 // SAFETY: the immutable descriptor contains only function pointers.
@@ -843,6 +855,8 @@ static RADIO: RadioDescriptor = RadioDescriptor {
     apply_receive_update: Some(radio_apply_update),
     apply_transmit_update: Some(radio_apply_update),
     destroy_update: Some(radio_destroy),
+    profiled_functions: [None; 9],
+    qualification_features: 3,
 };
 
 #[repr(C)]
@@ -1030,6 +1044,8 @@ struct AudioDescriptor {
         Option<unsafe extern "C" fn(*const AudioDeviceSelector, *mut AudioDeviceMatch) -> c_int>,
     stream_timing: Option<unsafe extern "C" fn(*const c_void, *mut AudioTiming) -> c_int>,
     mixer_paths: Option<unsafe extern "C" fn(*const c_char, *mut AudioMixerPaths) -> c_int>,
+    alsa_device_resolve:
+        Option<unsafe extern "C" fn(*const c_char, u32, u32, *mut AudioDeviceSelection) -> c_int>,
 }
 
 // SAFETY: the immutable descriptor contains only function pointers.
@@ -1118,6 +1134,13 @@ unsafe extern "C" fn audio_stream_start(stream: *mut c_void) -> c_int {
                 unsafe {
                     assert_eq!(rx(rx_context as *mut c_void, input.as_ptr(), 960), OK);
                     assert_eq!(tx(tx_context as *mut c_void, output.as_mut_ptr(), 960), OK);
+                    let audible =
+                        output.iter().any(|&v| v > 0.01) && output.iter().any(|&v| v < -0.01);
+                    let stamp = RENDERED_AUDIO.load(Ordering::Relaxed) & !1;
+                    RENDERED_AUDIO.store(
+                        stamp.wrapping_add(2) | u32::from(audible),
+                        Ordering::Release,
+                    );
                 }
                 std::thread::sleep(std::time::Duration::from_millis(2));
             }
@@ -1321,6 +1344,28 @@ unsafe extern "C" fn audio_device_resolve(
     -1
 }
 
+unsafe extern "C" fn audio_alsa_device_resolve(
+    name: *const c_char,
+    _: u32,
+    _: u32,
+    selected: *mut AudioDeviceSelection,
+) -> c_int {
+    // SAFETY: the audio wrapper lends the terminated raw name and complete writable selection.
+    unsafe {
+        if CStr::from_ptr(name) != c"hw:3,0" || failed(FAIL_PREFLIGHT) {
+            return -1;
+        }
+        selected.write(AudioDeviceSelection {
+            struct_size: size_of::<AudioDeviceSelection>() as u32,
+            abi_version: AUDIO_ABI,
+            alsa_card_index: 3,
+            input_device_index: 2,
+            output_device_index: 3,
+        });
+    }
+    OK
+}
+
 unsafe extern "C" fn audio_device_select(
     _selector: *const AudioDeviceSelector,
     output: *mut AudioDeviceMatch,
@@ -1347,6 +1392,7 @@ unsafe extern "C" fn audio_mixer_paths(
     interface: *const c_char,
     output: *mut AudioMixerPaths,
 ) -> c_int {
+    MIXER_DISCOVERIES.fetch_add(1, Ordering::AcqRel);
     if failed(FAIL_MIXER_PATHS) {
         return -1;
     }
@@ -1411,6 +1457,7 @@ static AUDIO: AudioDescriptor = AudioDescriptor {
     device_select: Some(audio_device_select),
     stream_timing: Some(audio_stream_timing),
     mixer_paths: Some(audio_mixer_paths),
+    alsa_device_resolve: Some(audio_alsa_device_resolve),
 };
 
 static GPIO_INPUTS: AtomicU32 = AtomicU32::new(0);
@@ -1560,6 +1607,7 @@ struct GpioDescriptor {
         Option<unsafe extern "C" fn(*const c_void, *mut GpioCapabilities) -> c_int>,
     interlock_operations: [Option<unsafe extern "C" fn()>; 8],
     parallel_close_outputs: Option<unsafe extern "C" fn(*mut c_void, u32) -> c_int>,
+    open_without_ptt: Option<GpioOpen>,
 }
 
 // SAFETY: the immutable descriptor contains only function pointers.
@@ -1815,6 +1863,7 @@ static GPIO: GpioDescriptor = GpioDescriptor {
     parallel_capabilities: Some(gpio_capabilities),
     interlock_operations: [None; 8],
     parallel_close_outputs: Some(gpio_parallel_close_outputs),
+    open_without_ptt: Some(gpio_open),
 };
 
 pub(crate) fn manifest() -> UrpAstProviderManifest {
@@ -1838,6 +1887,28 @@ pub(crate) fn incompatible_manifest() -> UrpAstProviderManifest {
     };
     UrpAstProviderManifest {
         ffmpeg: ptr::from_ref(&INCOMPATIBLE_GRAPH).cast(),
+        ..manifest()
+    }
+}
+
+pub(crate) fn manifest_without_input_only_gpio() -> UrpAstProviderManifest {
+    static LEGACY_GPIO: GpioDescriptor = GpioDescriptor {
+        open_without_ptt: None,
+        ..GPIO
+    };
+    UrpAstProviderManifest {
+        gpio: ptr::from_ref(&LEGACY_GPIO).cast(),
+        ..manifest()
+    }
+}
+
+pub(crate) fn manifest_without_external_tone() -> UrpAstProviderManifest {
+    static LEGACY_RADIO: RadioDescriptor = RadioDescriptor {
+        qualification_features: 2,
+        ..RADIO
+    };
+    UrpAstProviderManifest {
+        radio: ptr::from_ref(&LEGACY_RADIO).cast(),
         ..manifest()
     }
 }

@@ -406,7 +406,7 @@ unsafe extern "C" fn fake_destroy_update(update: *mut OpaqueUpdate) {
 
 fn valid_descriptor() -> RawDescriptor {
     RawDescriptor {
-        struct_size: size_of::<RawDescriptor>() as u32,
+        struct_size: size_of::<QualificationDescriptor>() as u32,
         abi_version: ABI_VERSION,
         capability_name: CAPABILITY_BYTES.as_ptr().cast::<c_char>(),
         session_create: Some(fake_create),
@@ -424,11 +424,44 @@ fn valid_descriptor() -> RawDescriptor {
     }
 }
 
+fn qualification_descriptor(prefix: RawDescriptor, features: u32) -> QualificationDescriptor {
+    QualificationDescriptor {
+        prefix,
+        released_functions: [None; 9],
+        qualification_features: features,
+    }
+}
+
 fn provider() -> RadioProvider {
-    let descriptor = valid_descriptor();
+    let descriptor = qualification_descriptor(valid_descriptor(), 2);
     // SAFETY: the descriptor and C string are readable for validation, while
     // all copied function addresses have static test-binary lifetime.
     unsafe { RadioProvider::from_raw_descriptor(ptr::from_ref(&descriptor).cast()) }.unwrap()
+}
+
+#[test]
+fn physical_external_tone_rejects_a_prior_descriptor_before_create_or_update() {
+    let provider = provider();
+    assert!(!provider.has_external_tone());
+    let mut config = SessionConfig::new(42, 16, 16);
+    config.qualification.subaudible_source = SubaudibleSource::External;
+    assert!(matches!(
+        provider.prepare(&config, SessionPorts::default()),
+        Err(RadioError::IncompatibleAdapter)
+    ));
+    assert!(matches!(
+        provider.prepare_update(&config, SessionPorts::default()),
+        Err(RadioError::IncompatibleAdapter)
+    ));
+    for (input, expected) in [(None, 0), (Some(false), 8), (Some(true), 24)] {
+        let raw = ReceiveControls {
+            external_subaudible: input,
+            ..Default::default()
+        }
+        .as_raw();
+        assert_eq!(raw.subaudible_override, expected);
+        assert_eq!((raw.hardware_subaudible, raw.parallel_subaudible), (0, 0));
+    }
 }
 
 fn ports(lifecycle: &FakeLifecycle) -> SessionPorts<'_> {
@@ -452,6 +485,7 @@ fn prepare(
 fn descriptor_without_prepared_updates_is_rejected_before_session_creation() {
     let mut descriptor = valid_descriptor();
     descriptor.struct_size = 80;
+    let descriptor = qualification_descriptor(descriptor, 2);
     // SAFETY: the prefix is readable and deliberately advertises the old ABI-5 size.
     let result = unsafe { RadioProvider::from_raw_descriptor(ptr::from_ref(&descriptor).cast()) };
     assert_eq!(result.err(), Some(RadioError::IncompatibleAdapter));
@@ -518,6 +552,7 @@ fn prepared_updates_reject_different_provider_ownership() {
         } else {
             descriptor.session_destroy_update = Some(other_destroy);
         }
+        let descriptor = qualification_descriptor(descriptor, 2);
         let pointer = ptr::from_ref(&descriptor).cast();
         // SAFETY: the descriptor is readable and callbacks have static lifetime.
         let other = unsafe { RadioProvider::from_raw_descriptor(pointer) }.unwrap();
@@ -599,6 +634,7 @@ fn descriptor_validation_requires_the_complete_abi5_table() {
             14 => descriptor.session_destroy_update = None,
             _ => unreachable!(),
         }
+        let descriptor = qualification_descriptor(descriptor, 2);
         // SAFETY: this local descriptor remains readable for the validation
         // call and its non-null C string has static lifetime.
         let result =
@@ -608,10 +644,38 @@ fn descriptor_validation_requires_the_complete_abi5_table() {
 
     let mut descriptor = valid_descriptor();
     descriptor.session_destroy = None;
+    let descriptor = qualification_descriptor(descriptor, 2);
     // SAFETY: this local descriptor remains readable for validation.
     let missing_destroy =
         unsafe { RadioProvider::from_raw_descriptor(ptr::from_ref(&descriptor).cast()) };
     assert_eq!(missing_destroy.err(), Some(RadioError::IncompatibleAdapter));
+}
+
+#[test]
+fn prior_radio_descriptors_must_advertise_protected_programme_timing() {
+    let mut old = valid_descriptor();
+    old.struct_size = size_of::<RawDescriptor>() as u32;
+    let short = qualification_descriptor(old, 3);
+    let no_timing = qualification_descriptor(valid_descriptor(), 1);
+    for descriptor in [&short, &no_timing] {
+        // SAFETY: the complete immutable test allocation covers the advertised extent.
+        let rejected =
+            unsafe { RadioProvider::from_raw_descriptor(ptr::from_ref(descriptor).cast()) };
+        assert_eq!(rejected.err(), Some(RadioError::IncompatibleAdapter));
+    }
+    let supported = qualification_descriptor(valid_descriptor(), 3);
+    // SAFETY: the complete descriptor remains live and functions are static.
+    let provider = unsafe { RadioProvider::from_raw_descriptor(ptr::from_ref(&supported).cast()) }
+        .expect("programme timing capability");
+    assert!(provider.has_external_tone());
+    let mut config = SessionConfig::new(42, 16, 16);
+    config.qualification.subaudible_source = SubaudibleSource::External;
+    assert!(provider.prepare(&config, SessionPorts::default()).is_ok());
+    assert!(
+        provider
+            .prepare_update(&config, SessionPorts::default())
+            .is_ok()
+    );
 }
 
 #[test]

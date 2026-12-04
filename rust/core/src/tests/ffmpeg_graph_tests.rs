@@ -135,6 +135,30 @@ fn dynamics_graph_uses_only_enabled_stages_in_requested_order() {
 }
 
 #[test]
+fn receive_and_link_output_gain_follow_the_peak_limiter_at_their_native_rate() {
+    let mut receive = ProcessingChain::shipped(ChainRole::LocalReceive);
+    receive.enabled = false;
+    receive.output_gain_db = -6.0;
+    receive.peak_limiter.enabled = true;
+    receive.peak_limiter.oversample = 4;
+    let graph = factory().dynamics(&receive).unwrap();
+    assert_eq!(graph.matches("volume=").count(), 1);
+    assert!(graph.find("alimiter=").unwrap() < graph.find("aresample=48000:").unwrap());
+    assert!(graph.find("aresample=48000:").unwrap() < graph.find("volume=").unwrap());
+
+    let mut link = ProcessingChain::shipped(ChainRole::Link);
+    link.enabled = false;
+    link.output_gain_db = receive.output_gain_db;
+    link.peak_limiter = receive.peak_limiter;
+    link.input_gain_db = 3.0;
+    let graph = factory().dynamics_at_rate(&link, 8_000).unwrap();
+    assert_eq!(graph.matches("volume=").count(), 2);
+    assert!(graph.find("volume=").unwrap() < graph.find("alimiter=").unwrap());
+    assert!(graph.find("alimiter=").unwrap() < graph.find("aresample=8000:").unwrap());
+    assert!(graph.find("aresample=8000:").unwrap() < graph.rfind("volume=").unwrap());
+}
+
+#[test]
 fn transmitter_graph_places_bandpass_and_all_gain_before_final_limiter() {
     let mut chain = ProcessingChain::shipped(ChainRole::VoiceTelemetry);
     chain.equalizer.enabled = false;

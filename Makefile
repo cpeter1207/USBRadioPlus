@@ -93,11 +93,11 @@ ifeq ($(shell $(PKG_CONFIG) --exists rptadvradio && echo yes),)
 $(error USBRadioPlus requires the librptadvradio development package)
 endif
 ifneq ($(shell $(PKG_CONFIG) --variable=abi_version rptadvradio),5)
-$(error USBRadioPlus requires librptadvradio descriptor ABI 5 from alpha.10 or newer)
+$(error USBRadioPlus requires librptadvradio descriptor ABI 5 from alpha.15 or newer)
 endif
-RPTADV_RADIO_MIN_VERSION := $(if $(findstring -alpha.,$(shell $(PKG_CONFIG) --modversion rptadvradio)),0.1.0-alpha.10,0.1.0~alpha10)
+RPTADV_RADIO_MIN_VERSION := $(if $(findstring -alpha.,$(shell $(PKG_CONFIG) --modversion rptadvradio)),0.1.0-alpha.15,0.1.0~alpha15)
 ifeq ($(shell $(PKG_CONFIG) --atleast-version=$(RPTADV_RADIO_MIN_VERSION) rptadvradio && echo yes),)
-$(error USBRadioPlus requires librptadvradio alpha10 or newer for neural speech admission)
+$(error USBRadioPlus requires librptadvradio alpha15 or newer for protected TX settle playout)
 endif
 RPTADV_RADIO_CFLAGS := $(shell $(PKG_CONFIG) --cflags rptadvradio)
 RPTADV_RADIO_LIBS := $(shell $(PKG_CONFIG) --variable=libdir rptadvradio)/librptadvradio.so.5
@@ -168,9 +168,9 @@ AUDIO_MIN_VERSION := $(if $(findstring -alpha.,$(shell $(PKG_CONFIG) --modversio
 ifeq ($(shell $(PKG_CONFIG) --atleast-version=$(AUDIO_MIN_VERSION) rptadv_portaudio_alsa_adapter && echo yes),)
 $(error USBRadioPlus requires librptadv-portaudio-alsa-adapter-dev 0.2.0~alpha4 or newer)
 endif
-GPIO_MIN_VERSION := $(if $(findstring -alpha.,$(shell $(PKG_CONFIG) --modversion rptadv_gpio_adapter)),0.1.0-alpha.4,0.1.0~alpha4)
+GPIO_MIN_VERSION := $(if $(findstring -alpha.,$(shell $(PKG_CONFIG) --modversion rptadv_gpio_adapter)),0.1.0-alpha.5,0.1.0~alpha5)
 ifeq ($(shell $(PKG_CONFIG) --atleast-version=$(GPIO_MIN_VERSION) rptadv_gpio_adapter && echo yes),)
-$(error USBRadioPlus requires librptadv-gpio-adapter-dev alpha4 or newer)
+$(error USBRadioPlus requires librptadv-gpio-adapter-dev alpha5 or newer)
 endif
 RADIO_CFLAGS := $(shell $(PKG_CONFIG) --cflags $(RADIO_PACKAGES))
 # Keep non-library transitive flags while pinning each direct DSO to its provider.
@@ -387,8 +387,8 @@ validate-release:
 
 lint:
 	$(CARGO) fmt --all --check
-	$(RUFF) check tests_py tests_docs tools
-	$(RUFF) format --check tests_py tests_docs tools
+	$(RUFF) check tests_py tests_docs tools tests/run_physical_fixtures.py
+	$(RUFF) format --check tests_py tests_docs tools tests/run_physical_fixtures.py
 	$(CLANG_FORMAT) --dry-run --Werror \
 		$(CHANNEL_SOURCE) $(ASTERISK_ADAPTER_HEADER) $(PRODUCT_HEADER) \
 		rust/asterisk/src/host/tests/variadic.c \
@@ -473,17 +473,26 @@ coverage: $(RPCR_BUILD_DEP) $(RPTADV_RADIO_BUILD_DEP) $(RPTADV_SAMPLERATE_BUILD_
 # merges compiled copies by lexical function start, branch span, and occurrence.
 # Distinct same-span decisions stay separate; dedicated test modules are excluded.
 # Every production file branch span requires function metadata in the combined report.
-rust-coverage: $(PRODUCT_VERSIONED)
+rust-coverage: export RUSTUP_TOOLCHAIN := $(COVERAGE_TOOLCHAIN)
+rust-coverage: export CARGO_TARGET_DIR := $(abspath $(BUILD_DIR)/rust-coverage-target)
+rust-coverage: export CARGO_LLVM_COV_TARGET_DIR := $(abspath $(BUILD_DIR)/rust-coverage-target)
+rust-coverage:
 	mkdir -p $(BUILD_DIR)/coverage/rust
-	RUSTUP_TOOLCHAIN=$(COVERAGE_TOOLCHAIN) \
-		URP_PRODUCT_DSO="$(abspath $(PRODUCT_VERSIONED))" \
-		CARGO_LLVM_COV_TARGET_DIR="$(abspath $(BUILD_DIR)/rust-coverage-target)" \
-		$(CARGO_LLVM_COV) --workspace --all-targets --locked --branch --json \
-		--output-path $(BUILD_DIR)/coverage/rust/coverage.json
-	RUSTUP_TOOLCHAIN=$(COVERAGE_TOOLCHAIN) \
-		CARGO_LLVM_COV_TARGET_DIR="$(abspath $(BUILD_DIR)/rust-coverage-target)" \
-		$(CARGO_LLVM_COV) report --lcov \
-		--output-path $(BUILD_DIR)/coverage/rust/coverage.lcov
+	$(CARGO_LLVM_COV) show-env --branch --export-prefix > $(BUILD_DIR)/coverage/rust/env.sh
+	$(CC) -std=gnu11 -Wall -Wextra -Werror -shared -fPIC tests/fixtures/modem_ioctl.c \
+		-ldl -o $(BUILD_DIR)/coverage/rust/modem_ioctl.so
+	# The Asterisk tests load the product by path. Build its DSO with the same counters as the tests.
+	set -e; . "$(abspath $(BUILD_DIR)/coverage/rust/env.sh)"; \
+		$(CARGO_LLVM_COV) clean --workspace; \
+		$(CARGO) build --locked -p usbradioplus-product; \
+		URP_PRODUCT_DSO="$$CARGO_TARGET_DIR/debug/libusbradioplus_product.so" \
+			$(PYTHON) tests/test_product_dso.py ProductDsoTests.test_product_loads_and_exports_descriptor_without_asterisk; \
+		URP_PRODUCT_DSO="$$CARGO_TARGET_DIR/debug/libusbradioplus_product.so" \
+			$(CARGO) test --workspace --all-targets --locked; \
+		$(PYTHON) tests/run_physical_fixtures.py "$(CARGO)" "$(abspath $(BUILD_DIR)/coverage/rust/modem_ioctl.so)" \
+			"$(RPTADV_RADIO_LIBS)" "$(shell $(PKG_CONFIG) --variable=libdir rptadv_gpio_adapter)/librptadv_gpio_adapter.so.1"
+	$(CARGO_LLVM_COV) report --branch --json --output-path $(BUILD_DIR)/coverage/rust/coverage.json
+	$(CARGO_LLVM_COV) report --lcov --output-path $(BUILD_DIR)/coverage/rust/coverage.lcov
 	$(PYTHON) tools/validate_rust_coverage.py \
 		$(BUILD_DIR)/coverage/rust/coverage.json \
 		$(BUILD_DIR)/coverage/rust/coverage.lcov $(CURDIR)/rust
@@ -533,7 +542,7 @@ install: all
 	$(INSTALL_PROGRAM) $(TUNER) $(DESTDIR)$(sbindir)/usbradioplus-tune
 	$(INSTALL_DATA) README.md $(DESTDIR)$(docdir)/
 	$(INSTALL_DATA) CHANGELOG.md $(DESTDIR)$(docdir)/
-	$(INSTALL_DATA) doc/native-radio.md $(DESTDIR)$(docdir)/
+	$(INSTALL_DATA) doc/native-radio.md doc/typed-preparation.md $(DESTDIR)$(docdir)/
 	$(INSTALL_DATA) doc/programme-buffering.md $(DESTDIR)$(docdir)/
 	$(INSTALL_DATA) doc/adr-programme-buffering.md $(DESTDIR)$(docdir)/
 	$(INSTALL_DATA) examples/usbradioplus.conf.sample $(DESTDIR)$(docdir)/
@@ -571,6 +580,7 @@ uninstall:
 		$(DESTDIR)$(mandir)/man8/usbradioplus-tune.8 \
 		$(DESTDIR)$(docdir)/README.md \
 		$(DESTDIR)$(docdir)/CHANGELOG.md \
+		$(DESTDIR)$(docdir)/typed-preparation.md \
 		$(DESTDIR)$(docdir)/native-radio.md \
 		$(DESTDIR)$(docdir)/programme-buffering.md \
 		$(DESTDIR)$(docdir)/adr-programme-buffering.md \

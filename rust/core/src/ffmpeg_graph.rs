@@ -3,7 +3,7 @@
 use std::f64::consts::PI;
 use std::fmt::{self, Write};
 
-use crate::{BandLayout, DynamicsBand, PlFilter, ProcessingChain, ProcessingStage};
+use crate::{BandLayout, ChainRole, DynamicsBand, PlFilter, ProcessingChain, ProcessingStage};
 
 /// Failure while constructing one FFmpeg graph description.
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -302,20 +302,12 @@ impl GraphDescriptionFactory {
         let mut graph = String::new();
         let mut current = "in".to_owned();
         let mut serial = 0_u32;
-        let input_gain_db = if include_transmit_tail || chain.role != crate::ChainRole::LocalReceive
-        {
-            chain.input_gain_db
-        } else {
-            0.0
-        };
-        if input_gain_db != 0.0 {
-            let next = next_label(&mut serial);
-            write!(
-                graph,
-                "[{current}]volume={:.12}:precision=float[{next}];",
-                db_to_linear(input_gain_db)
-            )?;
-            current = next;
+        let local_receive = !include_transmit_tail && chain.role == ChainRole::LocalReceive;
+        let post_limiter_gain = !include_transmit_tail
+            && matches!(chain.role, ChainRole::LocalReceive | ChainRole::Link);
+        // Local RX input gain already runs ahead of the receive filters.
+        if !local_receive {
+            append_volume(&mut graph, &mut current, &mut serial, chain.input_gain_db)?;
         }
 
         if chain.enabled {
@@ -334,14 +326,8 @@ impl GraphDescriptionFactory {
             append_emphasis(&mut graph, &current, &next, true, preemphasis_corner_hz)?;
             current = next;
         }
-        if chain.output_gain_db != 0.0 {
-            let next = next_label(&mut serial);
-            write!(
-                graph,
-                "[{current}]volume={:.12}:precision=float[{next}];",
-                db_to_linear(chain.output_gain_db)
-            )?;
-            current = next;
+        if !post_limiter_gain {
+            append_volume(&mut graph, &mut current, &mut serial, chain.output_gain_db)?;
         }
         if include_transmit_tail && chain.transmit_tail.bandpass_enabled {
             let next = next_label(&mut serial);
@@ -380,6 +366,10 @@ impl GraphDescriptionFactory {
             }
             write!(graph, "[{next}];")?;
             current = next;
+        }
+        if post_limiter_gain {
+            // Apply receive and link output trim after returning to the negotiated rate.
+            append_volume(&mut graph, &mut current, &mut serial, chain.output_gain_db)?;
         }
         write!(graph, "[{current}]anull[out]")?;
         Ok(GraphRecipe {
@@ -576,6 +566,24 @@ fn stage_enabled(chain: &ProcessingChain, stage: ProcessingStage) -> bool {
         ProcessingStage::Equalizer => chain.equalizer.enabled,
         ProcessingStage::Deesser => chain.deesser.enabled,
     }
+}
+
+fn append_volume(
+    graph: &mut String,
+    current: &mut String,
+    serial: &mut u32,
+    gain_db: f64,
+) -> fmt::Result {
+    if gain_db != 0.0 {
+        let next = next_label(serial);
+        write!(
+            graph,
+            "[{current}]volume={:.12}:precision=float[{next}];",
+            db_to_linear(gain_db)
+        )?;
+        *current = next;
+    }
+    Ok(())
 }
 
 fn next_label(serial: &mut u32) -> String {

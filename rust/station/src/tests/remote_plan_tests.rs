@@ -248,6 +248,7 @@ fn remote_signaling_covers_dcs_external_polarities_and_rejects_invalid_plans() {
         TransmitSignaling::Dcs(_)
     ));
     for source in [
+        SubaudibleSource::External,
         SubaudibleSource::Usb,
         SubaudibleSource::UsbInverted,
         SubaudibleSource::ParallelInverted,

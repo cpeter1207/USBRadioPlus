@@ -393,7 +393,7 @@ unsafe extern "C" fn parallel_capabilities(
     RESULT_OK
 }
 
-fn descriptor() -> Descriptor {
+pub(super) fn descriptor() -> Descriptor {
     Descriptor {
         struct_size: size_of::<Descriptor>() as u32,
         abi_version: ABI_VERSION,
@@ -430,13 +430,14 @@ fn descriptor() -> Descriptor {
     }
 }
 
-fn adapter(raw: &Descriptor) -> GpioAdapter {
+pub(super) fn adapter(raw: &Descriptor) -> GpioAdapter {
     // SAFETY: the local descriptor and its functions live throughout each test.
     unsafe { GpioAdapter::from_raw(ptr::from_ref(raw).cast::<c_void>()).unwrap() }
 }
 
 fn cm119_config() -> Cm119Config {
     Cm119Config {
+        disable_ptt: false,
         usb_port_path: "3-1.2".into(),
         vendor_id: 0,
         product_id: 0,
@@ -698,6 +699,104 @@ fn safe_close_keeps_handle_on_failure_and_does_not_zero_after_success() {
 }
 
 #[test]
+fn physical_extension_reads_only_complete_slots_in_the_advertised_prefix() {
+    assert_eq!(size_of::<Descriptor>(), 336);
+    assert_eq!(
+        std::mem::offset_of!(ExtendedDescriptor, open_without_ptt),
+        336
+    );
+    assert_eq!(std::mem::offset_of!(ExtendedDescriptor, serial), 344);
+    assert_eq!(std::mem::offset_of!(ExtendedDescriptor, keyboard), 352);
+    assert_eq!(
+        std::mem::offset_of!(ExtendedDescriptor, parallel_program_rbi1),
+        360
+    );
+    assert_eq!(size_of::<ExtendedDescriptor>(), 368);
+    unsafe extern "C" fn unavailable() -> *const c_void {
+        ptr::null()
+    }
+    unsafe extern "C" fn program_rbi1(
+        _device: *mut OpaqueParallelDevice,
+        frequency_hz: u32,
+        offset: i32,
+        power: u32,
+        ctcss_tenths_hz: u32,
+        flags: u32,
+    ) -> c_int {
+        if (frequency_hz, offset, power, ctcss_tenths_hz, flags) == (146_940_000, -1, 2, 1000, 3) {
+            RESULT_OK
+        } else {
+            -1
+        }
+    }
+    let _guard = TEST_LOCK.lock().unwrap();
+    reset();
+    let mut raw = ExtendedDescriptor {
+        base: descriptor(),
+        open_without_ptt: Some(device_open),
+        serial: Some(unavailable),
+        keyboard: Some(unavailable),
+        parallel_program_rbi1: Some(program_rbi1),
+    };
+    let blank = EepromImage::default();
+    assert!(!blank.checksum_valid && !blank.magic_valid);
+    assert!(blank.words.iter().all(|word| *word == 0));
+    let mut input_only = cm119_config();
+    input_only.disable_ptt = true;
+    assert_eq!(
+        adapter(&raw.base).open_cm119(&input_only).err(),
+        Some(GpioError::IncompatibleAdapter)
+    );
+    let direction = std::mem::offset_of!(ExtendedDescriptor, serial);
+    let serial = std::mem::offset_of!(ExtendedDescriptor, keyboard);
+    let keyboard = std::mem::offset_of!(ExtendedDescriptor, parallel_program_rbi1);
+    let rbi1 = size_of::<ExtendedDescriptor>();
+    for size in [
+        size_of::<Descriptor>(),
+        direction - 1,
+        direction,
+        serial - 1,
+        serial,
+        keyboard - 1,
+        keyboard,
+        rbi1 - 1,
+        rbi1,
+    ] {
+        raw.base.struct_size = size as u32;
+        // SAFETY: the complete backing table lives for this call; only its advertised prefix is available.
+        let provider = unsafe { GpioAdapter::from_raw(ptr::from_ref(&raw).cast()) }.unwrap();
+        assert_eq!(provider.has_input_only_ptt(), size >= direction);
+        assert_eq!(provider.serial.is_some(), size >= serial);
+        assert_eq!(provider.keyboard.is_some(), size >= keyboard);
+        let mut port = provider
+            .open_parallel(&ParallelConfig {
+                transport: ParallelTransport::RawIo,
+                ppdev_path: None,
+                raw_io_base: 0x378,
+                output_enable_mask: 0xff,
+                output_initial_mask: 0,
+            })
+            .unwrap();
+        assert_eq!(
+            port.program_rbi1(ParallelRbi1 {
+                frequency_hz: 146_940_000,
+                offset: -1,
+                power: 2,
+                ctcss_tenths_hz: 1000,
+                tone_flags: 3,
+            }),
+            if size >= rbi1 {
+                Ok(())
+            } else {
+                Err(GpioError::Unsupported)
+            },
+        );
+        assert!(!provider.has_serial());
+        assert!(!provider.has_keyboard());
+    }
+}
+
+#[test]
 fn descriptor_and_adapter_failures_are_rejected() {
     let _guard = TEST_LOCK.lock().unwrap();
     reset();
@@ -705,6 +804,11 @@ fn descriptor_and_adapter_failures_are_rejected() {
     let result = unsafe { GpioAdapter::from_raw(ptr::null()) };
     assert!(matches!(result, Err(GpioError::IncompatibleAdapter)));
     let mut raw = descriptor();
+    assert!(matches!(
+        // SAFETY: an unaligned address is rejected before reading any part of a descriptor.
+        unsafe { GpioAdapter::from_raw(ptr::without_provenance(1)) },
+        Err(GpioError::IncompatibleAdapter)
+    ));
     let short = [8_u32, ABI_VERSION];
     // SAFETY: the readable header declares its exact short extent; no table follows.
     let result = unsafe { GpioAdapter::from_raw(ptr::from_ref(&short).cast()) };

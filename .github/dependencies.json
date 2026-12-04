@@ -1,5 +1,15 @@
 [
   {
+    "repository": "librptadvradio",
+    "sha": "e1fd2d68c9764bf31c9074e03822bf9623f6aca4",
+    "packages": ["librptadvradio5", "librptadvradio-dev"]
+  },
+  {
+    "repository": "rptadv-gpio-adapter",
+    "sha": "da8ef4e7470c804f17423c66ff86e09db0b99d38",
+    "packages": ["librptadv-gpio-adapter1", "librptadv-gpio-adapter-dev"]
+  },
+  {
     "repository": "rptadv-ffmpeg-adapter",
     "sha": "b3accbe01ed5c864a6b569ae0cbd52313f65a43d",
     "packages": ["librptadv-ffmpeg-adapter1", "librptadv-ffmpeg-adapter-dev"]

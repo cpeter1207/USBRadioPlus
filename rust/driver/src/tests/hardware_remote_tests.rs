@@ -223,8 +223,8 @@ fn rig_controls_require_both_programming_and_enable_operations() {
         &[crate::test_support::setting(20, true, false)],
         20
     ));
-    for mask in 0..32 {
-        let settings: Vec<_> = [11, 12, 16, 13, 17]
+    for mask in 0..512 {
+        let settings: Vec<_> = [11, 12, 16, 13, 17, 14, 113, 15, 114]
             .into_iter()
             .enumerate()
             .map(|(bit, selector)| {
@@ -238,10 +238,12 @@ fn rig_controls_require_both_programming_and_enable_operations() {
         };
         add_rig_controls(&mut caps, &settings);
         assert_eq!(caps.power_mw, mask & 1 != 0);
-        assert_eq!(caps.encode_sources, 2 | (u32::from(mask & 6 == 6) << 3));
+        let can_encode = mask & 6 == 6 || mask & 0x60 == 0x60;
+        let can_decode = mask & 24 == 24 || mask & 0x180 == 0x180;
+        assert_eq!(caps.encode_sources, 2 | (u32::from(can_encode) << 3));
         assert_eq!(
             caps.decode_control_sources,
-            2 | (u32::from(mask & 24 == 24) << 3)
+            2 | (u32::from(can_decode) << 3)
         );
     }
 }
@@ -284,6 +286,17 @@ fn unknown_physical_ptt_blocks_new_rf_work() {
     assert!(physical_busy(Some(true)));
     assert!(!physical_busy(Some(false)));
 }
+
+#[test]
+fn rig_encode_gate_uses_code_zero_for_dcs_and_an_enable_switch_for_ctcss() {
+    use crate::test_support::setting;
+    let full_dcs = [setting(14, true, true), setting(113, true, true)];
+    let read_only_polarity = [setting(14, true, true), setting(113, true, false)];
+    assert_eq!(rig_encode_gate(&full_dcs, 0o23, true), (14, 0o23));
+    assert_eq!(rig_encode_gate(&full_dcs, 0o23, false), (14, 0));
+    assert_eq!(rig_encode_gate(&full_dcs, 0, true), (16, 1));
+    assert_eq!(rig_encode_gate(&read_only_polarity, 0o23, false), (16, 0));
+}
 #[test]
 fn non_fm_half_duplex_receive_waits_for_confirmed_physical_unkey() {
     for mode in [1, 3] {
@@ -297,4 +310,134 @@ fn non_fm_half_duplex_receive_waits_for_confirmed_physical_unkey() {
             }
         }
     }
+}
+
+#[test]
+fn rbi1_uses_native_shift_and_shared_tone_without_acknowledging_other_states() {
+    let mut configured = crate::remote_request::tests::configuration();
+    configured.power_presets_mw = [Some(5000), Some(10000), Some(25000)];
+    // SAFETY: this C request has only integer scalars and scalar-only signal records.
+    let mut state: raw::RptAdvRemoteState = unsafe { std::mem::zeroed() };
+    state.mode = 1;
+    state.receive_hz = 146_940_000;
+    state.transmit_hz = 146_940_000;
+    state.offset_hz = -600_000;
+    state.flags = 3;
+    state.power_mw = 10000;
+    state.encode.source = 3;
+    state.encode.enabled = 1;
+    state.encode.ctcss_tenths_hz = 1000;
+    state.decode.control_source = 3;
+    state.decode.enabled = 1;
+    state.decode.ctcss_tenths_hz = 1000;
+    let keyed = rbi1_request(&configured, &state, true).unwrap();
+    assert_eq!(
+        keyed,
+        ParallelRbi1 {
+            frequency_hz: 146_940_000,
+            offset: -1,
+            power: 1,
+            ctcss_tenths_hz: 1000,
+            tone_flags: 3,
+        }
+    );
+    assert_eq!(
+        rbi1_request(&configured, &state, false).unwrap().tone_flags,
+        2
+    );
+    let mut wrong = state;
+    wrong.decode.ctcss_tenths_hz = 885;
+    assert_eq!(rbi1_request(&configured, &wrong, true), Err(CallError(-6)));
+    wrong = state;
+    wrong.offset_hz = -700_000;
+    assert_eq!(rbi1_request(&configured, &wrong, true), Err(CallError(-6)));
+    wrong = state;
+    wrong.power_mw = 10500;
+    assert_eq!(rbi1_request(&configured, &wrong, true), Err(CallError(-6)));
+
+    for (receive_hz, offset_hz, expected) in [
+        (223_500_000, 1_600_000, Ok(1)),
+        (446_000_000, -5_000_000, Ok(-1)),
+        (52_525_000, 0, Ok(0)),
+        (52_525_000, 500_000, Err(CallError(-6))),
+        (u64::from(u32::MAX) + 1, 0, Err(CallError(-6))),
+    ] {
+        let request = raw::RptAdvRemoteState {
+            receive_hz,
+            transmit_hz: receive_hz,
+            offset_hz,
+            ..state
+        };
+        assert_eq!(
+            rbi1_request(&configured, &request, true).map(|frame| frame.offset),
+            expected
+        );
+    }
+    wrong = state;
+    wrong.transmit_hz += 5000;
+    assert_eq!(rbi1_request(&configured, &wrong, true), Err(CallError(-6)));
+}
+
+#[test]
+fn rbi1_independently_gates_analog_encode_and_rejects_digital_tones() {
+    let configuration = crate::remote_request::tests::configuration();
+    // SAFETY: the C request contains only integer scalars and scalar-only signal records.
+    let mut state: raw::RptAdvRemoteState = unsafe { std::mem::zeroed() };
+    state.receive_hz = 146_520_000;
+    for (encode, decode, requested, expected) in [
+        (false, false, true, (0, 0)),
+        (true, false, true, (885, 1)),
+        (true, false, false, (885, 0)),
+        (false, true, true, (1000, 2)),
+    ] {
+        state.encode.source = 3;
+        state.encode.enabled = u32::from(encode);
+        state.encode.ctcss_tenths_hz = 885;
+        state.decode.control_source = 3;
+        state.decode.enabled = u32::from(decode);
+        state.decode.ctcss_tenths_hz = 1000;
+        let frame = rbi1_request(&configuration, &state, requested).unwrap();
+        assert_eq!((frame.ctcss_tenths_hz, frame.tone_flags), expected);
+        assert_eq!(
+            (frame.frequency_hz, frame.offset, frame.power),
+            (146_520_000, 0, 0)
+        );
+    }
+
+    state.encode.enabled = 1;
+    state.decode.enabled = 0;
+    state.encode.dcs_code = 0o23;
+    assert_eq!(
+        rbi1_request(&configuration, &state, true),
+        Err(CallError(-6))
+    );
+    state.encode.dcs_code = 0;
+    state.encode.ctcss_tenths_hz = 0;
+    assert_eq!(
+        rbi1_request(&configuration, &state, true),
+        Err(CallError(-6))
+    );
+
+    state.encode.enabled = 0;
+    state.decode.enabled = 1;
+    state.decode.dcs_code = 0o23;
+    assert_eq!(
+        rbi1_request(&configuration, &state, true),
+        Err(CallError(-6))
+    );
+    state.decode.dcs_code = 0;
+    state.decode.ctcss_tenths_hz = 0;
+    assert_eq!(
+        rbi1_request(&configuration, &state, true),
+        Err(CallError(-6))
+    );
+
+    // Enabled DSP signals should not be delegated to an analog-only RBI radio.
+    state.encode.enabled = 1;
+    state.encode.source = 1;
+    state.encode.dcs_code = 0o23;
+    state.decode.control_source = 1;
+    state.decode.dcs_code = 0o23;
+    let frame = rbi1_request(&configuration, &state, true).unwrap();
+    assert_eq!((frame.ctcss_tenths_hz, frame.tone_flags), (0, 0));
 }

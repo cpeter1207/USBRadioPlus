@@ -3,7 +3,7 @@ name = "usbradioplus-product"
 version = "0.1.0-alpha19"
 edition = "2024"
 rust-version = "1.85"
-license = "GPL-2.0-only"
+license = "GPL-2.0-or-later"
 description = "Shared USBRadioPlus radio product"
 publish = false
 
@@ -11,6 +11,7 @@ publish = false
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
+serde = { version = "1.0", features = ["derive"] }
 libc = "0.2"
 serde_json = "1.0"
 usbradioplus-asl3 = { path = "../asl3" }

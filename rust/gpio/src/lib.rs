@@ -11,6 +11,11 @@ use std::fmt;
 use std::mem::size_of;
 use std::ptr::{self, NonNull};
 
+mod keyboard;
+pub use keyboard::KeyboardDevice;
+mod serial;
+pub use serial::{SerialConfig, SerialDevice};
+
 const ABI_VERSION: u32 = 1;
 const CAPABILITY: &CStr = c"rptadv.cm119-hid-gpio";
 const RESULT_OK: c_int = 0;
@@ -243,6 +248,8 @@ type ParallelSetBinaryChannel = unsafe extern "C" fn(*mut OpaqueParallelDevice, 
 type ParallelProgramRtx =
     unsafe extern "C" fn(*mut OpaqueParallelDevice, u32, u32, u32, u32) -> c_int;
 type ParallelClearRtxTransmit = unsafe extern "C" fn(*mut OpaqueParallelDevice) -> c_int;
+type ParallelProgramRbi1 =
+    unsafe extern "C" fn(*mut OpaqueParallelDevice, u32, i32, u32, u32, u32) -> c_int;
 
 /// Facilities reported by the selected GPIO provider, not inferred from a product name.
 #[repr(C)]
@@ -309,6 +316,16 @@ struct Descriptor {
     parallel_close_outputs: Option<ParallelWrite>,
 }
 
+/// Append-only GPIO extension following the complete published alpha4 prefix.
+#[repr(C)]
+struct ExtendedDescriptor {
+    base: Descriptor,
+    open_without_ptt: Option<DeviceOpen>,
+    serial: Option<unsafe extern "C" fn() -> *const c_void>,
+    keyboard: Option<unsafe extern "C" fn() -> *const c_void>,
+    parallel_program_rbi1: Option<ParallelProgramRbi1>,
+}
+
 /// Failure reported while preparing or operating a GPIO adapter.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum GpioError {
@@ -362,6 +379,8 @@ pub enum Cm119Profile {
 /// Exact setup for one CM119 HID interface.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Cm119Config {
+    /// Reserve the dedicated pin for another PTT owner and leave it electrically undriven.
+    pub disable_ptt: bool,
     /// Stable Linux USB topology such as `3-1.2`.
     pub usb_port_path: String,
     /// USB vendor identifier, or zero for the C-Media default.
@@ -558,6 +577,21 @@ pub struct ParallelRtx {
     pub high_power: bool,
 }
 
+/// Standard Doug Hall Generic protocol request for a single radio state.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct ParallelRbi1 {
+    /// Receiver frequency in whole hertz.
+    pub frequency_hz: u32,
+    /// Radio's native offset direction, minus one, zero or plus one.
+    pub offset: i32,
+    /// Low, medium or high power as zero, one or two.
+    pub power: u32,
+    /// Shared CTCSS frequency in tenths of a hertz, or zero with both tones disabled.
+    pub ctcss_tenths_hz: u32,
+    /// Encode enable in bit zero and decode enable in bit one.
+    pub tone_flags: u32,
+}
+
 /// Best-effort parallel-port service statistics.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub struct ParallelStatistics {
@@ -579,6 +613,10 @@ pub struct ParallelStatistics {
 #[derive(Clone, Copy)]
 pub struct GpioAdapter {
     descriptor: Descriptor,
+    open_without_ptt: Option<DeviceOpen>,
+    serial: Option<unsafe extern "C" fn() -> *const c_void>,
+    keyboard: Option<unsafe extern "C" fn() -> *const c_void>,
+    parallel_program_rbi1: Option<ParallelProgramRbi1>,
 }
 
 // SAFETY: construction requires a process-lifetime immutable descriptor; the
@@ -599,6 +637,9 @@ impl GpioAdapter {
     pub unsafe fn from_raw(descriptor: *const c_void) -> Result<Self, GpioError> {
         let pointer = NonNull::new(descriptor.cast_mut().cast::<Descriptor>())
             .ok_or(GpioError::IncompatibleAdapter)?;
+        if !pointer.as_ptr().is_aligned() {
+            return Err(GpioError::IncompatibleAdapter);
+        }
         // SAFETY: only the two-word prefix is required before the size check.
         // Do not form a reference spanning an older, shorter function table.
         let header = unsafe { &*pointer.as_ptr().cast::<[u32; 2]>() };
@@ -638,7 +679,55 @@ impl GpioAdapter {
         {
             return Err(GpioError::IncompatibleAdapter);
         }
-        Ok(Self { descriptor })
+        let open_without_ptt =
+            if header[0] as usize >= std::mem::offset_of!(ExtendedDescriptor, serial) {
+                // SAFETY: the size includes the complete first extension pointer.
+                unsafe {
+                    ptr::addr_of!((*pointer.as_ptr().cast::<ExtendedDescriptor>()).open_without_ptt)
+                        .read()
+                }
+            } else {
+                None
+            };
+        let serial = if header[0] as usize >= std::mem::offset_of!(ExtendedDescriptor, keyboard) {
+            // SAFETY: the size includes the entire optional serial getter.
+            unsafe { ptr::addr_of!((*pointer.as_ptr().cast::<ExtendedDescriptor>()).serial).read() }
+        } else {
+            None
+        };
+        let keyboard = if header[0] as usize
+            >= std::mem::offset_of!(ExtendedDescriptor, parallel_program_rbi1)
+        {
+            // SAFETY: the size includes the optional keyboard getter in full.
+            unsafe {
+                ptr::addr_of!((*pointer.as_ptr().cast::<ExtendedDescriptor>()).keyboard).read()
+            }
+        } else {
+            None
+        };
+        let parallel_program_rbi1 = if header[0] as usize >= size_of::<ExtendedDescriptor>() {
+            // SAFETY: the advertised table includes the complete optional RBI-1 slot.
+            unsafe {
+                ptr::addr_of!(
+                    (*pointer.as_ptr().cast::<ExtendedDescriptor>()).parallel_program_rbi1
+                )
+                .read()
+            }
+        } else {
+            None
+        };
+        Ok(Self {
+            descriptor,
+            open_without_ptt,
+            serial,
+            keyboard,
+            parallel_program_rbi1,
+        })
+    }
+
+    /// Whether the dedicated CM119 PTT pin can be left electrically undriven.
+    pub fn has_input_only_ptt(&self) -> bool {
+        self.open_without_ptt.is_some()
     }
 
     /// Enumerate the bounded set of supported CM119 devices.
@@ -680,10 +769,14 @@ impl GpioAdapter {
         let path = checked_c_string(&config.usb_port_path)?;
         let raw_config = raw_device_config(config, &path);
         let mut device = ptr::null_mut();
-        // SAFETY: validation requires this function and the adapter initializes `device`.
-        map_result(unsafe {
-            self.descriptor.device_open.unwrap_unchecked()(&raw_config, &mut device)
-        })?;
+        let open = if config.disable_ptt {
+            self.open_without_ptt
+        } else {
+            self.descriptor.device_open
+        }
+        .ok_or(GpioError::IncompatibleAdapter)?;
+        // SAFETY: the checked provider owns the operation; the complete raw request and output stay live.
+        map_result(unsafe { open(&raw_config, &mut device) })?;
         Ok(Cm119Device {
             descriptor: self.descriptor,
             device: NonNull::new(device).ok_or(GpioError::AdapterFailure)?,
@@ -711,6 +804,7 @@ impl GpioAdapter {
         map_result(unsafe { self.descriptor.parallel_open.unwrap_unchecked()(&raw, &mut device) })?;
         Ok(ParallelDevice {
             descriptor: self.descriptor,
+            parallel_program_rbi1: self.parallel_program_rbi1,
             device: NonNull::new(device).ok_or(GpioError::AdapterFailure)?,
         })
     }
@@ -888,6 +982,7 @@ impl Drop for Cm119Device {
 /// Exclusively owned parallel-port GPIO device.
 pub struct ParallelDevice {
     descriptor: Descriptor,
+    parallel_program_rbi1: Option<ParallelProgramRbi1>,
     device: NonNull<OpaqueParallelDevice>,
 }
 
@@ -1013,6 +1108,22 @@ impl ParallelDevice {
                 request.transmit_hz,
                 u32::from(request.transmitting),
                 u32::from(request.high_power),
+            )
+        })
+    }
+
+    /// Shift a standard Doug Hall RBI-1 programming frame on this port.
+    pub fn program_rbi1(&mut self, request: ParallelRbi1) -> Result<(), GpioError> {
+        let operation = self.parallel_program_rbi1.ok_or(GpioError::Unsupported)?;
+        // SAFETY: exclusive access serializes this direct I/O with service.
+        map_result(unsafe {
+            operation(
+                self.device.as_ptr(),
+                request.frequency_hz,
+                request.offset,
+                request.power,
+                request.ctcss_tenths_hz,
+                request.tone_flags,
             )
         })
     }

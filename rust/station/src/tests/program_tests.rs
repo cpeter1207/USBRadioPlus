@@ -29,12 +29,14 @@ fn released_app_rpt_ring_primes_then_applies_native_rate_plc_delay() {
     };
     assert_eq!(producer.push(&[0.25; 160], qualification).unwrap(), 160);
     let mut output = [1.0; 960];
-    let (observation, _) = consumer.render(&mut output).unwrap();
+    let (observation, _, preserve_timing) = consumer.render(&mut output).unwrap();
+    assert!(!preserve_timing);
     assert_eq!(output, [0.0; 960]);
     assert_eq!(observation.missing_samples, 0);
 
     assert_eq!(producer.push(&[0.25; 160], qualification).unwrap(), 160);
-    let (observation, received) = consumer.render(&mut output).unwrap();
+    let (observation, received, preserve_timing) = consumer.render(&mut output).unwrap();
+    assert!(!preserve_timing);
     // G.711's 3.75 ms delay is 180 output samples at the native 48 kHz rate.
     assert!(output[..180].iter().all(|sample| *sample == 0.0));
     // The converter's FIR response settles separately from PLC lookahead.
@@ -46,7 +48,8 @@ fn released_app_rpt_ring_primes_then_applies_native_rate_plc_delay() {
     assert!(received.receiver_keyed);
     for _ in 0..3 {
         assert_eq!(producer.push(&[0.25; 160], qualification).unwrap(), 160);
-        let (observation, _) = consumer.render(&mut output).unwrap();
+        let (observation, _, preserve_timing) = consumer.render(&mut output).unwrap();
+        assert!(!preserve_timing);
         assert_eq!(observation.missing_samples, 0);
         assert_eq!(observation.adapter_error_count, 0);
     }
@@ -72,7 +75,8 @@ fn released_advanced_fallback_has_no_plc_delay_and_silences_shortfall() {
         );
     }
     let mut output = [0.0; 960];
-    let (observation, _) = consumer.render(&mut output).unwrap();
+    let (observation, _, preserve_timing) = consumer.render(&mut output).unwrap();
+    assert!(!preserve_timing);
     // No PLC lookahead is added, but the converter still has an FIR startup.
     assert!((output[959] - 0.25).abs() < 1e-6);
     assert_eq!(observation.missing_samples, 0);
@@ -85,7 +89,8 @@ fn released_advanced_fallback_has_no_plc_delay_and_silences_shortfall() {
             .unwrap(),
         960
     );
-    let (observation, _) = consumer.render(&mut output).unwrap();
+    let (observation, _, preserve_timing) = consumer.render(&mut output).unwrap();
+    assert!(!preserve_timing);
     assert!(output.iter().all(|sample| (*sample - 0.25).abs() < 1e-6));
     assert_eq!(observation.missing_samples, 0);
     for _ in 0..3 {
@@ -431,7 +436,8 @@ fn prepared_owner_pair_moves_audio_and_latest_accepted_state() {
     };
     assert_eq!(producer.push(&[0.25, -0.5], qualification).unwrap(), 2);
     let mut output = [9.0; 3];
-    let (observation, received) = consumer.render(&mut output).unwrap();
+    let (observation, received, preserve_timing) = consumer.render(&mut output).unwrap();
+    assert!(!preserve_timing);
     assert_eq!(output, [0.25, -0.5, 0.0]);
     assert_eq!(received, qualification);
     assert_eq!(observation.reserve_samples, plan.reserve_samples);
@@ -465,11 +471,12 @@ fn direct_program_uses_current_block_and_preserves_ring_and_receive_qualificatio
         .store(pack_qualification(qualification), Ordering::Release);
     // SAFETY: no source render overlaps this staging call.
     unsafe {
-        source.stage(&[0.125, -0.25]);
+        source.stage(&[0.125, -0.25], true);
     }
     let mut output = [0.0; 2];
     OBSERVE_FAILS.set(true);
-    let (_, actual) = consumer.render(&mut output).unwrap();
+    let (_, actual, preserve_timing) = consumer.render(&mut output).unwrap();
+    assert!(preserve_timing);
     OBSERVE_FAILS.set(false);
     assert_eq!(output, [0.125, -0.25]);
     assert_eq!(actual, qualification);
@@ -477,9 +484,10 @@ fn direct_program_uses_current_block_and_preserves_ring_and_receive_qualificatio
     assert_eq!(consumer.ring.observe().unwrap().available_samples, 2);
     // SAFETY: no source render overlaps this staging call.
     unsafe {
-        source.stage(&[-0.5, 0.75]);
+        source.stage(&[-0.5, 0.75], false);
     }
-    consumer.render(&mut output).unwrap();
+    let (_, _, preserve_timing) = consumer.render(&mut output).unwrap();
+    assert!(!preserve_timing);
     assert_eq!(output, [-0.5, 0.75]);
     let mut mismatched = [9.0; 1];
     assert!(matches!(
@@ -522,13 +530,14 @@ fn direct_program_callback_rejects_bad_arguments_and_renders_only_staged_frames(
     );
     assert_eq!(output, [0.0; 2]);
     // SAFETY: no callback overlaps staging.
-    unsafe { source.stage(&[0.125, -0.25]) };
+    unsafe { source.stage(&[0.125, -0.25], true) };
     assert_eq!(
         // SAFETY: the source and exact writable spans remain live and serially owned.
         unsafe { render_direct_program(context, output.as_mut_ptr(), 2, &mut result) },
         PROVIDER_OK
     );
     assert_eq!(output, [0.125, -0.25]);
+    assert!(result.preserve_timing());
 }
 
 #[test]
@@ -557,7 +566,7 @@ fn direct_source_stages_while_radio_exclusively_owns_the_consumer() {
     for block in [[0.1, 0.2, 0.3, 0.4], [-0.1, -0.2, -0.3, -0.4]] {
         // SAFETY: no radio render overlaps this source mutation.
         unsafe {
-            source.stage(&block);
+            source.stage(&block, false);
         }
         let mut output = [0.0; 8];
         transmit
