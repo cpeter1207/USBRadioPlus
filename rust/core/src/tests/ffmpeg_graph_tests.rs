@@ -473,3 +473,114 @@ fn equalizer_deesser_zero_sidechains_and_makeup_are_generated() {
     assert!(graph.contains("anull,anull"));
     assert!(graph.contains(",volume=1.122018454302:precision=float"));
 }
+
+fn ffmpeg_steady_pcm_levels(graph: &str, rate: usize) -> (f64, f64) {
+    // 0 dBFS peak-to-peak is the full -1 to +1 excursion. For a sine,
+    // -10.5 dBFS by that convention also gives -10.5 dBFS sample peak.
+    let source = format!(
+        "aevalsrc={:.17}*sin(2*PI*1000*t):s={rate}:d=5",
+        db_to_linear(-10.5)
+    );
+    let graph = graph.replace("[in]", "[0:a]");
+    let output = std::process::Command::new("ffmpeg")
+        .args([
+            "-hide_banner",
+            "-nostdin",
+            "-v",
+            "error",
+            "-filter_complex_threads",
+            "1",
+            "-f",
+            "lavfi",
+            "-i",
+            &source,
+            "-filter_complex",
+            &graph,
+            "-map",
+            "[out]",
+            "-c:a",
+            "pcm_f32le",
+            "-f",
+            "f32le",
+            "-",
+        ])
+        .output()
+        .expect("FFmpeg CLI is required for the compressor calibration test");
+    assert!(
+        output.status.success(),
+        "FFmpeg failed: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert_eq!(output.stdout.len(), 5 * rate * size_of::<f32>());
+    let samples = output.stdout[4 * rate * size_of::<f32>()..]
+        .chunks_exact(size_of::<f32>())
+        .map(|bytes| f64::from(f32::from_le_bytes(bytes.try_into().unwrap())));
+    let (peak, square_sum) = samples.fold((0.0_f64, 0.0_f64), |(peak, sum), sample| {
+        assert!(sample.is_finite());
+        (peak.max(sample.abs()), sum + sample * sample)
+    });
+    (
+        20.0 * peak.log10(),
+        10.0 * (square_sum / rate as f64).log10(),
+    )
+}
+
+#[test]
+fn rms_compressor_makeup_restores_the_calibrated_reference_tone() {
+    let mut chain = ProcessingChain::shipped(ChainRole::Link);
+    chain.input_gain_db = 0.0;
+    chain.output_gain_db = 0.0;
+    chain.equalizer.enabled = false;
+    chain.agc.enabled = false;
+    chain.deesser.enabled = false;
+    chain.expander.enabled = false;
+    chain.limiter.enabled = false;
+    chain.peak_limiter.enabled = false;
+    chain.compressor.enabled = true;
+    for band in [
+        &mut chain.compressor.low,
+        &mut chain.compressor.mid,
+        &mut chain.compressor.high,
+    ] {
+        band.threshold_dbfs = -24.0;
+        band.makeup_gain_db = 0.0;
+    }
+
+    let rate = 48_000;
+    let levels = |chain: &ProcessingChain| {
+        ffmpeg_steady_pcm_levels(&factory().dynamics(chain).unwrap(), rate)
+    };
+    let (input_peak, input_rms) = ffmpeg_steady_pcm_levels("[in]anull[out]", rate);
+    assert!((input_peak + 10.5).abs() < 0.005);
+    assert!((input_rms + 13.5103).abs() < 0.005);
+
+    let (compressed_peak, compressed_rms) = levels(&chain);
+    assert!((compressed_peak + 15.157).abs() < 0.02, "{compressed_peak}");
+    assert!((compressed_rms + 18.167).abs() < 0.02, "{compressed_rms}");
+
+    for band in [
+        &mut chain.compressor.low,
+        &mut chain.compressor.mid,
+        &mut chain.compressor.high,
+    ] {
+        band.makeup_gain_db = 4.66;
+    }
+    let (peak, rms) = levels(&chain);
+    eprintln!("peak {input_peak:.6} -> {compressed_peak:.6} -> {peak:.6} dBFS");
+    eprintln!("RMS {input_rms:.6} -> {compressed_rms:.6} -> {rms:.6} dBFS");
+    assert!((peak + 10.5).abs() < 0.02, "{peak}");
+    assert!((rms + 13.5103).abs() < 0.02, "{rms}");
+
+    // A real final limiter is distinct from makeup: it handles compressor
+    // attack transients which are intentionally outside the settled window.
+    chain.peak_limiter.enabled = true;
+    chain.peak_limiter.ceiling_dbfs = -10.5;
+    let limited = factory().dynamics(&chain).unwrap();
+    let source = format!(
+        "aevalsrc={:.17}*sin(2*PI*1000*t):s={rate}:d=5",
+        db_to_linear(-10.5)
+    );
+    let true_peak_dbfs = 20.0 * ffmpeg_true_peak(&source, &limited).log10();
+    eprintln!("final-limiter full-stream true peak {true_peak_dbfs:.6} dBFS");
+    assert!(true_peak_dbfs < -10.35, "{true_peak_dbfs}");
+}
