@@ -571,10 +571,28 @@ fn rms_compressor_makeup_restores_the_calibrated_reference_tone() {
     assert!((peak + 10.5).abs() < 0.02, "{peak}");
     assert!((rms + 13.5103).abs() < 0.02, "{rms}");
 
-    // A real final limiter is distinct from makeup: it handles compressor
-    // attack transients which are intentionally outside the settled window.
+    // The shipped +5 dB target is distinct from the equal-peak reference.
+    for band in [
+        &mut chain.compressor.low,
+        &mut chain.compressor.mid,
+        &mut chain.compressor.high,
+    ] {
+        band.makeup_gain_db = 5.0;
+    }
+    let ceiling = -10.5;
+    let (makeup_peak, _) = levels(&chain);
+    assert!((makeup_peak - ceiling - 0.343).abs() < 0.02, "{makeup_peak}");
+
     chain.peak_limiter.enabled = true;
-    chain.peak_limiter.ceiling_dbfs = -10.5;
+    chain.peak_limiter.ceiling_dbfs = ceiling;
+    let (limited_peak, _) = levels(&chain);
+    let trim = makeup_peak - limited_peak;
+    assert!((limited_peak - ceiling).abs() < 0.02, "{limited_peak}");
+    assert!((trim - 0.349).abs() < 0.02, "{trim}");
+    eprintln!("shipped makeup peak {makeup_peak:.6}, limited {limited_peak:.6} dBFS");
+
+    // This separate whole-stream measurement includes attack transients
+    // outside the settled window and uses a small true-peak allowance.
     let limited = factory().dynamics(&chain).unwrap();
     let source = format!(
         "aevalsrc={:.17}*sin(2*PI*1000*t):s={rate}:d=5",
