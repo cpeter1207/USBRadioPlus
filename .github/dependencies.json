@@ -11,7 +11,7 @@
   },
   {
     "repository": "rptadv-ffmpeg-adapter",
-    "sha": "b3accbe01ed5c864a6b569ae0cbd52313f65a43d",
+    "sha": "00980d27b0e6400b52734cfd5be40b5872ed93b4",
     "packages": ["librptadv-ffmpeg-adapter1", "librptadv-ffmpeg-adapter-dev"]
   },
   {
