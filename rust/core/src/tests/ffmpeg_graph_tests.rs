@@ -581,7 +581,10 @@ fn rms_compressor_makeup_restores_the_calibrated_reference_tone() {
     }
     let ceiling = -10.5;
     let (makeup_peak, _) = levels(&chain);
-    assert!((makeup_peak - ceiling - 0.343).abs() < 0.02, "{makeup_peak}");
+    assert!(
+        (makeup_peak - ceiling - 0.343).abs() < 0.02,
+        "{makeup_peak}"
+    );
 
     chain.peak_limiter.enabled = true;
     chain.peak_limiter.ceiling_dbfs = ceiling;
