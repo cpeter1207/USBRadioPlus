@@ -78,6 +78,7 @@ pub(super) struct RawSessionConfig {
     pub(super) receive: RawReceiveConfig,
     pub(super) qualification: RawQualificationConfig,
     pub(super) transmit: RawTransmitConfig,
+    pub(super) tx_settle_grace_ms: u64,
 }
 
 #[repr(C)]
@@ -320,13 +321,25 @@ impl SessionConfig {
         if pointer.is_null() {
             return Err(RadioError::InvalidArgument);
         }
+        const PREFIX_SIZE: usize = offset_of!(RawSessionConfig, tx_settle_grace_ms);
+        const FULL_SIZE: usize = size_of::<RawSessionConfig>();
         // SAFETY: the caller supplies a readable size word, even for a short header.
-        if unsafe { pointer.cast::<u32>().read_unaligned() } < size_of::<RawSessionConfig>() as u32
-        {
+        let advertised = unsafe { pointer.cast::<u32>().read_unaligned() } as usize;
+        if advertised < PREFIX_SIZE {
             return Err(RadioError::IncompatibleAdapter);
         }
-        // SAFETY: the advertised size covers the complete released configuration.
-        let raw = unsafe { pointer.cast::<RawSessionConfig>().read_unaligned() };
+        let count = if advertised < FULL_SIZE {
+            PREFIX_SIZE
+        } else {
+            FULL_SIZE
+        };
+        // SAFETY: this record contains only numeric fields and arrays, all valid when zeroed.
+        let mut raw: RawSessionConfig = unsafe { std::mem::zeroed() };
+        raw.tx_settle_grace_ms = DEFAULT_TX_SETTLE_GRACE_MS;
+        // SAFETY: the size word guarantees the copied prefix or complete record.
+        unsafe {
+            ptr::copy_nonoverlapping(pointer.cast::<u8>(), ptr::from_mut(&mut raw).cast(), count)
+        };
         if raw.abi_version != ABI_VERSION {
             return Err(RadioError::IncompatibleAdapter);
         }
@@ -435,6 +448,7 @@ impl SessionConfig {
                     tone_bias: transmit.output_b_tone_bias,
                 },
             },
+            tx_settle_grace_ms: raw.tx_settle_grace_ms,
         };
         Ok(config)
     }
@@ -527,6 +541,7 @@ impl SessionConfig {
                 output_b_tone_gain: self.transmit.output_b.tone_gain,
                 output_b_tone_bias: self.transmit.output_b.tone_bias,
             },
+            tx_settle_grace_ms: self.tx_settle_grace_ms,
         }
     }
 }

@@ -93,11 +93,11 @@ ifeq ($(shell $(PKG_CONFIG) --exists rptadvradio && echo yes),)
 $(error USBRadioPlus requires the librptadvradio development package)
 endif
 ifneq ($(shell $(PKG_CONFIG) --variable=abi_version rptadvradio),5)
-$(error USBRadioPlus requires librptadvradio descriptor ABI 5 from alpha.15 or newer)
+$(error USBRadioPlus requires librptadvradio descriptor ABI 5 from alpha.16 or newer)
 endif
-RPTADV_RADIO_MIN_VERSION := $(if $(findstring -alpha.,$(shell $(PKG_CONFIG) --modversion rptadvradio)),0.1.0-alpha.15,0.1.0~alpha15)
+RPTADV_RADIO_MIN_VERSION := $(if $(findstring -alpha.,$(shell $(PKG_CONFIG) --modversion rptadvradio)),0.1.0-alpha.16,0.1.0~alpha16)
 ifeq ($(shell $(PKG_CONFIG) --atleast-version=$(RPTADV_RADIO_MIN_VERSION) rptadvradio && echo yes),)
-$(error USBRadioPlus requires librptadvradio alpha15 or newer for protected TX settle playout)
+$(error USBRadioPlus requires librptadvradio alpha16 or newer for TX settle grace)
 endif
 RPTADV_RADIO_CFLAGS := $(shell $(PKG_CONFIG) --cflags rptadvradio)
 RPTADV_RADIO_LIBS := $(shell $(PKG_CONFIG) --variable=libdir rptadvradio)/librptadvradio.so.5

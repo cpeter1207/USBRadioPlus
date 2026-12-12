@@ -141,6 +141,7 @@ pub fn radio_session_config(
         output_a: output_config(station.hardware.output_a_assignment),
         output_b: output_config(station.hardware.output_b_assignment),
     };
+    result.tx_settle_grace_ms = station.transmit.settle_grace_ms;
     Ok(result)
 }
 

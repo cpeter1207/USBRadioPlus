@@ -607,7 +607,7 @@ static RADIO: RadioDescriptor = RadioDescriptor {
     apply_transmit_update: Some(radio_apply_update),
     destroy_update: Some(radio_destroy),
     profiled_functions: [None; 9],
-    qualification_features: 3,
+    qualification_features: 7,
 };
 
 #[repr(C)]

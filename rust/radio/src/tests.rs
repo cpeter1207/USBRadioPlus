@@ -433,7 +433,7 @@ fn qualification_descriptor(prefix: RawDescriptor, features: u32) -> Qualificati
 }
 
 fn provider() -> RadioProvider {
-    let descriptor = qualification_descriptor(valid_descriptor(), 2);
+    let descriptor = qualification_descriptor(valid_descriptor(), 6);
     // SAFETY: the descriptor and C string are readable for validation, while
     // all copied function addresses have static test-binary lifetime.
     unsafe { RadioProvider::from_raw_descriptor(ptr::from_ref(&descriptor).cast()) }.unwrap()
@@ -485,7 +485,7 @@ fn prepare(
 fn descriptor_without_prepared_updates_is_rejected_before_session_creation() {
     let mut descriptor = valid_descriptor();
     descriptor.struct_size = 80;
-    let descriptor = qualification_descriptor(descriptor, 2);
+    let descriptor = qualification_descriptor(descriptor, 6);
     // SAFETY: the prefix is readable and deliberately advertises the old ABI-5 size.
     let result = unsafe { RadioProvider::from_raw_descriptor(ptr::from_ref(&descriptor).cast()) };
     assert_eq!(result.err(), Some(RadioError::IncompatibleAdapter));
@@ -552,7 +552,7 @@ fn prepared_updates_reject_different_provider_ownership() {
         } else {
             descriptor.session_destroy_update = Some(other_destroy);
         }
-        let descriptor = qualification_descriptor(descriptor, 2);
+        let descriptor = qualification_descriptor(descriptor, 6);
         let pointer = ptr::from_ref(&descriptor).cast();
         // SAFETY: the descriptor is readable and callbacks have static lifetime.
         let other = unsafe { RadioProvider::from_raw_descriptor(pointer) }.unwrap();
@@ -634,7 +634,7 @@ fn descriptor_validation_requires_the_complete_abi5_table() {
             14 => descriptor.session_destroy_update = None,
             _ => unreachable!(),
         }
-        let descriptor = qualification_descriptor(descriptor, 2);
+        let descriptor = qualification_descriptor(descriptor, 6);
         // SAFETY: this local descriptor remains readable for the validation
         // call and its non-null C string has static lifetime.
         let result =
@@ -644,7 +644,7 @@ fn descriptor_validation_requires_the_complete_abi5_table() {
 
     let mut descriptor = valid_descriptor();
     descriptor.session_destroy = None;
-    let descriptor = qualification_descriptor(descriptor, 2);
+    let descriptor = qualification_descriptor(descriptor, 6);
     // SAFETY: this local descriptor remains readable for validation.
     let missing_destroy =
         unsafe { RadioProvider::from_raw_descriptor(ptr::from_ref(&descriptor).cast()) };
@@ -652,18 +652,19 @@ fn descriptor_validation_requires_the_complete_abi5_table() {
 }
 
 #[test]
-fn prior_radio_descriptors_must_advertise_protected_programme_timing() {
+fn prior_radio_descriptors_must_advertise_programme_timing_and_tx_settle_grace() {
     let mut old = valid_descriptor();
     old.struct_size = size_of::<RawDescriptor>() as u32;
-    let short = qualification_descriptor(old, 3);
-    let no_timing = qualification_descriptor(valid_descriptor(), 1);
-    for descriptor in [&short, &no_timing] {
+    let short = qualification_descriptor(old, 7);
+    let no_timing = qualification_descriptor(valid_descriptor(), 5);
+    let no_grace = qualification_descriptor(valid_descriptor(), 3);
+    for descriptor in [&short, &no_timing, &no_grace] {
         // SAFETY: the complete immutable test allocation covers the advertised extent.
         let rejected =
             unsafe { RadioProvider::from_raw_descriptor(ptr::from_ref(descriptor).cast()) };
         assert_eq!(rejected.err(), Some(RadioError::IncompatibleAdapter));
     }
-    let supported = qualification_descriptor(valid_descriptor(), 3);
+    let supported = qualification_descriptor(valid_descriptor(), 7);
     // SAFETY: the complete descriptor remains live and functions are static.
     let provider = unsafe { RadioProvider::from_raw_descriptor(ptr::from_ref(&supported).cast()) }
         .expect("programme timing capability");
@@ -730,6 +731,26 @@ fn high_level_configuration_maps_to_the_flat_abi() {
     assert_eq!(raw.transmit.mapped_ctcss_frequency_tenths_hz[0], 1_234);
     assert_eq!(raw.transmit.dcs_turnoff_enabled, 0);
     assert_eq!(raw.transmit.output_a_route, 3);
+}
+
+#[test]
+fn native_session_preserves_custom_reported_grace_and_defaults_old_requests() {
+    for (size, supplied, expected) in [
+        (408, 777, 10_000),
+        (415, 777, 10_000),
+        (416, 7_500, 7_500),
+        (416, 0, 0),
+    ] {
+        let mut raw = SessionConfig::new(1, 960, 960).as_raw();
+        raw.struct_size = size;
+        raw.tx_settle_grace_ms = supplied;
+        // SAFETY: the fixture owns at least the advertised size, and is live throughout this call.
+        let config = unsafe { SessionConfig::from_abi(ptr::from_ref(&raw).cast()) }.unwrap();
+        assert_eq!(config.tx_settle_grace_ms, expected);
+        let forwarded = config.as_raw();
+        assert_eq!(forwarded.struct_size, 416);
+        assert_eq!(forwarded.tx_settle_grace_ms, expected);
+    }
 }
 
 #[test]
@@ -806,11 +827,12 @@ fn rust_layout_matches_the_abi5_c_header() {
             size_of::<RawSessionConfig>(),
             align_of::<RawSessionConfig>()
         ),
-        (408, 8)
+        (416, 8)
     );
     assert_eq!(offset_of!(RawSessionConfig, receive), 48);
     assert_eq!(offset_of!(RawSessionConfig, qualification), 128);
     assert_eq!(offset_of!(RawSessionConfig, transmit), 160);
+    assert_eq!(offset_of!(RawSessionConfig, tx_settle_grace_ms), 408);
     assert_eq!(size_of::<RawSessionPorts>(), 1_504);
     assert_eq!(offset_of!(RawSessionPorts, receive_ctcss_notch), 72);
     assert_eq!(offset_of!(RawSessionPorts, receive_noise_reduction), 1_288);

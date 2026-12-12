@@ -1,3 +1,10 @@
+usbradioplus (0.1.0~alpha40-1) UNRELEASED; urgency=medium
+
+  * Preserve the TX settle grace period in radio session preparation and updates.
+  * Require radio alpha16 for physical PTT grace timing.
+
+ -- Chris Peterson <cpeter1207@users.noreply.github.com>  Sat, 12 Dec 2026 19:00:00 +0000
+
 usbradioplus (0.1.0~alpha39-1) UNRELEASED; urgency=medium
 
   * Use direct callback ABI 7 and matching radio alpha15 for TX settle.

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.0~alpha40 - Unreleased
+
+- Preserve the configured TX settle grace period through native radio setup and reload.
+- Require radio alpha16 for physical PTT grace timing.
+
 ## 0.1.0~alpha39 - Unreleased
 
 - Carry protected transmitter timing from the controller with direct callback ABI 7.

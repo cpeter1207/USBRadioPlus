@@ -469,6 +469,8 @@ pub struct TransmitConfig {
     pub preemphasis_enabled: bool,
     /// Delay after PTT assertion in milliseconds.
     pub settle_ms: u32,
+    /// Recently unkeyed interval during which the settle delay is skipped.
+    pub settle_grace_ms: u64,
     /// Receive blanking interval in milliseconds.
     pub rx_blanking_ms: u16,
     /// Post-transmit receive delay in 20 ms frames.
@@ -483,6 +485,7 @@ impl Default for TransmitConfig {
             signaling_method: SignalingMethod::Carrier,
             preemphasis_enabled: true,
             settle_ms: 500,
+            settle_grace_ms: 10_000,
             rx_blanking_ms: 0,
             off_delay_frames: 0,
             frequency_hz: 0,
