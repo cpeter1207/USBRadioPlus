@@ -1,0 +1,145 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.9.8" xml:lang="en-US">
+  <compounddef id="structUrpPreparationDescriptor" kind="struct" language="C++" prot="public">
+    <compoundname>UrpPreparationDescriptor</compoundname>
+    <includes refid="usbradioplus__product_8h" local="no">usbradioplus_product.h</includes>
+    <sectiondef kind="public-attrib">
+      <memberdef kind="variable" id="structUrpPreparationDescriptor_1a557a369379884c3bd75899977dc54d18" prot="public" static="no" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t UrpPreparationDescriptor::struct_size</definition>
+        <argsstring></argsstring>
+        <name>struct_size</name>
+        <qualifiedname>UrpPreparationDescriptor::struct_size</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>At least sizeof(UrpPreparationDescriptor). </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="rust/product/include/usbradioplus_product.h" line="1695" column="10" bodyfile="rust/product/include/usbradioplus_product.h" bodystart="1695" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structUrpPreparationDescriptor_1ace8761f61abd70c434cda7cdb90040cb" prot="public" static="no" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t UrpPreparationDescriptor::abi_version</definition>
+        <argsstring></argsstring>
+        <name>abi_version</name>
+        <qualifiedname>UrpPreparationDescriptor::abi_version</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>One. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="rust/product/include/usbradioplus_product.h" line="1697" column="10" bodyfile="rust/product/include/usbradioplus_product.h" bodystart="1697" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structUrpPreparationDescriptor_1a3f76943a977bfd8e7e4709eba225ecee" prot="public" static="no" mutable="no">
+        <type>const char *</type>
+        <definition>const char* UrpPreparationDescriptor::capability_name</definition>
+        <argsstring></argsstring>
+        <name>capability_name</name>
+        <qualifiedname>UrpPreparationDescriptor::capability_name</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>NUL-terminated usbradioplus.preparation1. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="rust/product/include/usbradioplus_product.h" line="1699" column="12" bodyfile="rust/product/include/usbradioplus_product.h" bodystart="1699" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structUrpPreparationDescriptor_1ad9d93f1393050be620c48ebd9076b0b6" prot="public" static="no" mutable="no">
+        <type>int(*</type>
+        <definition>int(* UrpPreparationDescriptor::prepare) (const UrpTypedPreparation *, UrpNativeProcessingDiagnostic, void *, void **)</definition>
+        <argsstring>)(const UrpTypedPreparation *, UrpNativeProcessingDiagnostic, void *, void **)</argsstring>
+        <name>prepare</name>
+        <qualifiedname>UrpPreparationDescriptor::prepare</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Return an owned candidate and synchronous static-field diagnostics, without device access. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="rust/product/include/usbradioplus_product.h" line="1702" column="1" bodyfile="rust/product/include/usbradioplus_product.h" bodystart="1702" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structUrpPreparationDescriptor_1aae68964101112d07a2a684b1fba5aa57" prot="public" static="no" mutable="no">
+        <type>int(*</type>
+        <definition>int(* UrpPreparationDescriptor::equal) (const void *, const void *, uint32_t *)</definition>
+        <argsstring>)(const void *, const void *, uint32_t *)</argsstring>
+        <name>equal</name>
+        <qualifiedname>UrpPreparationDescriptor::equal</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Compare semantic station, roles and remote policy. Return zero status and a boolean. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="rust/product/include/usbradioplus_product.h" line="1704" column="1" bodyfile="rust/product/include/usbradioplus_product.h" bodystart="1704" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structUrpPreparationDescriptor_1a9e7584b1e728f2824cafdaec44f0a020" prot="public" static="no" mutable="no">
+        <type>int(*</type>
+        <definition>int(* UrpPreparationDescriptor::create) (const void *, const UrpNativeCreateArgs *, void **)</definition>
+        <argsstring>)(const void *, const UrpNativeCreateArgs *, void **)</argsstring>
+        <name>create</name>
+        <qualifiedname>UrpPreparationDescriptor::create</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Use the prepared candidate. The lifecycle request&apos;s config must be null. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="rust/product/include/usbradioplus_product.h" line="1706" column="1" bodyfile="rust/product/include/usbradioplus_product.h" bodystart="1706" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structUrpPreparationDescriptor_1a7ae57d3a6cb65fb683900b955e7dacc3" prot="public" static="no" mutable="no">
+        <type>int(*</type>
+        <definition>int(* UrpPreparationDescriptor::prepare_update) (void *, const void *, const UrpNativeCreateArgs *, void **)</definition>
+        <argsstring>)(void *, const void *, const UrpNativeCreateArgs *, void **)</argsstring>
+        <name>prepare_update</name>
+        <qualifiedname>UrpPreparationDescriptor::prepare_update</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Prepare a token for product1 native_begin/accept/finish/destroy_update. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="rust/product/include/usbradioplus_product.h" line="1708" column="1" bodyfile="rust/product/include/usbradioplus_product.h" bodystart="1708" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structUrpPreparationDescriptor_1a3d95bdd4558da08667bd197a02803f97" prot="public" static="no" mutable="no">
+        <type>int(*</type>
+        <definition>int(* UrpPreparationDescriptor::link_prepare) (const void *, const void *, uint32_t sample_rate_hz, uint32_t maximum_frames, void **)</definition>
+        <argsstring>)(const void *, const void *, uint32_t sample_rate_hz, uint32_t maximum_frames, void **)</argsstring>
+        <name>link_prepare</name>
+        <qualifiedname>UrpPreparationDescriptor::link_prepare</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Create an independent metered peer. An absent peer role yields a neutral handle. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="rust/product/include/usbradioplus_product.h" line="1710" column="1" bodyfile="rust/product/include/usbradioplus_product.h" bodystart="1710" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+<para>Immutable ABI 1 capability. Check size, version, identity and all operations before use. </para>
+    </detaileddescription>
+    <location file="rust/product/include/usbradioplus_product.h" line="1693" column="1" bodyfile="rust/product/include/usbradioplus_product.h" bodystart="1693" bodyend="1712"/>
+    <listofallmembers>
+      <member refid="structUrpPreparationDescriptor_1ace8761f61abd70c434cda7cdb90040cb" prot="public" virt="non-virtual"><scope>UrpPreparationDescriptor</scope><name>abi_version</name></member>
+      <member refid="structUrpPreparationDescriptor_1a3f76943a977bfd8e7e4709eba225ecee" prot="public" virt="non-virtual"><scope>UrpPreparationDescriptor</scope><name>capability_name</name></member>
+      <member refid="structUrpPreparationDescriptor_1a9e7584b1e728f2824cafdaec44f0a020" prot="public" virt="non-virtual"><scope>UrpPreparationDescriptor</scope><name>create</name></member>
+      <member refid="structUrpPreparationDescriptor_1aae68964101112d07a2a684b1fba5aa57" prot="public" virt="non-virtual"><scope>UrpPreparationDescriptor</scope><name>equal</name></member>
+      <member refid="structUrpPreparationDescriptor_1a3d95bdd4558da08667bd197a02803f97" prot="public" virt="non-virtual"><scope>UrpPreparationDescriptor</scope><name>link_prepare</name></member>
+      <member refid="structUrpPreparationDescriptor_1ad9d93f1393050be620c48ebd9076b0b6" prot="public" virt="non-virtual"><scope>UrpPreparationDescriptor</scope><name>prepare</name></member>
+      <member refid="structUrpPreparationDescriptor_1a7ae57d3a6cb65fb683900b955e7dacc3" prot="public" virt="non-virtual"><scope>UrpPreparationDescriptor</scope><name>prepare_update</name></member>
+      <member refid="structUrpPreparationDescriptor_1a557a369379884c3bd75899977dc54d18" prot="public" virt="non-virtual"><scope>UrpPreparationDescriptor</scope><name>struct_size</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

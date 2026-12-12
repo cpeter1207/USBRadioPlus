@@ -1,0 +1,110 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.9.8" xml:lang="en-US">
+  <compounddef id="structUrpTypedPreparation" kind="struct" language="C++" prot="public">
+    <compoundname>UrpTypedPreparation</compoundname>
+    <includes refid="usbradioplus__product_8h" local="no">usbradioplus_product.h</includes>
+    <sectiondef kind="public-attrib">
+      <memberdef kind="variable" id="structUrpTypedPreparation_1adf6ea33c6645ea8e477060eca77150bb" prot="public" static="no" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t UrpTypedPreparation::struct_size</definition>
+        <argsstring></argsstring>
+        <name>struct_size</name>
+        <qualifiedname>UrpTypedPreparation::struct_size</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Complete version-one prefix. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="rust/product/include/usbradioplus_product.h" line="1679" column="10" bodyfile="rust/product/include/usbradioplus_product.h" bodystart="1679" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structUrpTypedPreparation_1ae08d581180518160f94bb94839b37a8e" prot="public" static="no" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t UrpTypedPreparation::abi_version</definition>
+        <argsstring></argsstring>
+        <name>abi_version</name>
+        <qualifiedname>UrpTypedPreparation::abi_version</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>One. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="rust/product/include/usbradioplus_product.h" line="1681" column="10" bodyfile="rust/product/include/usbradioplus_product.h" bodystart="1681" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structUrpTypedPreparation_1a6fadd3d251dfdb0b77586e5b8b7d2814" prot="public" static="no" mutable="no">
+        <type>const <ref refid="structUrpNativeStationConfig" kindref="compound">UrpNativeStationConfig</ref> *</type>
+        <definition>const UrpNativeStationConfig* UrpTypedPreparation::station</definition>
+        <argsstring></argsstring>
+        <name>station</name>
+        <qualifiedname>UrpTypedPreparation::station</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>ABI-4 station and ABI-5 standalone radio template. Source, node and graph lengths must be zero. Use controller-owned RX delay, advanced transport and disabled CPU savers. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="rust/product/include/usbradioplus_product.h" line="1685" column="30" bodyfile="rust/product/include/usbradioplus_product.h" bodystart="1685" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structUrpTypedPreparation_1aa482ef3c65e92b8b1b5a6780d4ee31ee" prot="public" static="no" mutable="no">
+        <type>const uint8_t *</type>
+        <definition>const uint8_t* UrpTypedPreparation::settings</definition>
+        <argsstring></argsstring>
+        <name>settings</name>
+        <qualifiedname>UrpTypedPreparation::settings</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>UTF-8 settings DTO defined in doc/typed-preparation.md. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="rust/product/include/usbradioplus_product.h" line="1687" column="15" bodyfile="rust/product/include/usbradioplus_product.h" bodystart="1687" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structUrpTypedPreparation_1a2c98d40f052750ec5ee2f4c2199e543f" prot="public" static="no" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t UrpTypedPreparation::settings_length</definition>
+        <argsstring></argsstring>
+        <name>settings_length</name>
+        <qualifiedname>UrpTypedPreparation::settings_length</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Positive byte count, at most 1048576. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="rust/product/include/usbradioplus_product.h" line="1689" column="10" bodyfile="rust/product/include/usbradioplus_product.h" bodystart="1689" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+<para>Provider-owned typed settings DTO, copied synchronously during preparation. </para>
+    </detaileddescription>
+    <collaborationgraph>
+      <node id="2">
+        <label>UrpNativeStationConfig</label>
+        <link refid="structUrpNativeStationConfig"/>
+      </node>
+      <node id="1">
+        <label>UrpTypedPreparation</label>
+        <link refid="structUrpTypedPreparation"/>
+        <childnode refid="2" relation="usage">
+          <edgelabel>station</edgelabel>
+        </childnode>
+      </node>
+    </collaborationgraph>
+    <location file="rust/product/include/usbradioplus_product.h" line="1677" column="1" bodyfile="rust/product/include/usbradioplus_product.h" bodystart="1677" bodyend="1690"/>
+    <listofallmembers>
+      <member refid="structUrpTypedPreparation_1ae08d581180518160f94bb94839b37a8e" prot="public" virt="non-virtual"><scope>UrpTypedPreparation</scope><name>abi_version</name></member>
+      <member refid="structUrpTypedPreparation_1aa482ef3c65e92b8b1b5a6780d4ee31ee" prot="public" virt="non-virtual"><scope>UrpTypedPreparation</scope><name>settings</name></member>
+      <member refid="structUrpTypedPreparation_1a2c98d40f052750ec5ee2f4c2199e543f" prot="public" virt="non-virtual"><scope>UrpTypedPreparation</scope><name>settings_length</name></member>
+      <member refid="structUrpTypedPreparation_1a6fadd3d251dfdb0b77586e5b8b7d2814" prot="public" virt="non-virtual"><scope>UrpTypedPreparation</scope><name>station</name></member>
+      <member refid="structUrpTypedPreparation_1adf6ea33c6645ea8e477060eca77150bb" prot="public" virt="non-virtual"><scope>UrpTypedPreparation</scope><name>struct_size</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>
