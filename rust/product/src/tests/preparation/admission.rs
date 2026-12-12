@@ -86,6 +86,25 @@ unsafe extern "C" {
 }
 
 #[test]
+fn prepared_station_keeps_the_configured_tx_settle_grace() {
+    let mut raw = standalone_radio();
+    raw.transmit.tx_settle_time_ms = 500;
+    let default = prepare(&raw, b"{}", |_| {}).unwrap();
+    for grace_ms in [0, 7_500] {
+        raw.tx_settle_grace_ms = grace_ms;
+        let custom = prepare(&raw, b"{}", |_| {}).unwrap();
+        assert!(!default.same(&custom));
+        // SAFETY: the live preparation owns the typed request until `custom` is dropped.
+        let prepared = unsafe { crate::native_configuration::prepared(custom.0) }.unwrap();
+        assert_eq!(prepared.radio.tx_settle_grace_ms, grace_ms);
+        let rebuilt =
+            usbradioplus_station::native_radio_session_config(&prepared.configuration, 2, 960)
+                .unwrap();
+        assert_eq!(rebuilt.tx_settle_grace_ms, grace_ms);
+    }
+}
+
+#[test]
 fn inactive_vox_controls_are_canonical_before_real_software_radio_admission() {
     let raw = standalone_radio();
     let plain = prepare(&raw, b"{}", |_| {}).unwrap();

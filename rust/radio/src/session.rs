@@ -81,8 +81,10 @@ impl RadioProvider {
             )
             .read()
         };
-        // Prior radio libraries left the programme timing field as unused padding.
-        if features & 2 == 0 {
+        const PROGRAM_TIMING: u32 = 2;
+        const TX_SETTLE_GRACE: u32 = 4;
+        let required = PROGRAM_TIMING | TX_SETTLE_GRACE;
+        if features & required != required {
             return Err(RadioError::IncompatibleAdapter);
         }
         let external_tone = features & 1 != 0;

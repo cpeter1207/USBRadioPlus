@@ -97,6 +97,7 @@ struct RawSessionConfig {
     receive: RawReceiveConfig,
     qualification: RawQualificationConfig,
     transmit: RawTransmitConfig,
+    tx_settle_grace_ms: u64,
 }
 
 fn radio() -> RawSessionConfig {
@@ -119,6 +120,7 @@ fn radio() -> RawSessionConfig {
     config.transmit.output_a_route = 1;
     config.transmit.output_a_tone_gain = 1.0;
     config.transmit.output_b_tone_gain = 1.0;
+    config.tx_settle_grace_ms = 10_000;
     config
 }
 
@@ -2022,6 +2024,7 @@ fn typed_preparation_admits_complete_prefixes_and_reports_only_static_fields() {
     };
     let descriptor = crate::preparation::descriptor();
     let mut messages = Vec::<String>::new();
+    let radio_prefix_size = std::mem::offset_of!(RawSessionConfig, tx_settle_grace_ms) as u32;
     for variant in 0..12 {
         let mut args = base;
         let mut station = config;
@@ -2038,7 +2041,7 @@ fn typed_preparation_admits_complete_prefixes_and_reports_only_static_fields() {
             3 => station.struct_size -= 1,
             4 => station.processing_configuration_length = 1,
             5 => radio.abi_version = 4,
-            6 => radio.struct_size -= 1,
+            6 => radio.struct_size = radio_prefix_size - 1,
             7 => radio.qualification.carrier_source = 2,
             8 => {
                 args.settings = invalid_utf8.as_ptr();

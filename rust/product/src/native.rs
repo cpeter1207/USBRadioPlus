@@ -944,6 +944,7 @@ pub(super) unsafe fn build_request(
     let link = profiles.link.take();
     profiles.apply(&mut radio, &mut processing);
     apply_native_tuning_configuration(&radio, &mut configuration);
+    configuration.station.transmit.settle_grace_ms = radio.tx_settle_grace_ms;
     // Generation, frame bounds and publication cadence belong to the lifecycle,
     // independently of the generation used to construct the host's template.
     radio.generation_id = 1;

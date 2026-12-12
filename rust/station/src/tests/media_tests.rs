@@ -549,7 +549,7 @@ static DESCRIPTOR: FakeDescriptor = FakeDescriptor {
     apply_transmit_update: Some(apply_transmit_update),
     destroy_update: Some(destroy),
     profiled_functions: [None; 9],
-    qualification_features: 3,
+    qualification_features: 7,
 };
 
 pub(crate) fn radio_provider() -> RadioProvider {

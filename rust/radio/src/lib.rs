@@ -36,6 +36,7 @@ const RESULT_UNSUPPORTED: c_int = -4;
 const RESULT_NOT_READY: c_int = -5;
 const RESULT_BUSY: c_int = -6;
 const CTCSS_VALID_BITS: u64 = (1_u64 << CTCSS_TONE_COUNT) - 1;
+const DEFAULT_TX_SETTLE_GRACE_MS: u64 = 10_000;
 
 #[repr(C)]
 struct OpaqueSession {
@@ -457,6 +458,9 @@ pub struct SessionConfig {
     pub qualification: QualificationConfig,
     /// Transmitter signaling, level, and routing policy.
     pub transmit: TransmitConfig,
+    /// Skip the settle delay when physical PTT has been off for less than this span.
+    /// Zero applies the settle delay on every physical assertion.
+    pub tx_settle_grace_ms: u64,
 }
 
 impl SessionConfig {
@@ -477,6 +481,7 @@ impl SessionConfig {
             receive: ReceiveConfig::default(),
             qualification: QualificationConfig::default(),
             transmit: TransmitConfig::default(),
+            tx_settle_grace_ms: DEFAULT_TX_SETTLE_GRACE_MS,
         }
     }
 }

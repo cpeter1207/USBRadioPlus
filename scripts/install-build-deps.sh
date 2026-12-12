@@ -68,8 +68,8 @@ esac
 pkg-config --atleast-version="$urp_ring_min_version" rate_adjusting_pcm_ring3 || \
 	die "rate_adjusting_pcm_ring3 $urp_ring_min_version or newer is unavailable"
 case "$(pkg-config --modversion rptadvradio)" in
-	*-alpha.*) urp_radio_min_version=0.1.0-alpha.15 ;;
-	*) urp_radio_min_version=0.1.0~alpha15 ;;
+	*-alpha.*) urp_radio_min_version=0.1.0-alpha.16 ;;
+	*) urp_radio_min_version=0.1.0~alpha16 ;;
 esac
 pkg-config --atleast-version="$urp_radio_min_version" rptadvradio || \
 	die "rptadvradio $urp_radio_min_version or newer is unavailable"
