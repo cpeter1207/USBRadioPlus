@@ -652,12 +652,25 @@ def test_manual_index_refresh_forwards_the_published_repository_and_tag():
     """Forward published provider identity to the existing index-only route."""
     workflow = read(".github/workflows/packages.yml")
     manual = workflow.split("  workflow_dispatch:\n", 1)[1].split("  repository_dispatch:", 1)[0]
-    caller = workflow.split("  packages:\n", 1)[1].split("  refresh-after-shared-release:", 1)[0]
+    caller = workflow.split("  packages:\n", 1)[1].split("  reconcile-released-packages:\n", 1)[0]
     for name in ("released_repository", "released_tag"):
         assert re.search(rf"(?m)^      {name}:\n", manual)
         assert f"{name}: ${{{{ inputs.{name} }}}}" in caller
     assert "include_debian12: ${{ inputs.include_debian12 }}" in caller
+    assert "sync_releases: ${{ inputs.sync_releases }}" in caller
     assert "APT_SIGNING_KEY: ${{ secrets.APT_SIGNING_KEY }}" in caller
+
+
+def test_scheduled_index_refresh_reconciles_releases_without_a_build():
+    """Route the schedule through the archive's index-only mode."""
+    workflow = read(".github/workflows/packages.yml")
+    assert re.search(r"(?m)^  schedule:\n    - cron:", workflow)
+    scheduled = workflow.split("  reconcile-released-packages:\n", 1)[1].split(
+        "  refresh-after-shared-release:\n", 1
+    )[0]
+    assert "if: github.event_name == 'schedule'" in scheduled
+    assert f"uses: {WORKFLOW_REF.format('packages.yml')}" in scheduled
+    assert "sync_releases: true" in scheduled
 
 
 def test_automatic_index_refresh_accepts_echo_and_codec_releases():

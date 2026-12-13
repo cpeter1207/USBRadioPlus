@@ -33,6 +33,13 @@ on:
         default: ""
         required: false
         type: string
+      sync_releases:
+        description: Reconcile current public releases in the signed archive without building packages.
+        default: false
+        required: false
+        type: boolean
+  schedule:
+    - cron: '23 */6 * * *'
   repository_dispatch:
     types: [shared-package-release]
 
@@ -54,6 +61,17 @@ jobs:
       include_debian12: ${{ inputs.include_debian12 }}
       released_repository: ${{ inputs.released_repository }}
       released_tag: ${{ inputs.released_tag }}
+      sync_releases: ${{ inputs.sync_releases }}
+    secrets:
+      APT_SIGNING_KEY: ${{ secrets.APT_SIGNING_KEY }}
+
+  reconcile-released-packages:
+    if: github.event_name == 'schedule'
+    uses: cpeter1207/USBRadioPlus-Workflows/.github/workflows/packages.yml@main
+    with:
+      source_ref: main
+      package_revision: '1'
+      sync_releases: true
     secrets:
       APT_SIGNING_KEY: ${{ secrets.APT_SIGNING_KEY }}
 
