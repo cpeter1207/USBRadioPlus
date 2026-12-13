@@ -33,6 +33,13 @@ on:
         default: ""
         required: false
         type: string
+      sync_releases:
+        description: Reconcile current public releases in the signed archive without building packages.
+        default: false
+        required: false
+        type: boolean
+  schedule:
+    - cron: '23 */6 * * *'
   repository_dispatch:
     types: [shared-package-release]
 
@@ -45,15 +52,16 @@ permissions:
 
 jobs:
   packages:
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
     uses: cpeter1207/USBRadioPlus-Workflows/.github/workflows/packages.yml@main
     with:
-      source_ref: ${{ inputs.source_ref }}
+      source_ref: ${{ inputs.source_ref || 'main' }}
       package_version: ${{ inputs.package_version }}
-      package_revision: ${{ inputs.package_revision }}
-      include_debian12: ${{ inputs.include_debian12 }}
+      package_revision: ${{ inputs.package_revision || '1' }}
+      include_debian12: ${{ inputs.include_debian12 || false }}
       released_repository: ${{ inputs.released_repository }}
       released_tag: ${{ inputs.released_tag }}
+      sync_releases: ${{ github.event_name == 'schedule' || inputs.sync_releases }}
     secrets:
       APT_SIGNING_KEY: ${{ secrets.APT_SIGNING_KEY }}
 
