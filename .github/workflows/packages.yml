@@ -52,16 +52,26 @@ permissions:
 
 jobs:
   packages:
-    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
+    if: github.event_name == 'workflow_dispatch'
     uses: cpeter1207/USBRadioPlus-Workflows/.github/workflows/packages.yml@main
     with:
-      source_ref: ${{ inputs.source_ref || 'main' }}
+      source_ref: ${{ inputs.source_ref }}
       package_version: ${{ inputs.package_version }}
-      package_revision: ${{ inputs.package_revision || '1' }}
-      include_debian12: ${{ inputs.include_debian12 || false }}
+      package_revision: ${{ inputs.package_revision }}
+      include_debian12: ${{ inputs.include_debian12 }}
       released_repository: ${{ inputs.released_repository }}
       released_tag: ${{ inputs.released_tag }}
-      sync_releases: ${{ github.event_name == 'schedule' || inputs.sync_releases }}
+      sync_releases: ${{ inputs.sync_releases }}
+    secrets:
+      APT_SIGNING_KEY: ${{ secrets.APT_SIGNING_KEY }}
+
+  reconcile-released-packages:
+    if: github.event_name == 'schedule'
+    uses: cpeter1207/USBRadioPlus-Workflows/.github/workflows/packages.yml@main
+    with:
+      source_ref: main
+      package_revision: '1'
+      sync_releases: true
     secrets:
       APT_SIGNING_KEY: ${{ secrets.APT_SIGNING_KEY }}
 
