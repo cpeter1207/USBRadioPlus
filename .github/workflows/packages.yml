@@ -33,6 +33,11 @@ on:
         default: ""
         required: false
         type: string
+      companion_watchdog_tag:
+        description: Exact watchdog release tag to publish alongside the exact controller release.
+        default: ""
+        required: false
+        type: string
       sync_releases:
         description: Reconcile current public releases in the signed archive without building packages.
         default: false
@@ -62,6 +67,7 @@ jobs:
       released_repository: ${{ inputs.released_repository }}
       released_tag: ${{ inputs.released_tag }}
       sync_releases: ${{ inputs.sync_releases }}
+      companion_watchdog_tag: ${{ inputs.companion_watchdog_tag }}
     secrets:
       APT_SIGNING_KEY: ${{ secrets.APT_SIGNING_KEY }}
 
