@@ -1,3 +1,10 @@
+usbradioplus (0.1.0~alpha41-1) UNRELEASED; urgency=medium
+
+  * Expose independent timed native receive observations to direct callback ABI 8.
+  * Preserve the ABI 7 metadata prefix without changing Asterisk/ASL3 routing.
+
+ -- Chris Peterson <cpeter1207@users.noreply.github.com>  Thu, 17 Dec 2026 18:00:00 +0000
+
 usbradioplus (0.1.0~alpha40-1) UNRELEASED; urgency=medium
 
   * Preserve the TX settle grace period in radio session preparation and updates.

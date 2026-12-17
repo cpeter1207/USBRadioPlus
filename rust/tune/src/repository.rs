@@ -732,10 +732,11 @@ mod tests {
         let desired_path_c = CString::new(desired_path.as_os_str().as_bytes()).unwrap();
         // SAFETY: the path is a live, NUL-terminated C string and `chown` does
         // not retain its pointer. Tuner tests run with the root policy required
-        // by the installed utility.
-        assert_eq!(unsafe { chown(desired_path_c.as_ptr(), 65_534, 65_534) }, 0);
+        // by the installed utility. Avoid the overflow identity (65534)
+        // that rootless containers report for unmapped sysfs ownership.
+        assert_eq!(unsafe { chown(desired_path_c.as_ptr(), 65_533, 65_533) }, 0);
         let desired = fs::metadata(&desired_path).unwrap();
-        assert_eq!(desired.uid(), 65_534);
+        assert_eq!(desired.uid(), 65_533);
 
         let owned_path = directory.0.join("owned");
         fs::write(&owned_path, "x").unwrap();

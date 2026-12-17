@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.0~alpha41 - Unreleased
+
+- Carry independent timestamped native receive observations for direct callback ABI 8.
+- Retain the published ABI 7 metadata prefix for independent existing SDK clients.
+
 ## 0.1.0~alpha40 - Unreleased
 
 - Preserve the configured TX settle grace period through native radio setup and reload.

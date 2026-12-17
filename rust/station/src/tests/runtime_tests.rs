@@ -2463,7 +2463,7 @@ struct DirectCapture {
     metadata_source: u32,
     metadata_calls: u32,
     fail_metadata_after: u32,
-    receive_metadata: Option<crate::DirectReceiveMetadata>,
+    receive_metadata: Option<crate::DirectReceiveMetadataV2>,
 }
 
 unsafe extern "C" fn direct_metadata(context: *mut c_void, flags: u32, source: *mut u32) -> c_int {
@@ -2483,7 +2483,7 @@ unsafe extern "C" fn direct_metadata(context: *mut c_void, flags: u32, source: *
 
 unsafe extern "C" fn direct_receive(
     context: *mut c_void,
-    metadata: *const crate::DirectReceiveMetadata,
+    metadata_ptr: *const crate::DirectReceiveMetadata,
     samples: *mut f32,
     count: u32,
 ) -> c_int {
@@ -2492,12 +2492,21 @@ unsafe extern "C" fn direct_receive(
         (
             &mut *context.cast::<DirectCapture>(),
             std::slice::from_raw_parts_mut(samples, count as usize),
-            &*metadata,
+            &*metadata_ptr,
         )
     };
     capture.samples.copy_from_slice(&samples[..4]);
     capture.keyed = metadata.receiver_keyed;
-    capture.receive_metadata = Some(*metadata);
+    assert_eq!(
+        (metadata.struct_size, metadata.abi_version),
+        (
+            size_of::<crate::DirectReceiveMetadataV2>() as u32,
+            crate::DirectReceiveMetadataV2::ABI_VERSION
+        )
+    );
+    // SAFETY: the exact size and version establish the fixture's ABI 8 record.
+    let record = unsafe { *metadata_ptr.cast::<crate::DirectReceiveMetadataV2>() };
+    capture.receive_metadata = Some(record);
     capture.receive_calls += 1;
     samples.fill(0.0);
     capture.rx_status
@@ -2655,6 +2664,14 @@ fn direct_callbacks_bypass_asterisk_and_stage_audio_and_key_in_the_same_render()
     );
     assert_eq!(capture.samples, [0.1, 0.2, 0.3, 0.4]);
     assert_eq!(capture.keyed, 1);
+    let observed = capture.receive_metadata.unwrap();
+    assert_eq!(observed.v1.abi_version, 2);
+    assert_eq!(observed.v1.frame_count, 4);
+    assert_eq!(
+        (observed.carrier_active, observed.subaudible_active),
+        (1, 1)
+    );
+    assert_eq!(observed.dcs_valid, 0);
     assert_eq!(capture.receive_calls, 1);
     assert!(runtime.hardware.outputs().receiver_keyed);
     capture.rx_status = -7;
@@ -2680,9 +2697,14 @@ fn direct_callbacks_bypass_asterisk_and_stage_audio_and_key_in_the_same_render()
         "source failure must cancel the previous direct admission"
     );
     let cancelled = capture.receive_metadata.unwrap();
-    assert!(cancelled.status < 0);
     assert_eq!(
-        (cancelled.raw_receiver_keyed, cancelled.receiver_keyed),
+        (cancelled.carrier_active, cancelled.subaudible_active),
+        (0, 0)
+    );
+    assert_eq!((cancelled.ctcss_decode_index, cancelled.dcs_valid), (-1, 0));
+    assert!(cancelled.v1.status < 0);
+    assert_eq!(
+        (cancelled.v1.raw_receiver_keyed, cancelled.v1.receiver_keyed),
         (0, 0)
     );
     assert_eq!(capture.samples, [0.0; 4]);
@@ -3519,4 +3541,98 @@ fn physical_remote_inverted_tone_expiry() {
     ] {
         remote_inverted_receive_expiry(CarrierSource::Open, tone);
     }
+}
+
+#[test]
+fn existing_direct_v7_host_accepts_the_original_metadata_prefix() {
+    const LEGACY_BYTES: usize = 72;
+    const GUARD: [u8; 8] = *b"V7-GUARD";
+    #[repr(C)]
+    struct LegacyReceive {
+        metadata: [u8; LEGACY_BYTES],
+        guard: [u8; 8],
+        samples: [f32; 4],
+    }
+    unsafe extern "C" fn receive(
+        context: *mut c_void,
+        metadata: *const crate::DirectReceiveMetadata,
+        samples: *mut f32,
+        count: u32,
+    ) -> c_int {
+        // SAFETY: the fixture retains this context; the legacy contract promises
+        // the first two descriptor fields and the declared legacy prefix only.
+        let (capture, size, version) = unsafe {
+            (
+                &mut *context.cast::<LegacyReceive>(),
+                metadata.cast::<u32>().read(),
+                metadata.cast::<u32>().add(1).read(),
+            )
+        };
+        assert_eq!((size as usize, version, count), (LEGACY_BYTES, 1, 4));
+        // SAFETY: exact checked sizes, disjoint destination, and no borrow of a
+        // v2 metadata struct or memory beyond the declared v1 prefix.
+        unsafe {
+            ptr::copy_nonoverlapping(
+                metadata.cast::<u8>(),
+                capture.metadata.as_mut_ptr(),
+                size as usize,
+            );
+            capture
+                .samples
+                .copy_from_slice(std::slice::from_raw_parts(samples, count as usize));
+        }
+        0
+    }
+
+    let mut legacy = LegacyReceive {
+        metadata: [0; LEGACY_BYTES],
+        guard: GUARD,
+        samples: [0.0; 4],
+    };
+    let mut tx = DirectCapture::default();
+    let (mut media, selected) =
+        media_with_maximum(crate::ControllerTransport::RptAdvanced, 24, 960);
+    let callbacks = crate::DirectCallbacks {
+        struct_size: size_of::<crate::DirectCallbacks>() as u32,
+        abi_version: 7,
+        receive_context: ptr::from_mut(&mut legacy).cast(),
+        receive: Some(receive),
+        transmit_context: ptr::from_mut(&mut tx).cast(),
+        transmit: Some(direct_transmit),
+        metadata: None,
+        accepted_abi_version: 0,
+    };
+    // SAFETY: the two captures outlive this stopped runtime and its serial callbacks.
+    unsafe { media.set_direct_callbacks(callbacks) }.unwrap();
+    let (runtime, _) = StationRuntime::open(media, &selected, audio_provider()).unwrap();
+    runtime.hardware.publish_inputs(HardwareInputs {
+        carrier: true,
+        subaudible: true,
+        ..HardwareInputs::default()
+    });
+    let input = [0.1, 0.9, 0.2, 0.8, 0.3, 0.7, 0.4, 0.6];
+    assert_eq!(
+        // SAFETY: this stopped runtime owns the live source and exact stereo span.
+        unsafe { receive_callback(runtime._receive_context.get().cast(), input.as_ptr(), 4) },
+        0
+    );
+    let read = |offset| u32::from_ne_bytes(legacy.metadata[offset..offset + 4].try_into().unwrap());
+    assert_eq!(read(0), LEGACY_BYTES as u32);
+    assert_eq!(read(4), 1);
+    assert_eq!(
+        read(std::mem::offset_of!(
+            crate::DirectReceiveMetadata,
+            frame_count
+        )),
+        4
+    );
+    assert_eq!(
+        read(std::mem::offset_of!(
+            crate::DirectReceiveMetadata,
+            receiver_keyed
+        )),
+        1
+    );
+    assert_eq!(legacy.guard, GUARD);
+    assert_eq!(legacy.samples, [0.1, 0.2, 0.3, 0.4]);
 }

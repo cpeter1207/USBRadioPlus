@@ -42,8 +42,9 @@ pub use hardware::{
     ParallelPlan, SelectedHardwarePlan, SerialPlan, hardware_plan, native_hardware_plan,
 };
 pub use media::{
-    ControllerSetup, DirectCallbacks, DirectReceiveMetadata, NativeStationMedia, StationControl,
-    StationMedia, StationMediaError, StationReceive, StationTransmit,
+    ControllerSetup, DirectCallbacks, DirectReceiveMetadata, DirectReceiveMetadataV2,
+    NativeStationMedia, StationControl, StationMedia, StationMediaError, StationReceive,
+    StationTransmit,
 };
 pub use program::{
     ProgramRingConsumer, ProgramRingPlan, ProgramRingSetupError, prepare_program_ring,
