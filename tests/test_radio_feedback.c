@@ -11,8 +11,13 @@ _Static_assert(offsetof(UrpRadioFeedback, programme_buffering) == 112,
 _Static_assert(sizeof(UrpRadioFeedback) == 184, "optional programme tail layout");
 _Static_assert(offsetof(UrpRadioFeedback, request_id) == 32, "request identity offset");
 _Static_assert(offsetof(UrpRadioFeedback, physical_duplex) == 88, "physical duplex offset");
-_Static_assert(URP_AST_DIRECT_CALLBACKS_ABI_VERSION == 7,
-	       "Direct metadata carries protected timing");
+_Static_assert(URP_PRODUCT_NATIVE_DIRECT_CALLBACKS_ABI_VERSION == 8,
+	       "Standalone direct callback ABI carries independent timed signals");
+_Static_assert(URP_AST_DIRECT_CALLBACKS_METADATA_V1_ABI_VERSION == 7,
+	       "legacy Product callback ABI");
+_Static_assert(offsetof(UrpNativeReceiveMetadata, carrier_active) == 72, "ABI 1 receive prefix");
+_Static_assert(sizeof(UrpNativeReceiveMetadata) == 88, "ABI 2 receive record");
+_Static_assert(URP_NATIVE_RECEIVE_METADATA_ABI_VERSION == 2, "ABI 2 receive version");
 _Static_assert(URP_AST_DIRECT_TX_LINKED == 1, "linked-source metadata flag");
 _Static_assert(URP_AST_DIRECT_TX_PRESERVE_TIMING == 2, "protected-timing metadata flag");
 _Static_assert(sizeof(UrpAstFeedbackBinding) == 40, "acknowledged option envelope layout");

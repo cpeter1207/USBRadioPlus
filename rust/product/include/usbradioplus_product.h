@@ -569,12 +569,12 @@ typedef struct UrpAstChannelReserveArgs {
 } UrpAstChannelReserveArgs;
 
 /** Exact native receive identity and qualification record version. */
-#define URP_NATIVE_RECEIVE_METADATA_ABI_VERSION 1U
+#define URP_NATIVE_RECEIVE_METADATA_ABI_VERSION 2U
 
 /** Borrowed metadata for exactly the accompanying native receive PCM span. */
 typedef struct UrpNativeReceiveMetadata {
-	uint32_t struct_size;	     /**< Exact complete record size. */
-	uint32_t abi_version;	     /**< URP_NATIVE_RECEIVE_METADATA_ABI_VERSION. */
+	uint32_t struct_size;	     /**< Size negotiated by the direct callback version. */
+	uint32_t abi_version;	     /**< 1 for callback v7, 2 for callback v8. */
 	uint64_t generation_id;	     /**< Source radio generation. */
 	uint64_t first_sample_index; /**< First source-native frame in this span. */
 	uint32_t frame_count;	     /**< Exact accompanying mono sample count. */
@@ -587,6 +587,10 @@ typedef struct UrpNativeReceiveMetadata {
 	uint32_t vad_voice_active;	 /**< Latest actual neural decision, zero or one. */
 	float vad_score; /**< Latest actual normalized score; priming is not speech. */
 	int32_t status; /**< Zero success; negative cancels receive, with optional zero identity. */
+	uint32_t carrier_active;    /**< Independent resolved carrier for this native span. */
+	uint32_t subaudible_active; /**< Resolved tone qualification; can be CTCSS or DCS. */
+	int32_t ctcss_decode_index; /**< Exact DSP index, or -1 when not decoded. */
+	uint32_t dcs_valid;	    /**< Separate configured DCS validity, not CTCSS. */
 } UrpNativeReceiveMetadata;
 
 /** Process one exact span while this immutable metadata remains borrowed. */
@@ -749,8 +753,12 @@ typedef struct UrpProgrammeFenceBinding {
 	uint32_t reserved;	       /**< Must be zero. */
 } UrpProgrammeFenceBinding;
 
-/** Exact native PCM/metadata callback contract shared by every host adapter. */
+/** Historical Asterisk setoption ABI and legacy native receive prefix. */
 #define URP_AST_DIRECT_CALLBACKS_ABI_VERSION 7U
+/** Exact current native Product PCM and timed-signaling metadata ABI. */
+#define URP_PRODUCT_NATIVE_DIRECT_CALLBACKS_ABI_VERSION 8U
+/** Existing direct callback version that receives only the metadata v1 prefix. */
+#define URP_AST_DIRECT_CALLBACKS_METADATA_V1_ABI_VERSION URP_AST_DIRECT_CALLBACKS_ABI_VERSION
 /** Metadata reports linked traffic before controller muting. */
 #define URP_AST_DIRECT_TX_LINKED 1U
 /** Metadata protects the current programme block from TX settle catch-up. */
@@ -763,7 +771,7 @@ typedef struct UrpAstDirectCallbacks {
 	 */
 	uint32_t struct_size;
 	/**
-	 * Exact direct-callback contract version, currently seven.
+	 * Exact direct-callback version, seven with metadata v1 or eight with v2.
 	 */
 	uint32_t abi_version;
 	/**

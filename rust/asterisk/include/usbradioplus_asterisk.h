@@ -23,6 +23,8 @@ extern "C" {
 
 /** Private initial-alpha Asterisk option ID; call ast_channel_setoption with block=0. */
 #define URP_AST_OPTION_DIRECT_CALLBACKS 0x52504144
+/** Exact Asterisk setoption ABI; the Standalone Product ABI advances independently. */
+#define URP_ASTERISK_DIRECT_CALLBACKS_ABI_VERSION URP_AST_DIRECT_CALLBACKS_ABI_VERSION
 
 /**
  * @brief Borrowed direct RadioPlusAdvanced PCM endpoints, copied before call().
@@ -34,6 +36,8 @@ extern "C" {
  * The owner retains contexts and executable code until synchronous channel stop
  * or hangup returns; USBRadioPlus never owns or frees contexts. Reload copies the
  * same attachment before starting the replacement stream. No DSO lookup is used.
+ * Set abi_version to URP_ASTERISK_DIRECT_CALLBACKS_ABI_VERSION; receive metadata
+ * uses the ABI 1 prefix. Do not use the current Standalone Product callback ABI.
  */
 typedef UrpAstDirectCallbacks urp_ast_direct_callbacks;
 

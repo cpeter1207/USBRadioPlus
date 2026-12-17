@@ -14,8 +14,10 @@
 #include "usbradioplus_asterisk.h"
 #include "usbradioplus_product.h"
 
-_Static_assert(URP_AST_DIRECT_CALLBACKS_ABI_VERSION == 7,
-	       "direct callback ABI must include receive admission metadata");
+_Static_assert(URP_AST_DIRECT_CALLBACKS_ABI_VERSION == 7 &&
+		       URP_ASTERISK_DIRECT_CALLBACKS_ABI_VERSION ==
+			       URP_AST_DIRECT_CALLBACKS_ABI_VERSION,
+	       "Asterisk setoption remains the published v7 ABI");
 _Static_assert(sizeof(urp_ast_direct_callbacks) == sizeof(UrpAstDirectCallbacks),
 	       "one shared callback layout");
 

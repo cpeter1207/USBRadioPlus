@@ -25,7 +25,7 @@ use crate::{
 pub struct DirectReceiveMetadata {
     /// Exact complete record size.
     pub struct_size: u32,
-    /// Receive metadata contract, one.
+    /// Receive metadata contract, two.
     pub abi_version: u32,
     /// Source radio generation.
     pub generation_id: u64,
@@ -51,13 +51,34 @@ pub struct DirectReceiveMetadata {
     pub vad_score: f32,
     /// Zero success; negative cancels receive even when source identity is unavailable.
     pub status: i32,
+    /// Independently resolved carrier for this source-native span.
+    pub carrier_active: u32,
+    /// Independent qualification indication, which can be CTCSS or DCS.
+    pub subaudible_active: u32,
+    /// Exact DSP CTCSS table index, or -1 when not decoded.
+    pub ctcss_decode_index: i32,
+    /// Separate configured DCS validity; this is not CTCSS.
+    pub dcs_valid: u32,
 }
 
 impl DirectReceiveMetadata {
+    /// Exact callback metadata ABI including independent source-timed signals.
+    pub const ABI_VERSION: u32 = 2;
+    const V1_BYTES: u32 = std::mem::offset_of!(Self, carrier_active) as u32;
+
+    /// Publish only the metadata prefix negotiated by the retained callback.
+    pub(crate) fn for_callbacks(mut self, callbacks: DirectCallbacks) -> Self {
+        if callbacks.abi_version == DirectCallbacks::METADATA_V1_ABI_VERSION {
+            self.struct_size = Self::V1_BYTES;
+            self.abi_version = 1;
+        }
+        self
+    }
+
     pub(crate) fn from_result(result: usbradioplus_radio::ReceiveResult) -> Self {
         Self {
             struct_size: std::mem::size_of::<Self>() as u32,
-            abi_version: 1,
+            abi_version: Self::ABI_VERSION,
             generation_id: result.generation_id,
             first_sample_index: result.first_sample_index,
             frame_count: result.frame_count,
@@ -70,6 +91,12 @@ impl DirectReceiveMetadata {
             vad_voice_active: u32::from(result.vad_voice_active),
             vad_score: result.vad_score,
             status: 0,
+            carrier_active: u32::from(result.carrier_active),
+            subaudible_active: u32::from(result.subaudible_active),
+            ctcss_decode_index: result
+                .ctcss_decoded
+                .map_or(-1, |tone| i32::from(tone.get())),
+            dcs_valid: u32::from(result.dcs_valid),
         }
     }
 }
@@ -82,7 +109,7 @@ impl DirectReceiveMetadata {
 pub struct DirectCallbacks {
     /// Exact byte size of this descriptor.
     pub struct_size: u32,
-    /// Exact direct-callback contract version, currently seven.
+    /// Exact direct-callback contract version, seven with metadata v1 or eight with v2.
     pub abi_version: u32,
     /// Borrowed receive context, valid until synchronous stream shutdown.
     pub receive_context: *mut c_void,
@@ -114,7 +141,9 @@ unsafe impl Sync for DirectCallbacks {}
 
 impl DirectCallbacks {
     /// Exact direct-callback contract including protected timing and keying outputs.
-    pub const ABI_VERSION: u32 = 7;
+    pub const ABI_VERSION: u32 = 8;
+    /// Existing callback descriptor using the original receive metadata prefix.
+    pub const METADATA_V1_ABI_VERSION: u32 = 7;
     /// Metadata reports linked traffic before controller muting.
     pub const TX_LINKED: u32 = 1;
     /// Metadata protects the current programme block from catch-up.
@@ -132,7 +161,10 @@ impl DirectCallbacks {
     #[must_use]
     pub fn is_valid_native(&self) -> bool {
         self.struct_size as usize == std::mem::size_of::<Self>()
-            && self.abi_version == Self::ABI_VERSION
+            && matches!(
+                self.abi_version,
+                Self::ABI_VERSION | Self::METADATA_V1_ABI_VERSION
+            )
             && self.receive.is_some()
             && self.transmit.is_some()
     }
