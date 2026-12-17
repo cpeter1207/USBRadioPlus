@@ -68,6 +68,7 @@ use usbradioplus_samplerate::SampleRateAdapter;
 /// Private initial-alpha direct callback descriptor; contexts remain caller-owned.
 pub use usbradioplus_station::DirectCallbacks as UrpAstDirectCallbacks;
 pub use usbradioplus_station::DirectReceiveMetadata as UrpNativeReceiveMetadata;
+pub use usbradioplus_station::DirectReceiveMetadataV2 as UrpNativeReceiveMetadataV2;
 pub use usbradioplus_station::{
     RadioFeedback as UrpRadioFeedback, RadioFeedbackPort as UrpRadioFeedbackPort,
 };

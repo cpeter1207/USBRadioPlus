@@ -2463,7 +2463,7 @@ struct DirectCapture {
     metadata_source: u32,
     metadata_calls: u32,
     fail_metadata_after: u32,
-    receive_metadata: Option<crate::DirectReceiveMetadata>,
+    receive_metadata: Option<crate::DirectReceiveMetadataV2>,
 }
 
 unsafe extern "C" fn direct_metadata(context: *mut c_void, flags: u32, source: *mut u32) -> c_int {
@@ -2483,7 +2483,7 @@ unsafe extern "C" fn direct_metadata(context: *mut c_void, flags: u32, source: *
 
 unsafe extern "C" fn direct_receive(
     context: *mut c_void,
-    metadata: *const crate::DirectReceiveMetadata,
+    metadata_ptr: *const crate::DirectReceiveMetadata,
     samples: *mut f32,
     count: u32,
 ) -> c_int {
@@ -2492,12 +2492,21 @@ unsafe extern "C" fn direct_receive(
         (
             &mut *context.cast::<DirectCapture>(),
             std::slice::from_raw_parts_mut(samples, count as usize),
-            &*metadata,
+            &*metadata_ptr,
         )
     };
     capture.samples.copy_from_slice(&samples[..4]);
     capture.keyed = metadata.receiver_keyed;
-    capture.receive_metadata = Some(*metadata);
+    assert_eq!(
+        (metadata.struct_size, metadata.abi_version),
+        (
+            size_of::<crate::DirectReceiveMetadataV2>() as u32,
+            crate::DirectReceiveMetadataV2::ABI_VERSION
+        )
+    );
+    // SAFETY: the exact size and version establish the fixture's ABI 8 record.
+    let record = unsafe { *metadata_ptr.cast::<crate::DirectReceiveMetadataV2>() };
+    capture.receive_metadata = Some(record);
     capture.receive_calls += 1;
     samples.fill(0.0);
     capture.rx_status
@@ -2656,8 +2665,8 @@ fn direct_callbacks_bypass_asterisk_and_stage_audio_and_key_in_the_same_render()
     assert_eq!(capture.samples, [0.1, 0.2, 0.3, 0.4]);
     assert_eq!(capture.keyed, 1);
     let observed = capture.receive_metadata.unwrap();
-    assert_eq!(observed.abi_version, 2);
-    assert_eq!(observed.frame_count, 4);
+    assert_eq!(observed.v1.abi_version, 2);
+    assert_eq!(observed.v1.frame_count, 4);
     assert_eq!(
         (observed.carrier_active, observed.subaudible_active),
         (1, 1)
@@ -2693,9 +2702,9 @@ fn direct_callbacks_bypass_asterisk_and_stage_audio_and_key_in_the_same_render()
         (0, 0)
     );
     assert_eq!((cancelled.ctcss_decode_index, cancelled.dcs_valid), (-1, 0));
-    assert!(cancelled.status < 0);
+    assert!(cancelled.v1.status < 0);
     assert_eq!(
-        (cancelled.raw_receiver_keyed, cancelled.receiver_keyed),
+        (cancelled.v1.raw_receiver_keyed, cancelled.v1.receiver_keyed),
         (0, 0)
     );
     assert_eq!(capture.samples, [0.0; 4]);

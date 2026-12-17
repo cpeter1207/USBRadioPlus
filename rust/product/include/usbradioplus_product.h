@@ -569,12 +569,14 @@ typedef struct UrpAstChannelReserveArgs {
 } UrpAstChannelReserveArgs;
 
 /** Exact native receive identity and qualification record version. */
-#define URP_NATIVE_RECEIVE_METADATA_ABI_VERSION 2U
+#define URP_NATIVE_RECEIVE_METADATA_ABI_VERSION 1U
+/** Native Product ABI 8 timed signaling extension. */
+#define URP_NATIVE_RECEIVE_METADATA_V2_ABI_VERSION 2U
 
 /** Borrowed metadata for exactly the accompanying native receive PCM span. */
 typedef struct UrpNativeReceiveMetadata {
-	uint32_t struct_size;	     /**< Size negotiated by the direct callback version. */
-	uint32_t abi_version;	     /**< 1 for callback v7, 2 for callback v8. */
+	uint32_t struct_size;	     /**< Exact complete record size (or enclosing v2 size). */
+	uint32_t abi_version;	     /**< Metadata ABI negotiated by the direct callback version. */
 	uint64_t generation_id;	     /**< Source radio generation. */
 	uint64_t first_sample_index; /**< First source-native frame in this span. */
 	uint32_t frame_count;	     /**< Exact accompanying mono sample count. */
@@ -587,13 +589,21 @@ typedef struct UrpNativeReceiveMetadata {
 	uint32_t vad_voice_active;	 /**< Latest actual neural decision, zero or one. */
 	float vad_score; /**< Latest actual normalized score; priming is not speech. */
 	int32_t status; /**< Zero success; negative cancels receive, with optional zero identity. */
-	uint32_t carrier_active;    /**< Independent resolved carrier for this native span. */
-	uint32_t subaudible_active; /**< Resolved tone qualification; can be CTCSS or DCS. */
-	int32_t ctcss_decode_index; /**< Exact DSP index, or -1 when not decoded. */
-	uint32_t dcs_valid;	    /**< Separate configured DCS validity, not CTCSS. */
 } UrpNativeReceiveMetadata;
 
-/** Process one exact span while this immutable metadata remains borrowed. */
+/** Native Product callback ABI 8 alone supplies this complete record. */
+typedef struct UrpNativeReceiveMetadataV2 {
+	UrpNativeReceiveMetadata v1; /**< Common prefix; size and version describe this record. */
+	uint32_t carrier_active;     /**< Independent resolved carrier for this native span. */
+	uint32_t subaudible_active;  /**< Resolved tone qualification; can be CTCSS or DCS. */
+	int32_t ctcss_decode_index;  /**< Exact DSP index, or -1 when not decoded. */
+	uint32_t dcs_valid;	     /**< Separate configured DCS validity, not CTCSS. */
+} UrpNativeReceiveMetadataV2;
+
+/** Process one exact span while this immutable metadata remains borrowed.
+ * ABI 7 supplies the complete v1 object. ABI 8 supplies a pointer to the
+ * first member of a v2 object; check exact size and metadata version before
+ * converting to UrpNativeReceiveMetadataV2 and reading its trailing fields. */
 typedef int (*UrpNativeReceive)(void *, const UrpNativeReceiveMetadata *, float *, uint32_t);
 
 /** Typed programme-buffering contract, independent of exact source provenance. */

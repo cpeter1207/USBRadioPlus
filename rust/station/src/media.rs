@@ -25,7 +25,7 @@ use crate::{
 pub struct DirectReceiveMetadata {
     /// Exact complete record size.
     pub struct_size: u32,
-    /// Receive metadata contract, two.
+    /// Receive metadata version.
     pub abi_version: u32,
     /// Source radio generation.
     pub generation_id: u64,
@@ -51,6 +51,19 @@ pub struct DirectReceiveMetadata {
     pub vad_score: f32,
     /// Zero success; negative cancels receive even when source identity is unavailable.
     pub status: i32,
+}
+
+impl DirectReceiveMetadata {
+    /// Exact historical receive metadata ABI.
+    pub const ABI_VERSION: u32 = 1;
+}
+
+/// Complete native Product ABI 8 receive record; v1 is the first member.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct DirectReceiveMetadataV2 {
+    /// Shared wire prefix. Size and version describe this record.
+    pub v1: DirectReceiveMetadata,
     /// Independently resolved carrier for this source-native span.
     pub carrier_active: u32,
     /// Independent qualification indication, which can be CTCSS or DCS.
@@ -61,36 +74,37 @@ pub struct DirectReceiveMetadata {
     pub dcs_valid: u32,
 }
 
-impl DirectReceiveMetadata {
+impl DirectReceiveMetadataV2 {
     /// Exact callback metadata ABI including independent source-timed signals.
     pub const ABI_VERSION: u32 = 2;
-    const V1_BYTES: u32 = std::mem::offset_of!(Self, carrier_active) as u32;
 
     /// Publish only the metadata prefix negotiated by the retained callback.
     pub(crate) fn for_callbacks(mut self, callbacks: DirectCallbacks) -> Self {
         if callbacks.abi_version == DirectCallbacks::METADATA_V1_ABI_VERSION {
-            self.struct_size = Self::V1_BYTES;
-            self.abi_version = 1;
+            self.v1.struct_size = std::mem::size_of::<DirectReceiveMetadata>() as u32;
+            self.v1.abi_version = DirectReceiveMetadata::ABI_VERSION;
         }
         self
     }
 
     pub(crate) fn from_result(result: usbradioplus_radio::ReceiveResult) -> Self {
         Self {
-            struct_size: std::mem::size_of::<Self>() as u32,
-            abi_version: Self::ABI_VERSION,
-            generation_id: result.generation_id,
-            first_sample_index: result.first_sample_index,
-            frame_count: result.frame_count,
-            raw_receiver_keyed: u32::from(result.raw_receiver_keyed),
-            receiver_keyed: u32::from(result.receiver_keyed),
-            vad_mode: result.vad_mode as u32,
-            rf_burst_id: result.rf_burst_id,
-            vad_voice_sample_index: result.vad_voice_sample_index,
-            vad_preroll_frames: result.vad_preroll_frames,
-            vad_voice_active: u32::from(result.vad_voice_active),
-            vad_score: result.vad_score,
-            status: 0,
+            v1: DirectReceiveMetadata {
+                struct_size: std::mem::size_of::<Self>() as u32,
+                abi_version: Self::ABI_VERSION,
+                generation_id: result.generation_id,
+                first_sample_index: result.first_sample_index,
+                frame_count: result.frame_count,
+                raw_receiver_keyed: u32::from(result.raw_receiver_keyed),
+                receiver_keyed: u32::from(result.receiver_keyed),
+                vad_mode: result.vad_mode as u32,
+                rf_burst_id: result.rf_burst_id,
+                vad_voice_sample_index: result.vad_voice_sample_index,
+                vad_preroll_frames: result.vad_preroll_frames,
+                vad_voice_active: u32::from(result.vad_voice_active),
+                vad_score: result.vad_score,
+                status: 0,
+            },
             carrier_active: u32::from(result.carrier_active),
             subaudible_active: u32::from(result.subaudible_active),
             ctcss_decode_index: result

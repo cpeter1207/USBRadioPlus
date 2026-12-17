@@ -1085,21 +1085,24 @@ fn fail_receive(context: &mut ReceiveContext, frames: usize) -> c_int {
     };
     context.station.publish_qualification(qualification);
     if let Some(direct) = context.station.direct {
-        let metadata = crate::DirectReceiveMetadata {
-            struct_size: std::mem::size_of::<crate::DirectReceiveMetadata>() as u32,
-            abi_version: crate::DirectReceiveMetadata::ABI_VERSION,
-            frame_count: frames as u32,
-            vad_voice_sample_index: u64::MAX,
-            status: CALLBACK_FAILED,
+        let metadata = crate::DirectReceiveMetadataV2 {
+            v1: crate::DirectReceiveMetadata {
+                struct_size: std::mem::size_of::<crate::DirectReceiveMetadataV2>() as u32,
+                abi_version: crate::DirectReceiveMetadataV2::ABI_VERSION,
+                frame_count: frames as u32,
+                vad_voice_sample_index: u64::MAX,
+                status: CALLBACK_FAILED,
+                ..crate::DirectReceiveMetadata::default()
+            },
             ctcss_decode_index: -1,
-            ..crate::DirectReceiveMetadata::default()
+            ..crate::DirectReceiveMetadataV2::default()
         }
         .for_callbacks(direct);
         // SAFETY: the retained direct endpoint accepts cancellation without source identity.
         unsafe {
             (direct.receive.expect("validated direct receive"))(
                 direct.receive_context,
-                &metadata,
+                std::ptr::from_ref(&metadata).cast(),
                 context.mono.as_mut_ptr(),
                 frames as u32,
             );
@@ -1174,13 +1177,13 @@ unsafe extern "C" fn receive_callback(
     if let Some(direct) = station.direct {
         station.publish_qualification(metadata.qualification);
         let direct_metadata =
-            crate::DirectReceiveMetadata::from_result(result).for_callbacks(direct);
+            crate::DirectReceiveMetadataV2::from_result(result).for_callbacks(direct);
         // SAFETY: attachment validated and retained these endpoints until stream
         // shutdown; mono is the exact processed span owned by this callback.
         let status = unsafe {
             (direct.receive.expect("validated direct receive"))(
                 direct.receive_context,
-                &direct_metadata,
+                std::ptr::from_ref(&direct_metadata).cast(),
                 context.mono.as_mut_ptr(),
                 frame_count,
             )

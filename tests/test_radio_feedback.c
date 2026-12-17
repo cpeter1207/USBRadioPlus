@@ -15,9 +15,14 @@ _Static_assert(URP_PRODUCT_NATIVE_DIRECT_CALLBACKS_ABI_VERSION == 8,
 	       "Standalone direct callback ABI carries independent timed signals");
 _Static_assert(URP_AST_DIRECT_CALLBACKS_METADATA_V1_ABI_VERSION == 7,
 	       "legacy Product callback ABI");
-_Static_assert(offsetof(UrpNativeReceiveMetadata, carrier_active) == 72, "ABI 1 receive prefix");
-_Static_assert(sizeof(UrpNativeReceiveMetadata) == 88, "ABI 2 receive record");
-_Static_assert(URP_NATIVE_RECEIVE_METADATA_ABI_VERSION == 2, "ABI 2 receive version");
+_Static_assert(offsetof(UrpNativeReceiveMetadataV2, carrier_active) == 72, "ABI 1 receive prefix");
+_Static_assert(sizeof(UrpNativeReceiveMetadata) == 72 &&
+		       URP_NATIVE_RECEIVE_METADATA_ABI_VERSION == 1,
+	       "exact legacy wire record");
+_Static_assert(offsetof(UrpNativeReceiveMetadataV2, v1) == 0,
+	       "registered callback pointer is unchanged");
+_Static_assert(sizeof(UrpNativeReceiveMetadataV2) == 88, "ABI 2 receive record");
+_Static_assert(URP_NATIVE_RECEIVE_METADATA_V2_ABI_VERSION == 2, "ABI 2 receive version");
 _Static_assert(URP_AST_DIRECT_TX_LINKED == 1, "linked-source metadata flag");
 _Static_assert(URP_AST_DIRECT_TX_PRESERVE_TIMING == 2, "protected-timing metadata flag");
 _Static_assert(sizeof(UrpAstFeedbackBinding) == 40, "acknowledged option envelope layout");
