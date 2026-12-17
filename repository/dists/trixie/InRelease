@@ -1,0 +1,46 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA512
+
+Origin: USBRadioPlus
+Label: USBRadioPlus
+Suite: trixie
+Codename: trixie
+Date: Thu, 17 Dec 2026 19:10:09 UTC
+Architectures: amd64 arm64
+Components: main
+Description: USBRadioPlus alpha packages for ASL3
+MD5Sum:
+ 3f7d6e2040a64ca4bd1f0f6081d95f26 137003 main/binary-amd64/Packages
+ 60d7ec0d63e6aaf4d3036c70916e3d0b 30568 main/binary-amd64/Packages.gz
+ d54f289013b4dd2d2fc1ad9476d88868 143 main/binary-amd64/Release
+ 7fb0afd49ee91fd60aa1ac9cd085ff59 137011 main/binary-arm64/Packages
+ 11aa4bae8b6172960a9d7ef8a522f792 30537 main/binary-arm64/Packages.gz
+ 93c3386fbe84ff69eaa186077beaa099 143 main/binary-arm64/Release
+SHA1:
+ 4197fcddef04ea4c06068aaa27b5eb7335be4a51 137003 main/binary-amd64/Packages
+ 83e9527dbca27585c1357bad635e76b1678f9305 30568 main/binary-amd64/Packages.gz
+ 5c3b7e0ccfa25bb832d1ace63468e9f21d9f1482 143 main/binary-amd64/Release
+ 9f315deeffe9cf40f6e4d16bea592406d042754b 137011 main/binary-arm64/Packages
+ 3fd6881f46755dea7576decfaa1fd063a2459b58 30537 main/binary-arm64/Packages.gz
+ 234a7acd006c30c3dd33e966c9ca4f633beea1e9 143 main/binary-arm64/Release
+SHA256:
+ fe99927ec32c6edee80e5871ca08195a300442b1a782e1d3a7f076e578a1e2cd 137003 main/binary-amd64/Packages
+ bf07cf17605c20df2c0bda251dde47c5de69ffb5ca90befb4de276f888ba0c12 30568 main/binary-amd64/Packages.gz
+ 525681390319dc959bc0d941df033274e21b1dab533424b9761470f79a7bfc0d 143 main/binary-amd64/Release
+ a0eeee17d65c3ceb7caef889f4384da35b72294158ab405af5f7f8d65514e51c 137011 main/binary-arm64/Packages
+ 1a5ad7d14393439183b8b5e09d5bb03a3fc63b8c9536236121866480c65ef28a 30537 main/binary-arm64/Packages.gz
+ 4c38a8e8ecc7bae18bdc031fd8aea866c11ab38f33db530244cad1e460c44a23 143 main/binary-arm64/Release
+-----BEGIN PGP SIGNATURE-----
+
+iQGzBAEBCgAdFiEEoNWnng9cRenmNnmVCVFQK6x5XlUFAmskM5EACgkQCVFQK6x5
+XlUcRwv9HZa3Uabrx+7bfp5iWMMzKLjJb6xtY/IgEeE0gT369sJTN1k7Z17gvAwq
+NIKo+rmOqqKSd2sIqPPu69kpPOG+KpKvkjgknJQ1u7MbhacYYEnceugHnZ9umnzN
+jx/FxQA0HVkTc623MhLH7OTJTqJEb7FwrGyqq7sVfaELHBGMCKkzb6UmQIIalVVq
+DHdz4mVKE2sCBy/Cstzgpvpn4F6bpwRxFe3o0Il2kbN5sKGpDyjKgNSa4ATOZwwF
+kz28ANTJp9coOL5KHKD4ne9v5xaZOMjrNJYxIWvf+dv5sj5HydAUQ7pi5Omn2ZFw
+gstSp6cZAbUdp/TGdULUCV8jQc5E7CKuoJt6tgzRXO/DB2MZMtL+E1/WgRgLaYaL
+tfMKxwF/Om08FU1up+numVDXEsENK7zCO+MzEEdG+w+02NpV5Zh8dhtS+DjJhJxL
+/0/yPXUj+2U2YvXK3MfPPMlrifUbsHcDN3DsaDhxFoYcUJEEHTCTJoKjwBKoz0j3
+ddgNbUza
+=KBAi
+-----END PGP SIGNATURE-----

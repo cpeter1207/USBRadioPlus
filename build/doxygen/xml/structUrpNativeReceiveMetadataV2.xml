@@ -1,0 +1,110 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.9.8" xml:lang="en-US">
+  <compounddef id="structUrpNativeReceiveMetadataV2" kind="struct" language="C++" prot="public">
+    <compoundname>UrpNativeReceiveMetadataV2</compoundname>
+    <includes refid="usbradioplus__product_8h" local="no">usbradioplus_product.h</includes>
+    <sectiondef kind="public-attrib">
+      <memberdef kind="variable" id="structUrpNativeReceiveMetadataV2_1a569982dfe3eda5c683887698bfdaa81c" prot="public" static="no" mutable="no">
+        <type><ref refid="structUrpNativeReceiveMetadata" kindref="compound">UrpNativeReceiveMetadata</ref></type>
+        <definition>UrpNativeReceiveMetadata UrpNativeReceiveMetadataV2::v1</definition>
+        <argsstring></argsstring>
+        <name>v1</name>
+        <qualifiedname>UrpNativeReceiveMetadataV2::v1</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Common prefix; size and version describe this record. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="rust/product/include/usbradioplus_product.h" line="596" column="26" bodyfile="rust/product/include/usbradioplus_product.h" bodystart="596" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structUrpNativeReceiveMetadataV2_1a29bec7ac961a2b73d24976ef1bcc14cc" prot="public" static="no" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t UrpNativeReceiveMetadataV2::carrier_active</definition>
+        <argsstring></argsstring>
+        <name>carrier_active</name>
+        <qualifiedname>UrpNativeReceiveMetadataV2::carrier_active</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Independent resolved carrier for this native span. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="rust/product/include/usbradioplus_product.h" line="597" column="10" bodyfile="rust/product/include/usbradioplus_product.h" bodystart="597" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structUrpNativeReceiveMetadataV2_1aae4dc3b0ab05770f27a72331d15a1f88" prot="public" static="no" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t UrpNativeReceiveMetadataV2::subaudible_active</definition>
+        <argsstring></argsstring>
+        <name>subaudible_active</name>
+        <qualifiedname>UrpNativeReceiveMetadataV2::subaudible_active</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Resolved tone qualification; can be CTCSS or DCS. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="rust/product/include/usbradioplus_product.h" line="598" column="10" bodyfile="rust/product/include/usbradioplus_product.h" bodystart="598" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structUrpNativeReceiveMetadataV2_1a0b4df8b79dbdb624433ac87909f31745" prot="public" static="no" mutable="no">
+        <type>int32_t</type>
+        <definition>int32_t UrpNativeReceiveMetadataV2::ctcss_decode_index</definition>
+        <argsstring></argsstring>
+        <name>ctcss_decode_index</name>
+        <qualifiedname>UrpNativeReceiveMetadataV2::ctcss_decode_index</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Exact DSP index, or -1 when not decoded. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="rust/product/include/usbradioplus_product.h" line="599" column="9" bodyfile="rust/product/include/usbradioplus_product.h" bodystart="599" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="structUrpNativeReceiveMetadataV2_1a89f2e0c0308f45dc996237dc03cbcd86" prot="public" static="no" mutable="no">
+        <type>uint32_t</type>
+        <definition>uint32_t UrpNativeReceiveMetadataV2::dcs_valid</definition>
+        <argsstring></argsstring>
+        <name>dcs_valid</name>
+        <qualifiedname>UrpNativeReceiveMetadataV2::dcs_valid</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+<para>Separate configured DCS validity, not CTCSS. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="rust/product/include/usbradioplus_product.h" line="600" column="10" bodyfile="rust/product/include/usbradioplus_product.h" bodystart="600" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+<para>Native Product callback ABI 8 alone supplies this complete record. </para>
+    </detaileddescription>
+    <collaborationgraph>
+      <node id="2">
+        <label>UrpNativeReceiveMetadata</label>
+        <link refid="structUrpNativeReceiveMetadata"/>
+      </node>
+      <node id="1">
+        <label>UrpNativeReceiveMetadataV2</label>
+        <link refid="structUrpNativeReceiveMetadataV2"/>
+        <childnode refid="2" relation="usage">
+          <edgelabel>v1</edgelabel>
+        </childnode>
+      </node>
+    </collaborationgraph>
+    <location file="rust/product/include/usbradioplus_product.h" line="595" column="1" bodyfile="rust/product/include/usbradioplus_product.h" bodystart="595" bodyend="601"/>
+    <listofallmembers>
+      <member refid="structUrpNativeReceiveMetadataV2_1a29bec7ac961a2b73d24976ef1bcc14cc" prot="public" virt="non-virtual"><scope>UrpNativeReceiveMetadataV2</scope><name>carrier_active</name></member>
+      <member refid="structUrpNativeReceiveMetadataV2_1a0b4df8b79dbdb624433ac87909f31745" prot="public" virt="non-virtual"><scope>UrpNativeReceiveMetadataV2</scope><name>ctcss_decode_index</name></member>
+      <member refid="structUrpNativeReceiveMetadataV2_1a89f2e0c0308f45dc996237dc03cbcd86" prot="public" virt="non-virtual"><scope>UrpNativeReceiveMetadataV2</scope><name>dcs_valid</name></member>
+      <member refid="structUrpNativeReceiveMetadataV2_1aae4dc3b0ab05770f27a72331d15a1f88" prot="public" virt="non-virtual"><scope>UrpNativeReceiveMetadataV2</scope><name>subaudible_active</name></member>
+      <member refid="structUrpNativeReceiveMetadataV2_1a569982dfe3eda5c683887698bfdaa81c" prot="public" virt="non-virtual"><scope>UrpNativeReceiveMetadataV2</scope><name>v1</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>
