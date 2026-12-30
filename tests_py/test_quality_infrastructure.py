@@ -6,7 +6,7 @@ from pathlib import Path
 ## Repository root containing the artifacts under test.
 ROOT = Path(__file__).resolve().parents[1]
 ## Reusable workflow reference required by the code repository's callers.
-WORKFLOW_REF = "cpeter1207/USBRadioPlus-Workflows/.github/workflows/{}@main"
+WORKFLOW_REF = "cpeter1207/rptadv-shared-library-workflows/.github/workflows/radio-usb-{}@6a25fe3f15eafae61a7deba6fe32a102e0d826ce"
 
 
 def read(path):
