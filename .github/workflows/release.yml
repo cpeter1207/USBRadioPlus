@@ -27,7 +27,7 @@ permissions:
 
 jobs:
   release:
-    uses: cpeter1207/USBRadioPlus-Workflows/.github/workflows/release.yml@main
+    uses: cpeter1207/rptadv-shared-library-workflows/.github/workflows/radio-usb-release.yml@6a25fe3f15eafae61a7deba6fe32a102e0d826ce
     with:
       release_version: ${{ inputs.release_version }}
       changes: ${{ inputs.changes }}
@@ -35,7 +35,7 @@ jobs:
 
   publish-containers:
     needs: release
-    uses: cpeter1207/USBRadioPlus-Workflows/.github/workflows/containers.yml@main
+    uses: cpeter1207/rptadv-shared-library-workflows/.github/workflows/radio-usb-containers.yml@6a25fe3f15eafae61a7deba6fe32a102e0d826ce
     with:
       source_ref: ${{ needs.release.outputs.tag_name }}
       publish: true
@@ -43,7 +43,7 @@ jobs:
 
   packages:
     needs: release
-    uses: cpeter1207/USBRadioPlus-Workflows/.github/workflows/packages.yml@main
+    uses: cpeter1207/rptadv-shared-library-workflows/.github/workflows/radio-usb-packages.yml@6a25fe3f15eafae61a7deba6fe32a102e0d826ce
     with:
       source_ref: ${{ needs.release.outputs.tag_name }}
       package_version: ${{ inputs.release_version }}

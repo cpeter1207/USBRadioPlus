@@ -26,7 +26,7 @@ permissions:
 
 jobs:
   containers:
-    uses: cpeter1207/USBRadioPlus-Workflows/.github/workflows/containers.yml@main
+    uses: cpeter1207/rptadv-shared-library-workflows/.github/workflows/radio-usb-containers.yml@6a25fe3f15eafae61a7deba6fe32a102e0d826ce
     with:
       publish: ${{ inputs.publish == true }}
       quality_only: ${{ inputs.quality_only == true }}
