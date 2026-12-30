@@ -5,11 +5,6 @@
     "packages": ["librptadvradio5", "librptadvradio-dev"]
   },
   {
-    "repository": "rptadv-gpio-adapter",
-    "sha": "da8ef4e7470c804f17423c66ff86e09db0b99d38",
-    "packages": ["librptadv-gpio-adapter1", "librptadv-gpio-adapter-dev"]
-  },
-  {
     "repository": "rate_adjusting_pcm_ring",
     "sha": "360e7312a4a367418ddac04bd81b8996d8a0ae80",
     "packages": ["librate-adjusting-pcm-ring3", "librate-adjusting-pcm-ring3-dev"]
@@ -18,10 +13,5 @@
     "repository": "librptadvremote",
     "sha": "041b16b253853d70ef02caf08e217fae06e7e2e3",
     "packages": ["librptadvremote1", "librptadvremote-dev"]
-  },
-  {
-    "repository": "rptadv-hamlib-adapter",
-    "sha": "fb054d720c6b894008b277fe7cc9737dc7173ff1",
-    "packages": ["librptadv-hamlib-adapter1", "librptadv-hamlib-adapter-dev"]
   }
 ]
