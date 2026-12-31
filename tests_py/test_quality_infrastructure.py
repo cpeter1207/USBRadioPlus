@@ -29,7 +29,7 @@ def test_quality_matrix_covers_every_supported_platform():
     assert f"uses: {WORKFLOW_REF.format('preflight.yml')}" in workflow
     assert (
         "uses: cpeter1207/rptadv-shared-library-workflows/.github/workflows/"
-        "radio-usb-quality.yml@a494f0f0592f8a350987f27f3a5b4146d70e2490"
+        "radio-usb-quality.yml@eb846fba4621805feaab17dcc4f9e94b5ec0eaf0"
     ) in workflow
     assert "contents: read" in workflow
     assert "contents: write" not in workflow
