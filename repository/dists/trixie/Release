@@ -1,0 +1,29 @@
+Origin: USBRadioPlus
+Label: USBRadioPlus
+Suite: trixie
+Codename: trixie
+Date: Thu, 31 Dec 2026 02:25:47 UTC
+Architectures: amd64 arm64
+Components: main
+Description: USBRadioPlus alpha packages for ASL3
+MD5Sum:
+ 95a69ed57aeb380166bc649f10a23727 153487 main/binary-amd64/Packages
+ 16297c0e9ba195141e67167f0a25259c 34449 main/binary-amd64/Packages.gz
+ d54f289013b4dd2d2fc1ad9476d88868 143 main/binary-amd64/Release
+ aaecc2b51b8ee8f6fa98ea2a6734ade6 153498 main/binary-arm64/Packages
+ 9bd10bb8326b6dbf5fbc05cda329a8ef 34393 main/binary-arm64/Packages.gz
+ 93c3386fbe84ff69eaa186077beaa099 143 main/binary-arm64/Release
+SHA1:
+ f4f1e655ce2922e2bdb3922ead33abcac88f9bc2 153487 main/binary-amd64/Packages
+ d76a324831dde653a19fdf350e05016e5bb80356 34449 main/binary-amd64/Packages.gz
+ 5c3b7e0ccfa25bb832d1ace63468e9f21d9f1482 143 main/binary-amd64/Release
+ 2c56143aba71fa91d8ebaea6c8254b0a34a0be08 153498 main/binary-arm64/Packages
+ 7822e128386a7dd964ba4d06bd7e6efdff451978 34393 main/binary-arm64/Packages.gz
+ 234a7acd006c30c3dd33e966c9ca4f633beea1e9 143 main/binary-arm64/Release
+SHA256:
+ d346a91ca255050f777f28cf37c950e4130810b4abc4ee3d9120c8529fad7db0 153487 main/binary-amd64/Packages
+ 6d1451454464534e184377aa80c06a277d11401f4a1cee2801fba71b09fedc42 34449 main/binary-amd64/Packages.gz
+ 525681390319dc959bc0d941df033274e21b1dab533424b9761470f79a7bfc0d 143 main/binary-amd64/Release
+ 4a773478d5d41e7f8ab15157cdcfed07218638274ab42969bca03dca3c0d0c4d 153498 main/binary-arm64/Packages
+ 9fe194fe6701f7bfcc3443ce1453ac6374ae87cf7482b19426835c07438ce599 34393 main/binary-arm64/Packages.gz
+ 4c38a8e8ecc7bae18bdc031fd8aea866c11ab38f33db530244cad1e460c44a23 143 main/binary-arm64/Release

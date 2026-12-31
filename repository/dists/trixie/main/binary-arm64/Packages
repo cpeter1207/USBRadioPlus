@@ -1,0 +1,3700 @@
+Package: app-rpt-advanced
+Source: rpt-advanced
+Version: 0.1.0~alpha36-1
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 3896
+Depends: libc6 (>= 2.34), libgcc-s1 (>= 4.2), librptadv-control-asterisk-adapter1 (= 0.1.0~alpha36-1), librptadv-file-adapter2 (= 0.1.0~alpha36-1), librptadv-product3 (= 0.1.0~alpha36-1), librptadv-speech-adapter2 (= 0.1.0~alpha36-1), libssl3t64 (>= 3.0.0), asterisk-abi-1fb7f5c06d7a2052e38d021b3d8ca151, rpt-advanced-api (>= 0.1.0~alpha3-1), librate-adjusting-pcm-ring3 (>= 3.0.0~alpha6), librptadv-samplerate-adapter2 (>= 0.2.0~alpha3), librptadvecholink1 (>= 0.1.0~alpha3-1)
+Suggests: usbradioplus (>= 0.1.0~alpha40-1)
+Breaks: rpt-advanced-watchdog (<< 0.1.0~alpha4-1)
+Homepage: https://github.com/cpeter1207/rpt_advanced
+Priority: optional
+Section: hamradio
+Filename: pool/main/r/rpt-advanced/app-rpt-advanced_0.1.0~alpha36-1_arm64.deb
+Size: 1325408
+SHA256: 4cb02a5d57d6e63d5ca844d62c1203863d0bcbcbc0a11eded94afa5b01d83c96
+SHA1: cd0023a4c49f8159172e599ede79c3e5403f5c29
+MD5sum: 280851a1f9aa6fd510f2755f9323da2d
+Description: optional Asterisk adapter for the RPT Advanced controller
+ Deprecated Asterisk module adapter for RadioPlusAdvanced channels. It may be
+ installed independently of the standalone controller package.
+
+Package: app-rpt-advanced-dbgsym
+Source: rpt-advanced
+Version: 0.1.0~alpha36-1
+Auto-Built-Package: debug-symbols
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 1449
+Depends: app-rpt-advanced (= 0.1.0~alpha36-1)
+Priority: optional
+Section: debug
+Filename: pool/main/r/rpt-advanced/app-rpt-advanced-dbgsym_0.1.0~alpha36-1_arm64.deb
+Size: 235836
+SHA256: 6ab4d454e6d76713f5f499cf192983a769ff880dcb508dc4b36661face6d8c2b
+SHA1: 7807b898decc9d85be4a5865f94d619dbc47d4e2
+MD5sum: 0919ff20054e7020e059029182614a46
+Description: debug symbols for app-rpt-advanced
+Build-Ids: b52ba50f1b1df96acd7ab878d8cd25cd25f5c9bf cd956051268628b0cc0b7a36f986b5109f365f07
+
+Package: librate-adjusting-pcm-ring-dev
+Source: rate-adjusting-pcm-ring
+Version: 1.0.1-1.deb13
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 27
+Depends: librate-adjusting-pcm-ring1 (= 1.0.1-1.deb13), libsamplerate0-dev
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/rate_adjusting_pcm_ring
+Priority: optional
+Section: libs
+Filename: pool/main/r/rate-adjusting-pcm-ring/librate-adjusting-pcm-ring-dev_1.0.1-1.deb13_arm64.deb
+Size: 7128
+SHA256: da9b1715f938ff2ada4c4d48504d6b588b076882fab0920c69a322ec245c0f6d
+SHA1: 4415c5275aff2df01307e1053a74eff7da6168d8
+MD5sum: afe91ce60c35a49789975bc86dca3ec7
+Description: development files for the rate-adjusting PCM playout ring
+ Header and pkg-config metadata for applications that link dynamically against
+ the ABI-major 1 rate-adjusting PCM playout ring.
+
+Package: librate-adjusting-pcm-ring1
+Source: rate-adjusting-pcm-ring
+Version: 1.0.1-1.deb13
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 80
+Depends: libc6 (>= 2.17), libsamplerate0 (>= 0.1.7)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/rate_adjusting_pcm_ring
+Priority: optional
+Section: libs
+Filename: pool/main/r/rate-adjusting-pcm-ring/librate-adjusting-pcm-ring1_1.0.1-1.deb13_arm64.deb
+Size: 6752
+SHA256: 10f1d634f8120a1623f8456c9cc6f69f02e8fdc69d2d58cf0f2aeddcc09f6053
+SHA1: fde6527a997f97320e6e4b333e284153fb953903
+MD5sum: ec4939b62f8f2040d385783013ef5e71
+Description: lock-free rate-adjusting PCM playout ring
+ Shared library for a single-producer/single-consumer signed PCM ring with
+ persistent libsamplerate clock recovery and bounded packet-loss concealment.
+
+Package: librate-adjusting-pcm-ring2
+Source: rate-adjusting-pcm-ring
+Version: 2.0.0~alpha4-1
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 336
+Depends: libc6 (>= 2.34), libgcc-s1 (>= 4.2), librptadv-samplerate-adapter1 (>= 0.1.0~alpha3)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/rate_adjusting_pcm_ring
+Priority: optional
+Section: libs
+Filename: pool/main/r/rate-adjusting-pcm-ring/librate-adjusting-pcm-ring2_2.0.0~alpha4-1_arm64.deb
+Size: 122572
+SHA256: 275d04c47dad13c2823fc3130c668664d751273cad4b6c98a37ac45cdc651b5c
+SHA1: bc259960e6a596567a82bceb2e406f469b4cd6a3
+MD5sum: d0a95f93a7bff70d6096eba591f95fd1
+Description: lock-free canonical-F32 rate-adjusting PCM ring
+ Rust shared library for single-producer/single-consumer PCM playout with
+ persistent sample-rate conversion, clock recovery, and bounded concealment.
+
+Package: librate-adjusting-pcm-ring2-dev
+Source: rate-adjusting-pcm-ring
+Version: 2.0.0~alpha4-1
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 30
+Depends: librate-adjusting-pcm-ring2 (= 2.0.0~alpha4-1)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/rate_adjusting_pcm_ring
+Priority: optional
+Section: libs
+Filename: pool/main/r/rate-adjusting-pcm-ring/librate-adjusting-pcm-ring2-dev_2.0.0~alpha4-1_arm64.deb
+Size: 7068
+SHA256: 42bab73ad7c48c74938d55952e0fe6b745ddefb6278cd0b1d45de1bc94e72c43
+SHA1: a37c910d386523b0ff7695e9923301cfc6e97d83
+MD5sum: 3c6ad14306332052fbe49a98690ce3c3
+Description: development files for the F32 rate-adjusting PCM ring
+ Public descriptor header and pkg-config metadata for consumers of the
+ dynamically linked ABI-major-2 canonical-F32 PCM ring.
+
+Package: librate-adjusting-pcm-ring3
+Source: rate-adjusting-pcm-ring
+Version: 3.0.0~alpha9-2
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 337
+Depends: libc6 (>= 2.34), libgcc-s1 (>= 4.2), librptadv-samplerate-adapter2 (>= 0.2.0~alpha4)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/rate_adjusting_pcm_ring
+Priority: optional
+Section: libs
+Filename: pool/main/r/rate-adjusting-pcm-ring/librate-adjusting-pcm-ring3_3.0.0~alpha9-2_arm64.deb
+Size: 132696
+SHA256: 208938abde425f12838f944d96b3f97c4ad61ecd20b847ea65e6839f3454fdd8
+SHA1: ec7d8af469a6f75844069dd691a61cd73b7e3ff8
+MD5sum: 5dbaba39d9fd01722058f14c3167010d
+Description: lock-free canonical-F32 rate-adjusting PCM ring
+ Rust shared library for single-producer/single-consumer PCM playout with
+ persistent sample-rate conversion, clock recovery, and selectable
+ G.711 Appendix I loss concealment.
+
+Package: librate-adjusting-pcm-ring3-dev
+Source: rate-adjusting-pcm-ring
+Version: 3.0.0~alpha9-2
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 48
+Depends: librate-adjusting-pcm-ring3 (= 3.0.0~alpha9-2)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/rate_adjusting_pcm_ring
+Priority: optional
+Section: libs
+Filename: pool/main/r/rate-adjusting-pcm-ring/librate-adjusting-pcm-ring3-dev_3.0.0~alpha9-2_arm64.deb
+Size: 16024
+SHA256: af74430ba872931b007eb484484ef356c0a97573947bb7ab3a2d14b23264dd7c
+SHA1: 8daa03d074993f4c6fc15de8189a1ac49b738cce
+MD5sum: cc7b23b45d5849644d3af82c50fd898d
+Description: development files for the F32 rate-adjusting PCM ring
+ Public descriptor header and pkg-config metadata for consumers of the
+ dynamically linked ABI-major-3 canonical-F32 PCM ring.
+
+Package: librnnoise-dev
+Source: rnnoise
+Version: 0.2-2
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 1470
+Depends: librnnoise0 (= 0.2-2)
+Multi-Arch: same
+Homepage: https://gitlab.xiph.org/xiph/rnnoise
+Priority: optional
+Section: libdevel
+Filename: pool/main/r/rnnoise/librnnoise-dev_0.2-2_arm64.deb
+Size: 1196836
+SHA256: 22775eaffab6e6aaae052037964c6c60ae25f653a786065c39a795a2a3d0ae2d
+SHA1: 623437f02b9ace1dd1ea15b85dd8fbd3aa96a6b9
+MD5sum: b63243196acd2ea7b01c39b20d0c2222
+Description: development files for the RNNoise audio library
+ This package provides the header, shared-library link, and pkg-config metadata
+ required to build applications using RNNoise.
+
+Package: librnnoise0
+Source: rnnoise
+Version: 0.2-2
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 1491
+Depends: libc6 (>= 2.17)
+Multi-Arch: same
+Homepage: https://gitlab.xiph.org/xiph/rnnoise
+Priority: optional
+Section: libs
+Filename: pool/main/r/rnnoise/librnnoise0_0.2-2_arm64.deb
+Size: 1191872
+SHA256: 54ee77be3ebf42f4e9620ed504b5a77b628f519f7aa659efce176867af05e64b
+SHA1: 9e155032b12bcf5ba02e112135bdc1feaf14c366
+MD5sum: f13aac13a7151796a8cdbbee61345f69
+Description: recurrent neural network audio noise suppression library
+ RNNoise combines signal processing and recurrent neural networks to suppress
+ background noise in speech audio.
+
+Package: librptadv-audio-crosspoint-dev
+Source: rpt-advanced-media
+Version: 0.1.3
+Architecture: arm64
+Maintainer: RPT Advanced Maintainers <cpeter1207@users.noreply.github.com>
+Installed-Size: 17
+Depends: librptadv-audio-crosspoint1 (= 0.1.3)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/rpt-advanced-media
+Priority: optional
+Section: libdevel
+Filename: pool/main/r/rpt-advanced-media/librptadv-audio-crosspoint-dev_0.1.3_arm64.deb
+Size: 3080
+SHA256: 89255d564f924d5b1b82a2a8dd8ede39068880f9aa8b34626ef599554a1b5a0b
+SHA1: 6c6c1ceb4750bc10707dec6497bd94f264f7a13a
+MD5sum: 76be01cf8993f0b9dc3860c5f94dbf1c
+Description: Development files for the RPT Advanced audio crosspoint
+ Header and linker symlink for the versioned audio crosspoint library.
+
+Package: librptadv-audio-crosspoint1
+Source: rpt-advanced-media
+Version: 0.1.3
+Architecture: arm64
+Maintainer: RPT Advanced Maintainers <cpeter1207@users.noreply.github.com>
+Installed-Size: 337
+Depends: libc6 (>= 2.34), libgcc-s1 (>= 4.2)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/rpt-advanced-media
+Priority: optional
+Section: hamradio
+Filename: pool/main/r/rpt-advanced-media/librptadv-audio-crosspoint1_0.1.3_arm64.deb
+Size: 120348
+SHA256: fc7576fbf600b36731004befeb7a10320fa65bb64d256a68817835c3be2e99f2
+SHA1: 75fe4721043d257c4ba30f0a3ad9fa2b5d087d31
+MD5sum: 00fa7319854b71580ebe29a9a30988b2
+Description: Real-time PCM and signaling crosspoint for RPT Advanced
+ Versioned library for routing authorized audio and signal blocks between
+ controller inputs and outputs.
+
+Package: librptadv-audio-crosspoint1-dbgsym
+Source: rpt-advanced-media
+Version: 0.1.3
+Auto-Built-Package: debug-symbols
+Architecture: arm64
+Maintainer: RPT Advanced Maintainers <cpeter1207@users.noreply.github.com>
+Installed-Size: 819
+Depends: librptadv-audio-crosspoint1 (= 0.1.3)
+Multi-Arch: same
+Priority: optional
+Section: debug
+Filename: pool/main/r/rpt-advanced-media/librptadv-audio-crosspoint1-dbgsym_0.1.3_arm64.deb
+Size: 736916
+SHA256: d49ea65c114d7f492531aa40a15b2ec5ece5d168dd1945925c17cf4379d9e71b
+SHA1: 98e0bde4c50b0a86a39ed9a241cbad0cb5e3e947
+MD5sum: b8d2967b3136ee2e64ab2660e114af2d
+Description: debug symbols for librptadv-audio-crosspoint1
+Build-Ids: 7dd5a54db8d58641eacd96297b9f306f128077ed
+
+Package: librptadv-bcg729-gpl2-0
+Source: rptadv-codec-adapters
+Version: 0.1.0~alpha3-1.deb13
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 156
+Depends: libc6 (>= 2.17)
+Priority: optional
+Section: libs
+Filename: pool/main/r/rptadv-codec-adapters/librptadv-bcg729-gpl2-0_0.1.0~alpha3-1.deb13_arm64.deb
+Size: 60784
+SHA256: 1fe53bf742b1087adf7f4aa27d85e7e6df6de3c92259bfa87e42f487b1a2c757
+SHA1: 347a2d43c0c7e65d33c21fbf4541c470c0727c46
+MD5sum: d01736d2a882573ef49f5dd8f6268256
+Description: pinned GPL2-compatible bcg729 1.0.4 shared backend
+ Version-qualified shared backend, separate from current GPL3 bcg729 libraries.
+
+Package: librptadv-codec-bcg7291
+Source: rptadv-codec-adapters
+Version: 0.1.0~alpha3-1.deb13
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 337
+Depends: librptadv-bcg729-gpl2-0 (= 0.1.0~alpha3-1.deb13), libc6 (>= 2.34), libgcc-s1 (>= 4.2)
+Priority: optional
+Section: libs
+Filename: pool/main/r/rptadv-codec-adapters/librptadv-codec-bcg7291_0.1.0~alpha3-1.deb13_arm64.deb
+Size: 124360
+SHA256: f04f2fe2da06f30a21e298c923e7cef789794d81440a6eedb737a2fcf71f4d58
+SHA1: ab81141c635a694b426ef5017ad4e324bc44c4d9
+MD5sum: 413123d3e5582e8be8fdfce37526423d
+Description: protocol-neutral G729A codec provider
+ Independent provider using a separately packaged GPL2-compatible bcg729 release.
+
+Package: librptadv-codec-dev
+Source: rptadv-codec-adapters
+Version: 0.1.0~alpha3-1.deb13
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 95
+Depends: librptadv-codec-g7111 (= 0.1.0~alpha3-1.deb13), librptadv-codec-pcm1 (= 0.1.0~alpha3-1.deb13), librptadv-codec-gsm1 (= 0.1.0~alpha3-1.deb13), librptadv-codec-opus1 (= 0.1.0~alpha3-1.deb13), librptadv-codec-speex1 (= 0.1.0~alpha3-1.deb13), librptadv-codec-spandsp1 (= 0.1.0~alpha3-1.deb13), librptadv-codec-bcg7291 (= 0.1.0~alpha3-1.deb13), librptadv-codec-ilbc1 (= 0.1.0~alpha3-1.deb13), librptadv-codec-dialogic1 (= 0.1.0~alpha3-1.deb13), librptadv-codec-ffmpeg1 (= 0.1.0~alpha3-1.deb13)
+Priority: optional
+Section: libdevel
+Filename: pool/main/r/rptadv-codec-adapters/librptadv-codec-dev_0.1.0~alpha3-1.deb13_arm64.deb
+Size: 16628
+SHA256: 294f00a579a16698be99500849fd5a4e821ccfdae1c1cabd99d20b9a56dd3cf5
+SHA1: 903947aa14f73c39bc1a73228779c1ef2b8103f3
+MD5sum: 801ef1b4468a3af05a9cb72f427b8b55
+Description: protocol-neutral codec provider development contract
+ Public C header and development links for independently loaded providers.
+
+Package: librptadv-codec-dialogic1
+Source: rptadv-codec-adapters
+Version: 0.1.0~alpha3-1.deb13
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 337
+Depends: librptadv-dialogic1 (= 0.1.0~alpha3-1.deb13), libc6 (>= 2.34), libgcc-s1 (>= 4.2)
+Priority: optional
+Section: libs
+Filename: pool/main/r/rptadv-codec-adapters/librptadv-codec-dialogic1_0.1.0~alpha3-1.deb13_arm64.deb
+Size: 123632
+SHA256: 97eea9a2515a560cc8f9b76d260e023f1a854a4e5759ab1db2c5536315d2a3e4
+SHA1: 3581435b7dc51e7124c8a70c6824a93c92f4aa4d
+MD5sum: abbb0c77bd832e8923b50355b57e8114
+Description: protocol-neutral Dialogic ADPCM provider
+ Independent provider using the released host-free Asterisk codec primitive.
+
+Package: librptadv-codec-ffmpeg1
+Source: rptadv-codec-adapters
+Version: 0.1.0~alpha3-1.deb13
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 337
+Depends: libavcodec61 (>= 7:7.1.5), libavutil59 (>= 7:7.1.5), libc6 (>= 2.34), libgcc-s1 (>= 4.2)
+Priority: optional
+Section: libs
+Filename: pool/main/r/rptadv-codec-adapters/librptadv-codec-ffmpeg1_0.1.0~alpha3-1.deb13_arm64.deb
+Size: 124824
+SHA256: e55440c992581a7720b305d5f35635ac0faefcbe4f0ea964a1f05186a8b9ef85
+SHA1: 0de54d6f0764954d5ddb595a20faf4d3c658f22c
+MD5sum: cb6d0e9fa3f752e0d2b808dcdea62516
+Description: protocol-neutral G723 codec provider
+ Independent G723 provider using dynamically linked avcodec and avutil.
+
+Package: librptadv-codec-g7111
+Source: rptadv-codec-adapters
+Version: 0.1.0~alpha3-1.deb13
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 337
+Depends: libc6 (>= 2.34), libgcc-s1 (>= 4.2)
+Priority: optional
+Section: libs
+Filename: pool/main/r/rptadv-codec-adapters/librptadv-codec-g7111_0.1.0~alpha3-1.deb13_arm64.deb
+Size: 126056
+SHA256: ff456cd4c9cda946ca770eee087159a2f045a0f5d897d56897331cc12b2ffd35
+SHA1: 58c258ecb81e9224bc33326543aeecb540c6a3a3
+MD5sum: fa23cb0251d5d25a473fc814cd730163
+Description: protocol-neutral G.711 codec provider
+ Versioned shared mu-law and A-law provider for RPT Advanced link adapters.
+
+Package: librptadv-codec-gsm1
+Source: rptadv-codec-adapters
+Version: 0.1.0~alpha3-1.deb13
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 337
+Depends: libc6 (>= 2.34), libgcc-s1 (>= 4.2), libgsm1 (>= 1.0.18)
+Priority: optional
+Section: libs
+Filename: pool/main/r/rptadv-codec-adapters/librptadv-codec-gsm1_0.1.0~alpha3-1.deb13_arm64.deb
+Size: 124276
+SHA256: cf53147be89174df510d1cdb9a9687d5c8b74643c887149a5b9e2b56f8ec57aa
+SHA1: 727c85198d21b4500874f16e96a08ed1d95f0697
+MD5sum: f8d500baabaa56742b2b2143236a56ad
+Description: protocol-neutral GSM FR codec provider
+ Independent shared provider using the released dynamic libgsm library.
+
+Package: librptadv-codec-ilbc1
+Source: rptadv-codec-adapters
+Version: 0.1.0~alpha3-1.deb13
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 337
+Depends: librptadv-ilbc2-2 (= 0.1.0~alpha3-1.deb13), libc6 (>= 2.34), libgcc-s1 (>= 4.2)
+Priority: optional
+Section: libs
+Filename: pool/main/r/rptadv-codec-adapters/librptadv-codec-ilbc1_0.1.0~alpha3-1.deb13_arm64.deb
+Size: 125028
+SHA256: 8ad2ee9a3409bbdc652344f6c7d658d6f2490f4de3fc22d88781f1a9a7ba929e
+SHA1: 2a12c84a7748e35c8a75c31e2bdc70c00dcd3183
+MD5sum: d2e6cae7a4218956a2e391f6eb8445f4
+Description: protocol-neutral explicit-mode iLBC provider
+ Independent provider for 20 ms and 30 ms iLBC frames.
+
+Package: librptadv-codec-opus1
+Source: rptadv-codec-adapters
+Version: 0.1.0~alpha3-1.deb13
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 337
+Depends: libc6 (>= 2.34), libgcc-s1 (>= 4.2), libopus0 (>= 1.1)
+Priority: optional
+Section: libs
+Filename: pool/main/r/rptadv-codec-adapters/librptadv-codec-opus1_0.1.0~alpha3-1.deb13_arm64.deb
+Size: 124680
+SHA256: ed64b837d08835952a133bdbe611e43e54858dcc9b247d8118458111b4c92070
+SHA1: a6f81c9b5d66d7f403eac835a3d1d1bae8918c3f
+MD5sum: 665f22703d7cedebe99a3da13e4e1291
+Description: protocol-neutral mono Opus codec provider
+ Independent shared provider using the released dynamic libopus library.
+
+Package: librptadv-codec-pcm1
+Source: rptadv-codec-adapters
+Version: 0.1.0~alpha3-1.deb13
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 337
+Depends: libc6 (>= 2.34), libgcc-s1 (>= 4.2)
+Priority: optional
+Section: libs
+Filename: pool/main/r/rptadv-codec-adapters/librptadv-codec-pcm1_0.1.0~alpha3-1.deb13_arm64.deb
+Size: 123724
+SHA256: baca9a290d77fdf599784e7579374c1eabbc2ec16e45833c81aba939fdecf40d
+SHA1: ee484a374c923448d96571cc1ff0e689cbc183df
+MD5sum: 91c0fad36857391224fd8babb6aeb915
+Description: protocol-neutral signed PCM codec provider
+ Versioned big-endian 8 kHz and little-endian 16 kHz serialization provider.
+
+Package: librptadv-codec-spandsp1
+Source: rptadv-codec-adapters
+Version: 0.1.0~alpha3-1.deb13
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 418
+Depends: libc6 (>= 2.34), libgcc-s1 (>= 4.2), libspandsp2t64 (>= 0.0.6~pre18)
+Priority: optional
+Section: libs
+Filename: pool/main/r/rptadv-codec-adapters/librptadv-codec-spandsp1_0.1.0~alpha3-1.deb13_arm64.deb
+Size: 154988
+SHA256: 527feed5a99b59465ca531a08bbe2e36486742f3d634fe2d2d91e5408a81109e
+SHA1: e41ef8d5b63cba1f3294717fcc21284152c9ab81
+MD5sum: 45bca3936ebb4ec98bca4ffd1f908025
+Description: protocol-neutral G726, G722 and LPC10 providers
+ Shared SpanDSP provider with separate floating-point decoders.
+
+Package: librptadv-codec-speex1
+Source: rptadv-codec-adapters
+Version: 0.1.0~alpha3-1.deb13
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 337
+Depends: libc6 (>= 2.34), libgcc-s1 (>= 4.2), libspeex1 (>= 1.2~)
+Priority: optional
+Section: libs
+Filename: pool/main/r/rptadv-codec-adapters/librptadv-codec-speex1_0.1.0~alpha3-1.deb13_arm64.deb
+Size: 125032
+SHA256: f921893e8b0bfd5d9a939c1312024360f4f4daf1199c89f516dcb58784b2c926
+SHA1: 8168d93df547250ba19a541ecb45de595e069da0
+MD5sum: 2b39f25d8a569f9ac50b0809a6ae632f
+Description: protocol-neutral narrowband and wideband Speex provider
+ Independent shared provider using the released dynamic libspeex library.
+
+Package: librptadv-control-asterisk-adapter-dev
+Source: rpt-advanced
+Version: 0.1.0~alpha36-1
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 20
+Depends: librptadv-control-asterisk-adapter1 (= 0.1.0~alpha36-1)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/rpt_advanced
+Priority: optional
+Section: hamradio
+Filename: pool/main/r/rpt-advanced/librptadv-control-asterisk-adapter-dev_0.1.0~alpha36-1_arm64.deb
+Size: 7268
+SHA256: 51d8685fc60bfcc8018977beb9f79ae2fb5a5b48d722986d79c3ed50a667824b
+SHA1: e287a4073cc7014c3a45c4d5167aa9c8e8259202
+MD5sum: 972c6f11602c391fad21aea22da56433
+Description: development files for the rpt_advanced control adapter
+ Public C header and unversioned linker name for the versioned control adapter.
+
+Package: librptadv-control-asterisk-adapter1
+Source: rpt-advanced
+Version: 0.1.0~alpha36-1
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 344
+Depends: libc6 (>= 2.34), libgcc-s1 (>= 4.2), asterisk-abi-1fb7f5c06d7a2052e38d021b3d8ca151
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/rpt_advanced
+Priority: optional
+Section: hamradio
+Filename: pool/main/r/rpt-advanced/librptadv-control-asterisk-adapter1_0.1.0~alpha36-1_arm64.deb
+Size: 125708
+SHA256: d69fd3eb966301e96211205ff8a00a03a36102d807babe80f21ffbc6c519e5b8
+SHA1: b557ac9775821a98fa9eef5e595849cb0bf294f7
+MD5sum: 49feabfdc0756288079db56ce92a5a1b
+Description: Asterisk taskprocessor adapter for rpt_advanced
+ Versioned Rust C-ABI adapter for bounded Asterisk taskprocessor execution.
+
+Package: librptadv-control-asterisk-adapter1-dbgsym
+Source: rpt-advanced
+Version: 0.1.0~alpha36-1
+Auto-Built-Package: debug-symbols
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 119
+Depends: librptadv-control-asterisk-adapter1 (= 0.1.0~alpha36-1)
+Multi-Arch: same
+Priority: optional
+Section: debug
+Filename: pool/main/r/rpt-advanced/librptadv-control-asterisk-adapter1-dbgsym_0.1.0~alpha36-1_arm64.deb
+Size: 23060
+SHA256: e37ebf8b4dc61cc56c640ea408e59e5c85f01caa475e81ac4c297eaae402e4d4
+SHA1: 9cb485f2012b15cc0c4875b35f6bfa52e66dac4f
+MD5sum: abc73062d7f38ca6db8d51863dbb874e
+Description: debug symbols for librptadv-control-asterisk-adapter1
+Build-Ids: f5950a1ab19a240328dbf0c85a2df45f151dc238
+
+Package: librptadv-control-standalone-adapter-dev
+Source: rpt-advanced
+Version: 0.1.0~alpha39-1
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 20
+Depends: librptadv-control-standalone-adapter1 (= 0.1.0~alpha39-1)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/rpt_advanced
+Priority: optional
+Section: hamradio
+Filename: pool/main/r/rpt-advanced/librptadv-control-standalone-adapter-dev_0.1.0~alpha39-1_arm64.deb
+Size: 7772
+SHA256: 1561bbed78ae25663b7a82fb32201bd60815983b7206edeb87f26afd6b808faa
+SHA1: 8ac10ae9afe4f0a27c3fb6512948f71281264a5e
+MD5sum: 566670e844ffa1e0ef92633e79d336f8
+Description: development files for the standalone control adapter
+ Public C header and unversioned linker name for the standalone control adapter.
+
+Package: librptadv-control-standalone-adapter1
+Source: rpt-advanced
+Version: 0.1.0~alpha39-1
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 408
+Depends: libc6 (>= 2.34), libgcc-s1 (>= 4.2)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/rpt_advanced
+Priority: optional
+Section: hamradio
+Filename: pool/main/r/rpt-advanced/librptadv-control-standalone-adapter1_0.1.0~alpha39-1_arm64.deb
+Size: 135916
+SHA256: f1154a87a5d7ce8788c9f28d4ce9f859dabfa5af35f39c67f5a0cdc30cd5ca22
+SHA1: fc12e4fe97f5dac126ad2689e191e1a38e476aab
+MD5sum: cd335d9ea7f8a229f5ccb352ae255c48
+Description: standalone taskprocessor adapter for rpt_advanced
+ Versioned Rust C-ABI adapter for bounded lock-free standalone control tasks.
+
+Package: librptadv-control-standalone-adapter1-dbgsym
+Source: rpt-advanced
+Version: 0.1.0~alpha39-1
+Auto-Built-Package: debug-symbols
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 140
+Depends: librptadv-control-standalone-adapter1 (= 0.1.0~alpha39-1)
+Multi-Arch: same
+Priority: optional
+Section: debug
+Filename: pool/main/r/rpt-advanced/librptadv-control-standalone-adapter1-dbgsym_0.1.0~alpha39-1_arm64.deb
+Size: 26492
+SHA256: 10ddcef450c5b6b8fab4de9d93eb65f6d724c6a8c6aecc24ac9406ccd8340958
+SHA1: c0f50aad53709e433a2b55fc8fbdc5a9c901d87c
+MD5sum: e31ad2e207ba51cb4d7cff2cdb6da5a9
+Description: debug symbols for librptadv-control-standalone-adapter1
+Build-Ids: bab1b6c00f6c00949447bf75ac0e03765033ecdc
+
+Package: librptadv-dialogic1
+Source: rptadv-codec-adapters
+Version: 0.1.0~alpha3-1.deb13
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 88
+Depends: libc6 (>= 2.17)
+Priority: optional
+Section: libs
+Filename: pool/main/r/rptadv-codec-adapters/librptadv-dialogic1_0.1.0~alpha3-1.deb13_arm64.deb
+Size: 11900
+SHA256: 29f94e7a6c1c3ceb9b02e6464c8d6be0d2448c51e2a4e8b44b2627e7fdc9bc82
+SHA1: c5cbedc650187a6599fef54c5426164fbe0ac42d
+MD5sum: 48dc25edc933eb2c372460851acc1c2d
+Description: host-free released Asterisk Dialogic codec primitive
+ Independent dynamic primitive with no Asterisk runtime dependency.
+
+Package: librptadv-echo-ipc-dev
+Source: rpt-advanced-echolink-gateway
+Version: 0.1.0~alpha4-1
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 40
+Homepage: https://github.com/cpeter1207/rpt-advanced-echolink-gateway
+Priority: optional
+Section: libdevel
+Filename: pool/main/r/rpt-advanced-echolink-gateway/librptadv-echo-ipc-dev_0.1.0~alpha4-1_arm64.deb
+Size: 8888
+SHA256: 973ff8319c3cd799bfeee5ca6d9e57fe31dc01d1d24b5e4580bacac4ad2ed912
+SHA1: fa0ee5bca73122dfac3c9fd2911cfcadf651e2bb
+MD5sum: c88ec428ace1cda2fa0663ebf0e97527
+Description: typed Rust interface for the EchoLink gateway IPC protocol
+ Provides the station client with the message types and exchange helpers for
+ the independently installed EchoLink gateway.
+
+Package: librptadv-ffmpeg-adapter-dev
+Source: rptadv-ffmpeg-adapter
+Version: 0.1.0~alpha4-2
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 30
+Depends: librptadv-ffmpeg-adapter1 (= 0.1.0~alpha4-2)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/rptadv-ffmpeg-adapter
+Priority: optional
+Section: libs
+Filename: pool/main/r/rptadv-ffmpeg-adapter/librptadv-ffmpeg-adapter-dev_0.1.0~alpha4-2_arm64.deb
+Size: 8548
+SHA256: e58839c9017eec792ab72df243ac4b5e26686125c6dbe656a8549da6773c453b
+SHA1: 34016ed22d7a01cb242065af69820d2693217662
+MD5sum: 3a7aea89f1886641c6bffb78f1f9f45d
+Description: development files for the rpt_advanced FFmpeg adapter
+ Public C header and pkg-config metadata for dynamic graph consumers.
+
+Package: librptadv-ffmpeg-adapter1
+Source: rptadv-ffmpeg-adapter
+Version: 0.1.0~alpha4-2
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 336
+Depends: libavfilter10 (>= 7:7.1.6), libavutil59 (>= 7:7.1.6), libc6 (>= 2.34), libgcc-s1 (>= 4.2), libswresample5 (>= 7:7.1.6)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/rptadv-ffmpeg-adapter
+Priority: optional
+Section: libs
+Filename: pool/main/r/rptadv-ffmpeg-adapter/librptadv-ffmpeg-adapter1_0.1.0~alpha4-2_arm64.deb
+Size: 122780
+SHA256: e62ddceba1e6f4d201b88b509fd0da4c56a187ad779337c61108dd3c356daae4
+SHA1: e244d7e519b1e48b0ef8074f0e239feca7dc6f62
+MD5sum: cb28dffaa9344e5f55936b5bee4155fd
+Description: FFmpeg graph adapter for rpt_advanced
+ Versioned dynamic adapter exposing normalized F32 PCM graph processing.
+
+Package: librptadv-ffmpeg-adapter1-dbgsym
+Source: rptadv-ffmpeg-adapter
+Version: 0.1.0~alpha4-2
+Auto-Built-Package: debug-symbols
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 425
+Depends: librptadv-ffmpeg-adapter1 (= 0.1.0~alpha4-2)
+Multi-Arch: same
+Priority: optional
+Section: debug
+Filename: pool/main/r/rptadv-ffmpeg-adapter/librptadv-ffmpeg-adapter1-dbgsym_0.1.0~alpha4-2_arm64.deb
+Size: 346732
+SHA256: 76b4828a8a553530789dcc22b4642a81902bc1d204695330d3928f4063f6deeb
+SHA1: 59c7099f4e1628e337a2806dca10237401fa277b
+MD5sum: c9177302b0eb64ebc496a3bdd0da9b55
+Description: debug symbols for librptadv-ffmpeg-adapter1
+Build-Ids: 5460c2307e61a5275ebdba807d4daa07b7e0e15e
+
+Package: librptadv-file-adapter-dev
+Source: rpt-advanced
+Version: 0.1.0~alpha39-1
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 29
+Depends: librptadv-file-adapter2 (= 0.1.0~alpha39-1)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/rpt_advanced
+Priority: optional
+Section: hamradio
+Filename: pool/main/r/rpt-advanced/librptadv-file-adapter-dev_0.1.0~alpha39-1_arm64.deb
+Size: 10132
+SHA256: 5f42a1b4f5870a0634f0a43df58273d65a71e164c6e868862f15378e0d7ac62f
+SHA1: 91f81669f9d4d33b20831a918e6f9f12785a374d
+MD5sum: f88d7c041c6115eedc3609a8322e8177
+Description: development files for the rpt_advanced file adapter
+ Public C headers and unversioned linker name for the versioned file adapter.
+
+Package: librptadv-file-adapter1
+Source: rpt-advanced
+Version: 0.1.0~alpha24-1
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 402
+Depends: libc6 (>= 2.39), libgcc-s1 (>= 4.2), ffmpeg
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/rpt_advanced
+Priority: optional
+Section: hamradio
+Filename: pool/main/r/rpt-advanced/librptadv-file-adapter1_0.1.0~alpha24-1_arm64.deb
+Size: 145560
+SHA256: dd2c5669033a5f67b6be90beba67e302ecc8eccd566463f6367d66c7aedb291a
+SHA1: 107cba3cb634792c5f629c58cd257de28cfb298d
+MD5sum: f459b1a1e3ecc6f2c9b18d84fd22ba20
+Description: local-file preparation adapter for rpt_advanced
+ Versioned Rust C-ABI adapter that prepares local files outside the real-time
+ audio path.
+
+Package: librptadv-file-adapter2
+Source: rpt-advanced
+Version: 0.1.0~alpha39-1
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 408
+Depends: libc6 (>= 2.39), libgcc-s1 (>= 4.2), ffmpeg
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/rpt_advanced
+Priority: optional
+Section: hamradio
+Filename: pool/main/r/rpt-advanced/librptadv-file-adapter2_0.1.0~alpha39-1_arm64.deb
+Size: 146280
+SHA256: d27546592174867608e7be538cb6d039f8ea1f6b1e1f7362e1b66380cc2875e6
+SHA1: fe3168126fa713095566923dff096e48f458bfa8
+MD5sum: 31f613c23e7c20a9e87c27f5abf961dd
+Description: local-file preparation adapter for rpt_advanced
+ Versioned Rust C-ABI adapter that prepares local files outside the real-time
+ audio path.
+
+Package: librptadv-file-adapter2-dbgsym
+Source: rpt-advanced
+Version: 0.1.0~alpha39-1
+Auto-Built-Package: debug-symbols
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 144
+Depends: librptadv-file-adapter2 (= 0.1.0~alpha39-1)
+Multi-Arch: same
+Priority: optional
+Section: debug
+Filename: pool/main/r/rpt-advanced/librptadv-file-adapter2-dbgsym_0.1.0~alpha39-1_arm64.deb
+Size: 27148
+SHA256: be542489509a30b5649f42c0867f1c1908a708e8b87e901341cff07392d75d2f
+SHA1: 3440db6962df00ffb657aea270cba10d4d151e49
+MD5sum: d9a227dc81d38988efb7aeecbf3faaf4
+Description: debug symbols for librptadv-file-adapter2
+Build-Ids: 419badcdc09792405f337e7f2cba9394b23a9939
+
+Package: librptadv-gateway-pcm-dev
+Source: rpt-advanced-asl-gateway
+Version: 0.1.0~alpha7-2
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 69
+Depends: librptadv-gateway-pcm1 (= 0.1.0~alpha7-2)
+Homepage: https://github.com/cpeter1207/rpt-advanced-asl-gateway
+Priority: optional
+Section: libdevel
+Filename: pool/main/r/rpt-advanced-asl-gateway/librptadv-gateway-pcm-dev_0.1.0~alpha7-2_arm64.deb
+Size: 15152
+SHA256: 817aeb4d8807e95bdd2050426d36a523700dd932feb0c45bc2a464c4324b10b6
+SHA1: e9f028ff0cdf4d7a6a992c076fb3f4fee3977f1e
+MD5sum: 86321318bb63af293ba11194f157a00e
+Description: development interface for RPT Advanced gateway audio transport
+ Header and linker name for the versioned station-side gateway PCM library.
+
+Package: librptadv-gateway-pcm1
+Source: rpt-advanced-asl-gateway
+Version: 0.1.0~alpha7-2
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 402
+Depends: libc6 (>= 2.34), libgcc-s1 (>= 4.2)
+Homepage: https://github.com/cpeter1207/rpt-advanced-asl-gateway
+Priority: optional
+Section: libs
+Filename: pool/main/r/rpt-advanced-asl-gateway/librptadv-gateway-pcm1_0.1.0~alpha7-2_arm64.deb
+Size: 135352
+SHA256: 4bd4725bd10a20393b83fa7963e0332bd1e8ea918b8a54aea02349b0d641a7a2
+SHA1: c34ec4556f681c23abee6dd1a2df4030e95d1462
+MD5sum: e9a083838c65913d2313be16f8720ff4
+Description: versioned station-side RPT Advanced gateway audio transport
+ Bounded local PCM, scheduled spans, and event exchange for a station's
+ authenticated gateway endpoint. This library does not start a daemon.
+
+Package: librptadv-gateway-pcm1-dbgsym
+Source: rpt-advanced-asl-gateway
+Version: 0.1.0~alpha7-2
+Auto-Built-Package: debug-symbols
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 135
+Depends: librptadv-gateway-pcm1 (= 0.1.0~alpha7-2)
+Priority: optional
+Section: debug
+Filename: pool/main/r/rpt-advanced-asl-gateway/librptadv-gateway-pcm1-dbgsym_0.1.0~alpha7-2_arm64.deb
+Size: 26068
+SHA256: e2661b9803e2c176e1f1cb010b80c891aa94197359a0f1aaf463bb87978bae97
+SHA1: 5a576dda1ce7d86f364ae08b9b29b4059a167ecd
+MD5sum: 19632156732d5da415c532a16a4e7925
+Description: debug symbols for librptadv-gateway-pcm1
+Build-Ids: bb9e62675af79609671cfb14306df59664171238
+
+Package: librptadv-gpio-adapter-dev
+Source: rptadv-gpio-adapter
+Version: 0.1.0~alpha6-2
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 58
+Depends: librptadv-gpio-adapter1 (= 0.1.0~alpha6-2), librptadvsignaling-dev (>= 0.1.0~alpha1-1)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/rptadv-gpio-adapter
+Priority: optional
+Section: libs
+Filename: pool/main/r/rptadv-gpio-adapter/librptadv-gpio-adapter-dev_0.1.0~alpha6-2_arm64.deb
+Size: 14744
+SHA256: 6c8f8bfd734f52f4dd11b730d7a5396278243c495b3adadc236e910f783f8e4d
+SHA1: cd88601e5d4084d35d1df758cb21fe41a0cb8390
+MD5sum: 06cc16d500f89791af753766e759e462
+Description: development files for the rpt_advanced GPIO adapter
+ Public C header and pkg-config metadata for dynamic consumers of the CM119
+ HID and Linux parallel GPIO adapter.
+
+Package: librptadv-gpio-adapter1
+Source: rptadv-gpio-adapter
+Version: 0.1.0~alpha6-2
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 400
+Depends: libc6 (>= 2.34), libgcc-s1 (>= 4.2), librptadvsignaling1 (>= 0.1.0~alpha2), libusb-1.0-0 (>= 2:1.0.16)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/rptadv-gpio-adapter
+Priority: optional
+Section: libs
+Filename: pool/main/r/rptadv-gpio-adapter/librptadv-gpio-adapter1_0.1.0~alpha6-2_arm64.deb
+Size: 136140
+SHA256: 753a5c873f72072985c1fbd148df54340851046096c89c798bc09b2704e7aa2a
+SHA1: 1b4002814ffda493d805f22adb29ec126d04bdbd
+MD5sum: e40fb9e8e176a0a1b624017dd14029c2
+Description: CM119 HID and Linux parallel GPIO adapter for rpt_advanced
+ Versioned dynamic GPIO adapter used by rpt_advanced radio ports.
+
+Package: librptadv-gpio-adapter1-dbgsym
+Source: rptadv-gpio-adapter
+Version: 0.1.0~alpha6-2
+Auto-Built-Package: debug-symbols
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 501
+Depends: librptadv-gpio-adapter1 (= 0.1.0~alpha6-2)
+Multi-Arch: same
+Priority: optional
+Section: debug
+Filename: pool/main/r/rptadv-gpio-adapter/librptadv-gpio-adapter1-dbgsym_0.1.0~alpha6-2_arm64.deb
+Size: 410732
+SHA256: af56e6f477142567e95946906d78a1ed0b3d8bdc708ece2c991516c24c31b2d8
+SHA1: b9e8f017997de3ff903ea0ab04373703cef0adc9
+MD5sum: 2252ffab530f8290d3c5332ad46566fc
+Description: debug symbols for librptadv-gpio-adapter1
+Build-Ids: 562302f19f3c51157c3b2f21813623437081f2a1
+
+Package: librptadv-gpiod-adapter-dev
+Source: rpt-advanced
+Version: 0.1.0~alpha39-1
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 26
+Depends: librptadv-gpiod-adapter1 (= 0.1.0~alpha39-1)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/rpt_advanced
+Priority: optional
+Section: hamradio
+Filename: pool/main/r/rpt-advanced/librptadv-gpiod-adapter-dev_0.1.0~alpha39-1_arm64.deb
+Size: 9084
+SHA256: 7c002f3a63e135c136ba6ba03e2452fd29e35faf033a57caf9a88055c1fa1220
+SHA1: b9e82bec67c936b380ef5c23c6732c295741ba9a
+MD5sum: bbac8972626e8fa1f31a5b73ba2bb62e
+Description: development files for the rpt_advanced Linux GPIO adapter
+ Public C header and unversioned linker name for the Linux GPIO adapter.
+
+Package: librptadv-gpiod-adapter1
+Source: rpt-advanced
+Version: 0.1.0~alpha39-1
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 344
+Depends: libc6 (>= 2.34), libgcc-s1 (>= 4.2), libgpiod3 (>= 2.2)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/rpt_advanced
+Priority: optional
+Section: hamradio
+Filename: pool/main/r/rpt-advanced/librptadv-gpiod-adapter1_0.1.0~alpha39-1_arm64.deb
+Size: 125040
+SHA256: 3a7df1e22badec81851bf976f4d10f86aaa0a02f93c232eafb89ac720e2c6882
+SHA1: dfdd09309543148f41a5375c6d11e5bc14e7d1b8
+MD5sum: 0a32f5e0489c8be29db99eff8f35e72d
+Description: Linux GPIO adapter for rpt_advanced site equipment
+ Versioned Rust C-ABI adapter for configured digital inputs and outputs
+ through libgpiod, outside the real-time audio path.
+
+Package: librptadv-gpiod-adapter1-dbgsym
+Source: rpt-advanced
+Version: 0.1.0~alpha39-1
+Auto-Built-Package: debug-symbols
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 117
+Depends: librptadv-gpiod-adapter1 (= 0.1.0~alpha39-1)
+Multi-Arch: same
+Priority: optional
+Section: debug
+Filename: pool/main/r/rpt-advanced/librptadv-gpiod-adapter1-dbgsym_0.1.0~alpha39-1_arm64.deb
+Size: 22632
+SHA256: acc1c0f9528cfdfbcc7d4a39548be28bba5bff832bd446579b133d0ae29c8810
+SHA1: 8883d99da3672ceb8127390671555f0c8f3356ac
+MD5sum: c261e23b56d1efe28f1ff644de519886
+Description: debug symbols for librptadv-gpiod-adapter1
+Build-Ids: 6be37621ad66c68880e4b85e9c6fd09d88c8780a
+
+Package: librptadv-hamlib-adapter-dev
+Source: rptadv-hamlib-adapter
+Version: 0.1.0~alpha3-2
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 26
+Depends: librptadv-hamlib-adapter1 (= 0.1.0~alpha3-2)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/rptadv-hamlib-adapter
+Priority: optional
+Section: libs
+Filename: pool/main/r/rptadv-hamlib-adapter/librptadv-hamlib-adapter-dev_0.1.0~alpha3-2_arm64.deb
+Size: 5788
+SHA256: 78787eb7382fa4bd039d62e84fe3bcf3f3999fdf2dbbb8656132024d3ef03e1f
+SHA1: 44281fb51f56e0d8ca09c3f1d9c57b4f8046dd80
+MD5sum: 2e3d6e7e90f20db372bed5b288703c8a
+Description: development files for the rpt_advanced Hamlib adapter
+ Public C header and pkg-config metadata for dynamic radio-control consumers.
+
+Package: librptadv-hamlib-adapter1
+Source: rptadv-hamlib-adapter
+Version: 0.1.0~alpha3-2
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 467
+Depends: libc6 (>= 2.34), libgcc-s1 (>= 4.2), libhamlib4t64 (>= 4.6.1)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/rptadv-hamlib-adapter
+Priority: optional
+Section: libs
+Filename: pool/main/r/rptadv-hamlib-adapter/librptadv-hamlib-adapter1_0.1.0~alpha3-2_arm64.deb
+Size: 160012
+SHA256: 45ffb4c6243fad5a68e41f3e1157ce77c17e9006a66bb9b351d511963d718153
+SHA1: f67575d391344e4aeefa8333f0e4355e72d60e2b
+MD5sum: 1efd711a0591f1e87b910dea680321f0
+Description: Hamlib radio control adapter for rpt_advanced
+ Versioned typed radio control boundary to the released Hamlib library.
+
+Package: librptadv-hamlib-adapter1-dbgsym
+Source: rptadv-hamlib-adapter
+Version: 0.1.0~alpha3-2
+Auto-Built-Package: debug-symbols
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 941
+Depends: librptadv-hamlib-adapter1 (= 0.1.0~alpha3-2)
+Multi-Arch: same
+Priority: optional
+Section: debug
+Filename: pool/main/r/rptadv-hamlib-adapter/librptadv-hamlib-adapter1-dbgsym_0.1.0~alpha3-2_arm64.deb
+Size: 839880
+SHA256: b77349c57801728129ba97af29f347cb9516e9c7115d9a9a205cc3a261c06bbf
+SHA1: 73fba5e9d05c5222a03dea9bed77bd912bf4600a
+MD5sum: f9beeb6962a23d1f6059e7dd2f102125
+Description: debug symbols for librptadv-hamlib-adapter1
+Build-Ids: c90f086b7693b41a3cf25badc92d61e101d665bc
+
+Package: librptadv-hwmon-adapter-dev
+Source: rpt-advanced
+Version: 0.1.0~alpha39-1
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 26
+Depends: librptadv-hwmon-adapter1 (= 0.1.0~alpha39-1)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/rpt_advanced
+Priority: optional
+Section: hamradio
+Filename: pool/main/r/rpt-advanced/librptadv-hwmon-adapter-dev_0.1.0~alpha39-1_arm64.deb
+Size: 9124
+SHA256: 8ca6068ba0c05300bd2b05b74a95e5e08ed77df16ed1c4c56b03b7a24af4e8a8
+SHA1: e71f492240a19a69c69eae7c13a1f7c8e1e6af81
+MD5sum: bfa3efadcd253efa5bbc02088842e68f
+Description: development files for the rpt_advanced Linux sensor adapter
+ Public C header and unversioned linker name for the Linux sensor adapter.
+
+Package: librptadv-hwmon-adapter1
+Source: rpt-advanced
+Version: 0.1.0~alpha39-1
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 344
+Depends: libc6 (>= 2.34), libgcc-s1 (>= 4.2), libsensors5 (>= 1:3.5.0)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/rpt_advanced
+Priority: optional
+Section: hamradio
+Filename: pool/main/r/rpt-advanced/librptadv-hwmon-adapter1_0.1.0~alpha39-1_arm64.deb
+Size: 133444
+SHA256: d9a11dd84bce4b4c23d96598b1bfa4a277be42791a03a85e009f324fdf727bd5
+SHA1: 0e17ab794909a628900c90f15b5fce20260f3096
+MD5sum: 3a71e0ebc2979c90eba97938e98191be
+Description: Linux sensor and PWM adapter for rpt_advanced site equipment
+ Versioned Rust C-ABI adapter for configured hwmon measurements and hardware
+ PWM outputs, outside the real-time audio path.
+
+Package: librptadv-hwmon-adapter1-dbgsym
+Source: rpt-advanced
+Version: 0.1.0~alpha39-1
+Auto-Built-Package: debug-symbols
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 126
+Depends: librptadv-hwmon-adapter1 (= 0.1.0~alpha39-1)
+Multi-Arch: same
+Priority: optional
+Section: debug
+Filename: pool/main/r/rpt-advanced/librptadv-hwmon-adapter1-dbgsym_0.1.0~alpha39-1_arm64.deb
+Size: 24292
+SHA256: aac854c06c30b7baa706f5c18bdcb64ac69476244719ff0e38a62ec67025116a
+SHA1: 522708f5df13c981f02e4a24392fc7c0a499e68d
+MD5sum: a0f914e89b8dde06b51ca8081abc6e41
+Description: debug symbols for librptadv-hwmon-adapter1
+Build-Ids: cd32aefbb46566fbd754a98043704368d0e59ea0
+
+Package: librptadv-iax2-client-dev
+Source: librptadviax2
+Version: 0.1.0~alpha18
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 59
+Depends: librptadv-iax2-client2 (= 0.1.0~alpha18), librptadv-codec-dev
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/rpt-advanced-network-services/tree/main/gateways/librptadviax2
+Priority: optional
+Section: libs
+Filename: pool/main/libr/librptadviax2/librptadv-iax2-client-dev_0.1.0~alpha18_arm64.deb
+Size: 15560
+SHA256: b9b6b00f38d159c57b7d37891540ae2a095312700fc6b655533e88b11478f116
+SHA1: be9ad6b667c36dea020f3712cf36da2f61e36a11
+MD5sum: 0a869011083623a7faf33c29ee16bc4d
+Description: development files for the standalone IAX2 client
+ Public C header and pkg-config metadata for dynamic consumers.
+
+Package: librptadv-iax2-client1
+Source: librptadviax2
+Version: 0.1.0~alpha8
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 912
+Depends: libc6 (>= 2.34), libgcc-s1 (>= 4.2)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/librptadviax2
+Priority: optional
+Section: libs
+Filename: pool/main/libr/librptadviax2/librptadv-iax2-client1_0.1.0~alpha8_arm64.deb
+Size: 297248
+SHA256: 3de9a09f31bc2b3427dcff743da53864ee47a9ed9873cc8bb48c985e7ece0d11
+SHA1: 9e2cb6b023d250d477ade05fa24b8224e75632af
+MD5sum: 1709f0f53a828d057515df17881a7be5
+Description: standalone IAX2 protocol and ULAW client
+ Versioned Asterisk-free dynamic IAX2 client ABI for rpt_advanced.
+
+Package: librptadv-iax2-client2
+Source: librptadviax2
+Version: 0.1.0~alpha18
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 1298
+Depends: libc6 (>= 2.34), libgcc-s1 (>= 4.2)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/rpt-advanced-network-services/tree/main/gateways/librptadviax2
+Priority: optional
+Section: libs
+Filename: pool/main/libr/librptadviax2/librptadv-iax2-client2_0.1.0~alpha18_arm64.deb
+Size: 432736
+SHA256: 1ebe78d62dfa2dbc0d4d703b384c08cf448efcff861613df1213116170c24205
+SHA1: 8ec0e57ac7696e659309c28d86f48ab0223d31be
+MD5sum: 824159b1cebdc7d40e6707fb3a6ec07f
+Description: standalone IAX2 protocol and provider-backed media client
+ Versioned Asterisk-free dynamic IAX2 client ABI for rpt_advanced.
+
+Package: librptadv-ilbc2-2
+Source: rptadv-codec-adapters
+Version: 0.1.0~alpha3-1.deb13
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 148
+Depends: libc6 (>= 2.34)
+Priority: optional
+Section: libs
+Filename: pool/main/r/rptadv-codec-adapters/librptadv-ilbc2-2_0.1.0~alpha3-1.deb13_arm64.deb
+Size: 62616
+SHA256: f70a615572d1c54886c1efa4c528fdfd32853cc8d25640c3e38cf8707a4d1473
+SHA1: 6ca1d95139ec3ed8e75f52cbd838d34c0d46f461
+MD5sum: d7ec7d61dbba74deb5d3242832ad01d7
+Description: pinned libilbc 2.0.2 shared backend
+ Version-qualified shared backend from the reviewed upstream release.
+
+Package: librptadv-jitter-adapter-dev
+Source: rpt-advanced
+Version: 0.1.0~alpha39-1
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 32
+Depends: librptadv-jitter-adapter1 (= 0.1.0~alpha39-1)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/rpt_advanced
+Priority: optional
+Section: hamradio
+Filename: pool/main/r/rpt-advanced/librptadv-jitter-adapter-dev_0.1.0~alpha39-1_arm64.deb
+Size: 10540
+SHA256: 0cb82d0339926a1b9fe57679a5298a55eedd642c307aeea5c60275a332fbd657
+SHA1: 9ed14293cf35ce7edff64ea0865255c938fa178c
+MD5sum: e5c5dbf5187394e426edf99c19683cec
+Description: development files for the rpt_advanced jitter adapter
+ Public C header, pkg-config metadata and unversioned linker name for the
+ adaptive packet jitter adapter.
+
+Package: librptadv-jitter-adapter1
+Source: rpt-advanced
+Version: 0.1.0~alpha39-1
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 344
+Depends: libc6 (>= 2.34), libgcc-s1 (>= 4.2), libspeexdsp1 (>= 1.2.1)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/rpt_advanced
+Priority: optional
+Section: hamradio
+Filename: pool/main/r/rpt-advanced/librptadv-jitter-adapter1_0.1.0~alpha39-1_arm64.deb
+Size: 129388
+SHA256: 9e4fc2112bb603170d5b5f48b226110b44b1ab44f3ab77ac0dc0a5429889e877
+SHA1: d9e5c2e2df5853dcea5ac1b29a7fd3c30152bc39
+MD5sum: 9f3979f0f64cff4d89dda86da05adfb5
+Description: adaptive packet jitter adapter for rpt_advanced
+ Versioned Rust C-ABI adapter for SpeexDSP packet ordering and playout timing
+ outside the real-time audio path.
+
+Package: librptadv-jitter-adapter1-dbgsym
+Source: rpt-advanced
+Version: 0.1.0~alpha39-1
+Auto-Built-Package: debug-symbols
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 119
+Depends: librptadv-jitter-adapter1 (= 0.1.0~alpha39-1)
+Multi-Arch: same
+Priority: optional
+Section: debug
+Filename: pool/main/r/rpt-advanced/librptadv-jitter-adapter1-dbgsym_0.1.0~alpha39-1_arm64.deb
+Size: 23112
+SHA256: afdfe34d0e69ba74a61b0c838bddd8fdc49ff23478ea6c89bd0bd653991cff47
+SHA1: 9901005eaf71900fba4e6dbf23a12f9e118b8d3b
+MD5sum: 49e70825ec4df23b6af40c8f60963ce1
+Description: debug symbols for librptadv-jitter-adapter1
+Build-Ids: 61db06d4f78dbe3ee6f79855ba2d85d40b93aa6d
+
+Package: librptadv-portaudio-alsa-adapter-dev
+Source: rptadv-portaudio-alsa-adapter
+Version: 0.2.0~alpha6-2
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 54
+Depends: librptadv-portaudio-alsa-adapter2 (= 0.2.0~alpha6-2)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/rptadv-portaudio-alsa-adapter
+Priority: optional
+Section: libs
+Filename: pool/main/r/rptadv-portaudio-alsa-adapter/librptadv-portaudio-alsa-adapter-dev_0.2.0~alpha6-2_arm64.deb
+Size: 17660
+SHA256: 40b01e50f97537219ae35266ba6757a6e4523c04716ed240926ceb3a69accc8c
+SHA1: 01931301eabd174fa553629f3868148a65727f98
+MD5sum: 994de7573fab94dde005b43fe74ac36d
+Description: development files for the rpt_advanced audio adapter
+ Public C header and pkg-config metadata for dynamic consumers of the
+ PortAudio and ALSA hardware-audio adapter.
+
+Package: librptadv-portaudio-alsa-adapter1
+Source: rptadv-portaudio-alsa-adapter
+Version: 0.1.0~alpha2-1
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 400
+Depends: libasound2t64 (>= 1.0.16), libc6 (>= 2.34), libgcc-s1 (>= 4.2), libportaudio2 (>= 19+svn20101113), librate-adjusting-pcm-ring2 (>= 2.0.0~alpha1)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/rptadv-portaudio-alsa-adapter
+Priority: optional
+Section: libs
+Filename: pool/main/r/rptadv-portaudio-alsa-adapter/librptadv-portaudio-alsa-adapter1_0.1.0~alpha2-1_arm64.deb
+Size: 144320
+SHA256: 22e554622aadf2520b1e95fc14213183d4dc7fd6ff51345d9f17ea5d5c7ef4c3
+SHA1: 677cb3645ebde0dff6a2a5cb3cbdadbc759ae5d5
+MD5sum: f1cfaf9b60768419a9a5eb4ab5bec02a
+Description: PortAudio and ALSA hardware audio adapter for rpt_advanced
+ Versioned dynamic hardware-audio adapter used by rpt_advanced radio ports.
+
+Package: librptadv-portaudio-alsa-adapter2
+Source: rptadv-portaudio-alsa-adapter
+Version: 0.2.0~alpha6-2
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 400
+Depends: libasound2t64 (>= 1.0.16), libc6 (>= 2.34), libgcc-s1 (>= 4.2), libportaudio2 (>= 19+svn20101113)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/rptadv-portaudio-alsa-adapter
+Priority: optional
+Section: libs
+Filename: pool/main/r/rptadv-portaudio-alsa-adapter/librptadv-portaudio-alsa-adapter2_0.2.0~alpha6-2_arm64.deb
+Size: 144868
+SHA256: 07c00b7a9382b90f682786ae963f5af66318e20bb556185d084a37d2028c5541
+SHA1: bdb349e4a8dbc450fcc282b583bcb446bb2a6fa4
+MD5sum: 25927e5ed7e5af57d56586d938b602a9
+Description: PortAudio and ALSA hardware audio adapter for rpt_advanced
+ Versioned dynamic hardware-audio adapter used by rpt_advanced radio ports.
+
+Package: librptadv-portaudio-alsa-adapter2-dbgsym
+Source: rptadv-portaudio-alsa-adapter
+Version: 0.2.0~alpha6-2
+Auto-Built-Package: debug-symbols
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 549
+Depends: librptadv-portaudio-alsa-adapter2 (= 0.2.0~alpha6-2)
+Multi-Arch: same
+Priority: optional
+Section: debug
+Filename: pool/main/r/rptadv-portaudio-alsa-adapter/librptadv-portaudio-alsa-adapter2-dbgsym_0.2.0~alpha6-2_arm64.deb
+Size: 453992
+SHA256: 5c632092cfb698f79c9f056ea411127df6ecc3d8b2b18c52f3459a16eaf910b0
+SHA1: 8dd1f0155f9df3a177acb0b74daf879890cb86f0
+MD5sum: 0bc648878ffc66a8d108c14077fd4a7c
+Description: debug symbols for librptadv-portaudio-alsa-adapter2
+Build-Ids: 274a3ae7a7df3c3a757d209abf9e97a5ed62fa85
+
+Package: librptadv-product-dev
+Source: rpt-advanced
+Version: 0.1.0~alpha39-1
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 89
+Depends: librptadv-product3 (= 0.1.0~alpha39-1), librptadv-codec-dev, libusbradioplus-product-dev (>= 0.1.0~alpha41-1)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/rpt_advanced
+Priority: optional
+Section: hamradio
+Filename: pool/main/r/rpt-advanced/librptadv-product-dev_0.1.0~alpha39-1_arm64.deb
+Size: 25872
+SHA256: c480069848ea8999b80793440f2906046d4d001e8f2ac6e56f05c66dd374b938
+SHA1: 4f7cb97b5a3b1bacf32f9d55748d5a2aa8d2d301
+MD5sum: 3550f82a849f0fc3ee1fc594cfd29266
+Description: development files for the rpt_advanced product
+ Public C header and unversioned linker name for the versioned product.
+
+Package: librptadv-product1
+Source: rpt-advanced
+Version: 0.1.0~alpha17-1
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 4497
+Depends: libc6 (>= 2.34), libgcc-s1 (>= 4.2), librate-adjusting-pcm-ring3 (>= 3.0.0~alpha3), librptadv-samplerate-adapter2 (>= 0.2.0~alpha2), librptadvdtmf1 (>= 0.1.0~alpha2-1), librptadvmorse1 (>= 0.1.0~alpha1-1), librptadvschedule1 (>= 0.1.0~alpha2-1), librptadvtemplate1 (>= 0.1.0~alpha1-1), librptadvtone1 (>= 0.1.0~alpha1)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/rpt_advanced
+Priority: optional
+Section: hamradio
+Filename: pool/main/r/rpt-advanced/librptadv-product1_0.1.0~alpha17-1_arm64.deb
+Size: 1561872
+SHA256: 83b1ac09ab0f758ed0f83ea259419b666055af10e7d46d5afe65fe99a58f4d0a
+SHA1: 9f95947ea78a718a51a6ee37ca618ecc5dc684b7
+MD5sum: 1ed63b97b50efce4e23447dfb8cac000
+Description: portable controller product for rpt_advanced
+ Versioned Rust C-ABI product that owns configuration, controller policy,
+ workers, and portable host-service clients.
+
+Package: librptadv-product2
+Source: rpt-advanced
+Version: 0.1.0~alpha24-1
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 4946
+Depends: libc6 (>= 2.34), libgcc-s1 (>= 4.2), librate-adjusting-pcm-ring3 (>= 3.0.0~alpha5), librptadv-samplerate-adapter2 (>= 0.2.0~alpha3), librptadvdtmf1 (>= 0.1.0~alpha3-1), librptadvmorse1 (>= 0.1.0~alpha1-1), librptadvschedule1 (>= 0.1.0~alpha2-1), librptadvtemplate1 (>= 0.1.0~alpha1-1), librptadvtone1 (>= 0.1.0~alpha1), libusbradioplus-product1 (>= 0.1.0~alpha33-1)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/rpt_advanced
+Priority: optional
+Section: hamradio
+Filename: pool/main/r/rpt-advanced/librptadv-product2_0.1.0~alpha24-1_arm64.deb
+Size: 1695104
+SHA256: 89e15a8ab6de9d6f5a39be2c54503f721f437ee954dfd3d3c35311632954a606
+SHA1: 38afa97928f8d2e099434da125823e3c4f843a4b
+MD5sum: efa14cb0e9b387f5dc74bd702a044e15
+Description: portable controller product for rpt_advanced
+ Versioned Rust C-ABI product that owns configuration, controller policy,
+ workers, and portable host-service clients.
+
+Package: librptadv-product3
+Source: rpt-advanced
+Version: 0.1.0~alpha39-1
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 13848
+Depends: libc6 (>= 2.34), libgcc-s1 (>= 4.2), librate-adjusting-pcm-ring3 (>= 3.0.0~alpha9), librptadv-audio-crosspoint1 (>= 0.1.3), librptadv-samplerate-adapter2 (>= 0.2.0~alpha4), librptadvcontrollerapi1 (>= 0.1.0~alpha2-1), librptadvdtmf1 (>= 0.1.0~alpha5), librptadvmedia1 (>= 0.1.0~alpha3-1), librptadvmorse1 (>= 0.1.0~alpha2), librptadvradio5 (>= 0.1.0~alpha17), librptadvschedule1 (>= 0.1.0~alpha3-1), librptadvstatus1 (>= 0.1.0~alpha1-1), librptadvtemplate1 (>= 0.1.0~alpha2), librptadvtone1 (>= 0.1.0~alpha2), libsystemd0 (>= 240), libopus0, rpt-advanced-defaults (>= 1.0.0-1), rpt-advanced-defaults (<< 2~), rpt-advanced-lang-en-us (>= 1.0.0-1), rpt-advanced-lang-en-us (<< 2~), libusbradioplus-product1 (>= 0.1.0~alpha41-1), librptadv-codec-opus1 (>= 0.1.0~alpha2), librptadv-jitter-adapter1 (= 0.1.0~alpha39-1)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/rpt_advanced
+Priority: optional
+Section: hamradio
+Filename: pool/main/r/rpt-advanced/librptadv-product3_0.1.0~alpha39-1_arm64.deb
+Size: 4167412
+SHA256: c99860c043171841f8b67197f2f5ab16d2af7e2f8cdacef81a1cc0187797c674
+SHA1: f356aa1f424807a760660571873b497ec428c754
+MD5sum: 8f736092c0e87b77c99c3c1b98072efd
+Description: portable controller product for rpt_advanced
+ Versioned Rust C-ABI product that owns configuration, controller policy,
+ workers, and portable host-service clients.
+
+Package: librptadv-product3-dbgsym
+Source: rpt-advanced
+Version: 0.1.0~alpha39-1
+Auto-Built-Package: debug-symbols
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 4603
+Depends: librptadv-product3 (= 0.1.0~alpha39-1)
+Multi-Arch: same
+Priority: optional
+Section: debug
+Filename: pool/main/r/rpt-advanced/librptadv-product3-dbgsym_0.1.0~alpha39-1_arm64.deb
+Size: 624340
+SHA256: b3329d023431d352ccd6d4a321a06ca5445c9e4bcd7517237fa4fa9b7189572a
+SHA1: 9d0d89357931a7b176d6d28706445b6c8f2a7414
+MD5sum: 425ecb76424c7eff4f8a8e786d9680e2
+Description: debug symbols for librptadv-product3
+Build-Ids: 5d73f0d85f7407943601b2a91393af5401dd302e
+
+Package: librptadv-resolver-adapter-dev
+Source: rpt-advanced
+Version: 0.1.0~alpha39-1
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 24
+Depends: librptadv-resolver-adapter1 (= 0.1.0~alpha39-1)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/rpt_advanced
+Priority: optional
+Section: hamradio
+Filename: pool/main/r/rpt-advanced/librptadv-resolver-adapter-dev_0.1.0~alpha39-1_arm64.deb
+Size: 8508
+SHA256: 3e947186c9b20190d618235b865ae9c2a03cc25792a6bad67c0a90f262774f06
+SHA1: 713880efddc1dafbf2bc1fb9ae71a20bfbb6d377
+MD5sum: 2c0dca97bca2dcde494cd495ba1db619
+Description: development files for the rpt_advanced resolver adapter
+ Public C header and unversioned linker name for the resolver adapter.
+
+Package: librptadv-resolver-adapter1
+Source: rpt-advanced
+Version: 0.1.0~alpha39-1
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 408
+Depends: libc6 (>= 2.34), libgcc-s1 (>= 4.2)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/rpt_advanced
+Priority: optional
+Section: hamradio
+Filename: pool/main/r/rpt-advanced/librptadv-resolver-adapter1_0.1.0~alpha39-1_arm64.deb
+Size: 138884
+SHA256: 4984dc668bcab319a40fa7764a825f7da1dd8e430ad76da93e75adc8a1cf4b93
+SHA1: 48cceeddfaa2b284d772fe12f8cda8146e364c54
+MD5sum: b7b93edf2287b142ebab3a2d752607df
+Description: system DNS resolver adapter for rpt_advanced
+ Versioned Rust C-ABI adapter for system address and SRV resolution on
+ standalone control threads.
+
+Package: librptadv-resolver-adapter1-dbgsym
+Source: rpt-advanced
+Version: 0.1.0~alpha39-1
+Auto-Built-Package: debug-symbols
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 136
+Depends: librptadv-resolver-adapter1 (= 0.1.0~alpha39-1)
+Multi-Arch: same
+Priority: optional
+Section: debug
+Filename: pool/main/r/rpt-advanced/librptadv-resolver-adapter1-dbgsym_0.1.0~alpha39-1_arm64.deb
+Size: 25992
+SHA256: 8730e277c678c52e93be8fb493b77a96159d0a3d60e10700f9617a14bb68502a
+SHA1: 9c17fe4399ee4c486e4e1756134c4c267ae56635
+MD5sum: 45349bc27319896e331df15c0bb0ab8e
+Description: debug symbols for librptadv-resolver-adapter1
+Build-Ids: efd04d5b80199cab254a48dfb9d0577c6f78da31
+
+Package: librptadv-rnnoise-adapter-dev
+Source: rptadv-rnnoise-adapter
+Version: 0.1.0~alpha3-2
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 26
+Depends: librptadv-rnnoise-adapter1 (= 0.1.0~alpha3-2)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/rptadv-rnnoise-adapter
+Priority: optional
+Section: libs
+Filename: pool/main/r/rptadv-rnnoise-adapter/librptadv-rnnoise-adapter-dev_0.1.0~alpha3-2_arm64.deb
+Size: 5828
+SHA256: bce6d777b7ee2ba915f13aa4ff5c3f3985043da9e17d54a441d13f5619cba04f
+SHA1: d1fc693f30edec9dc9fa8bfee4810fe120d5b1be
+MD5sum: 921224248cf408e063d8355f4ffd81d2
+Description: development files for the rpt_advanced RNNoise adapter
+ Public C header and pkg-config metadata for consumers of the dynamic adapter.
+
+Package: librptadv-rnnoise-adapter1
+Source: rptadv-rnnoise-adapter
+Version: 0.1.0~alpha3-2
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 337
+Depends: libc6 (>= 2.34), libgcc-s1 (>= 4.2), librnnoise0 (>= 0.2)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/rptadv-rnnoise-adapter
+Priority: optional
+Section: libs
+Filename: pool/main/r/rptadv-rnnoise-adapter/librptadv-rnnoise-adapter1_0.1.0~alpha3-2_arm64.deb
+Size: 119900
+SHA256: b60966d75506a9898fcac9e38353fb7ac9d251561d71890a9cec536f1d17d4ed
+SHA1: bbf24047f99cc041d5440eb7ed1b2946c40fd0c2
+MD5sum: 0a8990f930676a6bffa28fe2ac8d952c
+Description: RNNoise adapter for rpt_advanced
+ Versioned dynamic RNNoise adapter used by rpt_advanced media components.
+
+Package: librptadv-rnnoise-adapter1-dbgsym
+Source: rptadv-rnnoise-adapter
+Version: 0.1.0~alpha3-2
+Auto-Built-Package: debug-symbols
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 423
+Depends: librptadv-rnnoise-adapter1 (= 0.1.0~alpha3-2)
+Multi-Arch: same
+Priority: optional
+Section: debug
+Filename: pool/main/r/rptadv-rnnoise-adapter/librptadv-rnnoise-adapter1-dbgsym_0.1.0~alpha3-2_arm64.deb
+Size: 346732
+SHA256: 61fac92f9014c02eb1beaf8928d4f29de9c8783442f8a7b56226a9ea6ef38bef
+SHA1: c0f7bd4ebf0ff0eedccb6ebdda04e58e4e95d248
+MD5sum: 47f78fa2392841d18ace2de636fd2e51
+Description: debug symbols for librptadv-rnnoise-adapter1
+Build-Ids: 852ca13e2c40beb348db12f41ed184dd7db78e5a
+
+Package: librptadv-samplerate-adapter-dev
+Source: rptadv-samplerate-adapter
+Version: 0.2.0~alpha4-2
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 28
+Depends: librptadv-samplerate-adapter2 (= 0.2.0~alpha4-2)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/rptadv-samplerate-adapter
+Priority: optional
+Section: libs
+Filename: pool/main/r/rptadv-samplerate-adapter/librptadv-samplerate-adapter-dev_0.2.0~alpha4-2_arm64.deb
+Size: 8508
+SHA256: d0ed27ac4887e7ef1c7b7f15cde4afa91ec3949dfd85bdf491c6976f67d55a68
+SHA1: ca012e7be658fbdf2fac167f1ed6c28ab6f32c1d
+MD5sum: 94757c874c20c511e2d5b676a6a9fd0d
+Description: development files for the rpt_advanced sample-rate adapter
+ Public C header and pkg-config metadata for consumers of the dynamic adapter.
+
+Package: librptadv-samplerate-adapter1
+Source: rptadv-samplerate-adapter
+Version: 0.1.0~alpha3-1
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 336
+Depends: libc6 (>= 2.34), libgcc-s1 (>= 4.2), libsamplerate0 (>= 0.1.7)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/rptadv-samplerate-adapter
+Priority: optional
+Section: libs
+Filename: pool/main/r/rptadv-samplerate-adapter/librptadv-samplerate-adapter1_0.1.0~alpha3-1_arm64.deb
+Size: 119584
+SHA256: ed3c3127124fe6fea8330dd457f0467d1cd6d2dcc2683607b499db617dd64291
+SHA1: 9f181517f583dfd3e03331c32a5b4c8e5d74a61d
+MD5sum: 93888fc3e836ccd6550b7b5f9749eb91
+Description: libsamplerate adapter for rpt_advanced
+ Versioned dynamic libsamplerate adapter used by rpt_advanced media components.
+
+Package: librptadv-samplerate-adapter2
+Source: rptadv-samplerate-adapter
+Version: 0.2.0~alpha4-2
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 336
+Depends: libavutil59 (>= 7:7.1.5), libc6 (>= 2.34), libgcc-s1 (>= 4.2), libswresample5 (>= 7:7.1.5)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/rptadv-samplerate-adapter
+Priority: optional
+Section: libs
+Filename: pool/main/r/rptadv-samplerate-adapter/librptadv-samplerate-adapter2_0.2.0~alpha4-2_arm64.deb
+Size: 121708
+SHA256: b53b100f8eb6ab6fdcea2d73addaa6c035325d2404838e5132eb9377f9858dc1
+SHA1: 9e727acbe81372e7d1cfc1edae99c217ac4ba913
+MD5sum: 251eab6c2c7010fa4d111872626796c0
+Description: libswresample adapter for rpt_advanced
+ Versioned dynamic prepared resampler used by rpt_advanced media components.
+
+Package: librptadv-samplerate-adapter2-dbgsym
+Source: rptadv-samplerate-adapter
+Version: 0.2.0~alpha4-2
+Auto-Built-Package: debug-symbols
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 429
+Depends: librptadv-samplerate-adapter2 (= 0.2.0~alpha4-2)
+Multi-Arch: same
+Priority: optional
+Section: debug
+Filename: pool/main/r/rptadv-samplerate-adapter/librptadv-samplerate-adapter2-dbgsym_0.2.0~alpha4-2_arm64.deb
+Size: 351448
+SHA256: 9e8615531ed9ed1e256417d35b7af561ec6541fa17f2074289f32ff126e56631
+SHA1: 5e28fc6262593d5f75dbe0ebabf3cea8db4e68b9
+MD5sum: c228e801f9930b709ef6886a3b03d68c
+Description: debug symbols for librptadv-samplerate-adapter2
+Build-Ids: e55ed20507a9ce0b71fcdc82d42698d227d4f7d5
+
+Package: librptadv-sip-adapter-dev
+Source: rptadv-sip-adapter
+Version: 0.1.0~alpha3-2
+Architecture: arm64
+Maintainer: RPT Advanced contributors <cpeter1207@users.noreply.github.com>
+Installed-Size: 23
+Depends: librptadv-sip-adapter2 (= 0.1.0~alpha3-2)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/rptadv-sip-adapter
+Priority: optional
+Section: libdevel
+Filename: pool/main/r/rptadv-sip-adapter/librptadv-sip-adapter-dev_0.1.0~alpha3-2_arm64.deb
+Size: 5484
+SHA256: 1c23c350a53b5d70e72058e714d823407207415a575ea8de6bcb164746255622
+SHA1: 68651f5e38a68e4317ea40328c226384a45730b5
+MD5sum: a29abee296062db314572af3a368e550
+Description: development interface for the RPT Advanced SIP adapter
+ Public declarations and the link name for the versioned SIP runtime.
+
+Package: librptadv-sip-adapter2
+Source: rptadv-sip-adapter
+Version: 0.1.0~alpha3-2
+Architecture: arm64
+Maintainer: RPT Advanced contributors <cpeter1207@users.noreply.github.com>
+Installed-Size: 408
+Depends: libc6 (>= 2.34), libgcc-s1 (>= 4.2), libsofia-sip-ua0 (>= 1.13.19)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/rptadv-sip-adapter
+Priority: optional
+Section: libs
+Filename: pool/main/r/rptadv-sip-adapter/librptadv-sip-adapter2_0.1.0~alpha3-2_arm64.deb
+Size: 141876
+SHA256: 81eb93f6e92f6cf4e2dca050c1d1b23edbadd8304017cb0b3b2d3d01df93041c
+SHA1: 26196cca1d50f1f6604033febd7a89e8311d6bb4
+MD5sum: 690ce97fca643dba599194a6064310a4
+Description: versioned SIP adapter runtime for RPT Advanced
+ Native Sofia-backed SIP signaling for the Phone gateway, independent of
+ the RPT Advanced controller service.
+
+Package: librptadv-speech-adapter-dev
+Source: rpt-advanced
+Version: 0.1.0~alpha39-1
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 28
+Depends: librptadv-speech-adapter2 (= 0.1.0~alpha39-1)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/rpt_advanced
+Priority: optional
+Section: hamradio
+Filename: pool/main/r/rpt-advanced/librptadv-speech-adapter-dev_0.1.0~alpha39-1_arm64.deb
+Size: 9840
+SHA256: 379e67b3526f7762746b8c1e4b94fd6f71ba2fe7131d515a7c3fcc0070b0b2e7
+SHA1: 34c635b95788405b79f1c87881bd124ade2c86c0
+MD5sum: 78cf027052ec383d1a762313c02e9433
+Description: development files for the rpt_advanced speech adapter
+ Public C headers and unversioned linker name for the versioned speech adapter.
+
+Package: librptadv-speech-adapter1
+Source: rpt-advanced
+Version: 0.1.0~alpha24-1
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 466
+Depends: libc6 (>= 2.39), libgcc-s1 (>= 4.2)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/rpt_advanced
+Priority: optional
+Section: hamradio
+Filename: pool/main/r/rpt-advanced/librptadv-speech-adapter1_0.1.0~alpha24-1_arm64.deb
+Size: 158000
+SHA256: 6f3a2051a3affc6ea46beae92b3b3a710ce470a0a5ee15a52d72522a87941d32
+SHA1: 7ce5f0b90fef1944decbfed289e0d6a91f1bbc1e
+MD5sum: 2c38918331c3cfb653c4af36e3a3062a
+Description: offline speech preparation adapter for rpt_advanced
+ Versioned Rust C-ABI adapter that prepares Piper speech outside the real-time
+ audio path.
+
+Package: librptadv-speech-adapter2
+Source: rpt-advanced
+Version: 0.1.0~alpha39-1
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 119669
+Depends: libc6 (>= 2.39), libgcc-s1 (>= 4.2), libstdc++6 (>= 4.8)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/rpt_advanced
+Priority: optional
+Section: hamradio
+Filename: pool/main/r/rpt-advanced/librptadv-speech-adapter2_0.1.0~alpha39-1_arm64.deb
+Size: 74399308
+SHA256: 020076264bd776334e9310aef9fbaafdad293af6555951fb2484fdfaee668605
+SHA1: 615d44a102cf435a498d3fddfecd9cb988d90037
+MD5sum: 25821ffe886c53b890937db4c2f2dfbf
+Description: offline speech preparation adapter for rpt_advanced
+ Versioned Rust C-ABI adapter that prepares Sherpa speech outside the real-time
+ audio path.
+
+Package: librptadv-speech-adapter2-dbgsym
+Source: rpt-advanced
+Version: 0.1.0~alpha39-1
+Auto-Built-Package: debug-symbols
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 1948
+Depends: librptadv-speech-adapter2 (= 0.1.0~alpha39-1)
+Multi-Arch: same
+Priority: optional
+Section: debug
+Filename: pool/main/r/rpt-advanced/librptadv-speech-adapter2-dbgsym_0.1.0~alpha39-1_arm64.deb
+Size: 185124
+SHA256: 784090ccd4773af3764259de95128c4cd3e5fdf0a3f5d851ae39203a1bdeac5c
+SHA1: 490cbb8286d649a2b667e9e5481718135a87ab5c
+MD5sum: 6a580dcf655b4b37e981c8d2714de45d
+Description: debug symbols for librptadv-speech-adapter2
+Build-Ids: 97f9d710db5d686fb2e8c77e20db24470f9d5969 ad2e4bed5473ed5468e76e9bf3d24ebe170bbc55 d4f9fb864757ac274bd76afd49356b48532a6a00 fccd62e7992658ad317fa0f329f1b732f0f8f4c2
+
+Package: librptadv-system-gpiod-dev
+Source: rpt-advanced-gpiod-adapter
+Version: 0.1.1
+Architecture: arm64
+Maintainer: RPT Advanced Maintainers <cpeter1207@users.noreply.github.com>
+Installed-Size: 18
+Depends: librptadv-system-gpiod1 (= 0.1.1)
+Multi-Arch: same
+Priority: optional
+Section: libdevel
+Filename: pool/main/r/rpt-advanced-gpiod-adapter/librptadv-system-gpiod-dev_0.1.1_arm64.deb
+Size: 3336
+SHA256: 8300bed3d1678faf098fe9bd2e9c71de6a27cda35d16b2e317643330a4eac940
+SHA1: 886c2adc69e29c5ce0174cfce764107b0e403000
+MD5sum: fb821bbf4666d4875a2fe31c41b4e194
+Description: Development files for the RPT Advanced gpiod adapter
+ Header and linker symlink for the versioned gpiod library.
+
+Package: librptadv-system-gpiod1
+Source: rpt-advanced-gpiod-adapter
+Version: 0.1.1
+Architecture: arm64
+Maintainer: RPT Advanced Maintainers <cpeter1207@users.noreply.github.com>
+Installed-Size: 337
+Depends: libc6 (>= 2.34), libgcc-s1 (>= 4.2), libgpiod3 (>= 2.1)
+Multi-Arch: same
+Priority: optional
+Section: hamradio
+Filename: pool/main/r/rpt-advanced-gpiod-adapter/librptadv-system-gpiod1_0.1.1_arm64.deb
+Size: 119164
+SHA256: efc9c0d6b3931b3d245d911ee423553371623b07b4e2227dce8a03edfc9c586f
+SHA1: daa22ea17009b724c0683d649ad7c721edbf1564
+MD5sum: 96c5cc44d46e71d64e806ffdab69b584
+Description: system gpiod adapter for RPT Advanced
+ Versioned C ABI for site GPIO through libgpiod.
+
+Package: librptadv-system-gpiod1-dbgsym
+Source: rpt-advanced-gpiod-adapter
+Version: 0.1.1
+Auto-Built-Package: debug-symbols
+Architecture: arm64
+Maintainer: RPT Advanced Maintainers <cpeter1207@users.noreply.github.com>
+Installed-Size: 117
+Depends: librptadv-system-gpiod1 (= 0.1.1)
+Multi-Arch: same
+Priority: optional
+Section: debug
+Filename: pool/main/r/rpt-advanced-gpiod-adapter/librptadv-system-gpiod1-dbgsym_0.1.1_arm64.deb
+Size: 22584
+SHA256: d81dcab539fb73344c3f64057b23a427f60855a8b1c1e22e37edf0d1f57a01fe
+SHA1: 9bcbf5eb4094286a3512a118bdcce924ee315f71
+MD5sum: 777e482cc48e8500ac919f435cd46b03
+Description: debug symbols for librptadv-system-gpiod1
+Build-Ids: 6be37621ad66c68880e4b85e9c6fd09d88c8780a
+
+Package: librptadv-system-hwmon-dev
+Source: rpt-advanced-hwmon-adapter
+Version: 0.1.1
+Architecture: arm64
+Maintainer: RPT Advanced Maintainers <cpeter1207@users.noreply.github.com>
+Installed-Size: 18
+Depends: librptadv-system-hwmon1 (= 0.1.1)
+Multi-Arch: same
+Priority: optional
+Section: libdevel
+Filename: pool/main/r/rpt-advanced-hwmon-adapter/librptadv-system-hwmon-dev_0.1.1_arm64.deb
+Size: 3364
+SHA256: 2a8d8389002d5ce17494a2679768c73dbd465cfda0c0c55fa533095c5e355819
+SHA1: 6120256a0bc9892e014b34d19f0f646d4248a615
+MD5sum: 61bd2c5a9a6263fa3b8d8fe60a891513
+Description: Development files for the RPT Advanced hwmon adapter
+ Header and linker symlink for the versioned hwmon library.
+
+Package: librptadv-system-hwmon1
+Source: rpt-advanced-hwmon-adapter
+Version: 0.1.1
+Architecture: arm64
+Maintainer: RPT Advanced Maintainers <cpeter1207@users.noreply.github.com>
+Installed-Size: 337
+Depends: libc6 (>= 2.34), libgcc-s1 (>= 4.2), libsensors5 (>= 1:3.5.0)
+Multi-Arch: same
+Priority: optional
+Section: hamradio
+Filename: pool/main/r/rpt-advanced-hwmon-adapter/librptadv-system-hwmon1_0.1.1_arm64.deb
+Size: 127484
+SHA256: f3d746d10203d7a62e2f07223ed52f25f6d2d5ce581ebe700e10da1beda5bcdc
+SHA1: 340204d8ac2d7a8d65aacda38d032500e39233ce
+MD5sum: aad144df5426aa1fb9200079dbaa8765
+Description: Linux hwmon adapter for RPT Advanced
+ Versioned C ABI for Linux sensor reads and PWM control on
+ controller non-audio threads.
+
+Package: librptadv-system-hwmon1-dbgsym
+Source: rpt-advanced-hwmon-adapter
+Version: 0.1.1
+Auto-Built-Package: debug-symbols
+Architecture: arm64
+Maintainer: RPT Advanced Maintainers <cpeter1207@users.noreply.github.com>
+Installed-Size: 126
+Depends: librptadv-system-hwmon1 (= 0.1.1)
+Multi-Arch: same
+Priority: optional
+Section: debug
+Filename: pool/main/r/rpt-advanced-hwmon-adapter/librptadv-system-hwmon1-dbgsym_0.1.1_arm64.deb
+Size: 24300
+SHA256: 6b5e9452d0009042608ff120ffb772d5b6170f6de8bb09df2b050ce50991c611
+SHA1: 7bfc8744914c1df7c43994db9e28c3ba5ca19ff6
+MD5sum: 77e384afcad4fbe680e49774022ea6c6
+Description: debug symbols for librptadv-system-hwmon1
+Build-Ids: 77152470280fe4ed60b753b2c32faff580ba223b
+
+Package: librptadv-system-jitter-dev
+Source: rpt-advanced-jitter-adapter
+Version: 0.1.1
+Architecture: arm64
+Maintainer: RPT Advanced Maintainers <cpeter1207@users.noreply.github.com>
+Installed-Size: 22
+Depends: librptadv-system-jitter1 (= 0.1.1)
+Multi-Arch: same
+Priority: optional
+Section: libdevel
+Filename: pool/main/r/rpt-advanced-jitter-adapter/librptadv-system-jitter-dev_0.1.1_arm64.deb
+Size: 4584
+SHA256: 4b675f201ca39c1e1e81f53d6e1bec3cc5ce880c3aad7d0b7fa3f2cee5e9fb3a
+SHA1: 8a407e95740232354aef407ce3f5acb38dacb936
+MD5sum: bbed0de0e3bf50019bc8af89edeb1287
+Description: Development files for the RPT Advanced jitter adapter
+ Header and linker symlink for the versioned jitter library.
+
+Package: librptadv-system-jitter1
+Source: rpt-advanced-jitter-adapter
+Version: 0.1.1
+Architecture: arm64
+Maintainer: RPT Advanced Maintainers <cpeter1207@users.noreply.github.com>
+Installed-Size: 337
+Depends: libc6 (>= 2.34), libgcc-s1 (>= 4.2), libspeexdsp1 (>= 1.2.1)
+Multi-Arch: same
+Priority: optional
+Section: hamradio
+Filename: pool/main/r/rpt-advanced-jitter-adapter/librptadv-system-jitter1_0.1.1_arm64.deb
+Size: 123500
+SHA256: 36867517b12b05e5cc02b981900aa29428623f2d22515be4f3bcec3599b6866a
+SHA1: 2ec53f56c85d94417678d8d9695e6ca351e9c7d2
+MD5sum: e5fa26c41bb450aaab570fed6d969d08
+Description: system jitter adapter for RPT Advanced
+ Versioned C ABI for adaptive packet jitter through SpeexDSP.
+
+Package: librptadv-system-jitter1-dbgsym
+Source: rpt-advanced-jitter-adapter
+Version: 0.1.1
+Auto-Built-Package: debug-symbols
+Architecture: arm64
+Maintainer: RPT Advanced Maintainers <cpeter1207@users.noreply.github.com>
+Installed-Size: 119
+Depends: librptadv-system-jitter1 (= 0.1.1)
+Multi-Arch: same
+Priority: optional
+Section: debug
+Filename: pool/main/r/rpt-advanced-jitter-adapter/librptadv-system-jitter1-dbgsym_0.1.1_arm64.deb
+Size: 23120
+SHA256: 0607487bb387701997897117d3a31565cdcb460a5acd46367e1472522bf9fde8
+SHA1: 51ec617022df18f7a4fef9daab29dbfb623e654c
+MD5sum: 2fb9db15072e3d8de9ef04863716fe38
+Description: debug symbols for librptadv-system-jitter1
+Build-Ids: 61db06d4f78dbe3ee6f79855ba2d85d40b93aa6d
+
+Package: librptadv-system-resolver-dev
+Source: rpt-advanced-resolver-adapter
+Version: 0.1.0
+Architecture: arm64
+Maintainer: RPT Advanced Maintainers <cpeter1207@users.noreply.github.com>
+Installed-Size: 16
+Depends: librptadv-system-resolver1 (= 0.1.0)
+Multi-Arch: same
+Priority: optional
+Section: libdevel
+Filename: pool/main/r/rpt-advanced-resolver-adapter/librptadv-system-resolver-dev_0.1.0_arm64.deb
+Size: 2740
+SHA256: 6c064c980315c76478e7c5ee394edba124fbe5ee726e7386447d83a4e49fd136
+SHA1: 5e2f439fc7c54e45efb8dd4822eb21970a3b220f
+MD5sum: 8ccc81304d37fed867d62a148b051236
+Description: Development files for the RPT Advanced resolver adapter
+ Header and linker symlink for the versioned resolver library.
+
+Package: librptadv-system-resolver1
+Source: rpt-advanced-resolver-adapter
+Version: 0.1.0
+Architecture: arm64
+Maintainer: RPT Advanced Maintainers <cpeter1207@users.noreply.github.com>
+Installed-Size: 401
+Depends: libc6 (>= 2.34), libgcc-s1 (>= 4.2)
+Multi-Arch: same
+Priority: optional
+Section: hamradio
+Filename: pool/main/r/rpt-advanced-resolver-adapter/librptadv-system-resolver1_0.1.0_arm64.deb
+Size: 132956
+SHA256: 71fbb32f86a1c9b09f75cda84606c7156792be84f93bcf781edfb53ff182dc43
+SHA1: 6308e3b55745c5fc514c4be591630328f5ceeb45
+MD5sum: d17b79e82ef39c8d42881e87b6345116
+Description: system DNS resolver adapter for RPT Advanced
+ Versioned C ABI for system address and SRV resolution on
+ controller control threads.
+
+Package: librptadv-system-resolver1-dbgsym
+Source: rpt-advanced-resolver-adapter
+Version: 0.1.0
+Auto-Built-Package: debug-symbols
+Architecture: arm64
+Maintainer: RPT Advanced Maintainers <cpeter1207@users.noreply.github.com>
+Installed-Size: 136
+Depends: librptadv-system-resolver1 (= 0.1.0)
+Multi-Arch: same
+Priority: optional
+Section: debug
+Filename: pool/main/r/rpt-advanced-resolver-adapter/librptadv-system-resolver1-dbgsym_0.1.0_arm64.deb
+Size: 25924
+SHA256: 3eafd2a64eb8304efc08c1fa11c86a4a297c8c6759261347d1c9181fb4a68baf
+SHA1: 447bcd55e9632a68c9eee8a5438e7b84e8e80236
+MD5sum: 7cc25f207ea39de5afd3e8d19e71fe47
+Description: debug symbols for librptadv-system-resolver1
+Build-Ids: b2dbe83d7712a853fbb6f63bc30d10734edbeec8
+
+Package: librptadvcontrollerapi-dev
+Source: librptadvcontrollerapi
+Version: 0.1.0~alpha2-3
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 23
+Depends: librptadvcontrollerapi1 (= 0.1.0~alpha2-3)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/librptadvcontrollerapi
+Priority: optional
+Section: libs
+Filename: pool/main/libr/librptadvcontrollerapi/librptadvcontrollerapi-dev_0.1.0~alpha2-3_arm64.deb
+Size: 5284
+SHA256: a98b416e573cc2630aba3441dfeae9975a28c643f92252051b6891094e68a90b
+SHA1: 45556381b69d97b53ada21ebad8949d5211ab2c3
+MD5sum: d5b4a9f1c9c09384da8974ebfca4e207
+Description: development files for rpt_advanced controller authoring
+ Public C header and pkg-config metadata for dynamic consumers of the
+ controller authoring and OpenAPI ABI.
+
+Package: librptadvcontrollerapi1
+Source: librptadvcontrollerapi
+Version: 0.1.0~alpha2-3
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 850
+Depends: libc6 (>= 2.34), libgcc-s1 (>= 4.2)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/librptadvcontrollerapi
+Priority: optional
+Section: libs
+Filename: pool/main/libr/librptadvcontrollerapi/librptadvcontrollerapi1_0.1.0~alpha2-3_arm64.deb
+Size: 299812
+SHA256: 659be20112dfbd9d8f5f1c8b01d664f60e8d23205dfac8a22d6eab27d2161799
+SHA1: 81d20c0a9236345827181de9ae35bd810a275c35
+MD5sum: 868956638f8c3b5fe2826aee45fe463d
+Description: JSON authoring and OpenAPI for rpt_advanced
+ Controller JSON Patch and replacement staging with separate private edits.
+ Generates the public OpenAPI document from selected station capabilities.
+
+Package: librptadvcontrollerapi1-dbgsym
+Source: librptadvcontrollerapi
+Version: 0.1.0~alpha2-3
+Auto-Built-Package: debug-symbols
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 1349
+Depends: librptadvcontrollerapi1 (= 0.1.0~alpha2-3)
+Multi-Arch: same
+Priority: optional
+Section: debug
+Filename: pool/main/libr/librptadvcontrollerapi/librptadvcontrollerapi1-dbgsym_0.1.0~alpha2-3_arm64.deb
+Size: 1183252
+SHA256: 0416c6c5b20ff00c431e5a59c621fb9319cd7c3925fe30e1cc9d38886a73c689
+SHA1: 15034079a072c4c4504eb52fc0c70f3987664e3c
+MD5sum: 79691116ef7d0764b76e2745a98d6695
+Description: debug symbols for librptadvcontrollerapi1
+Build-Ids: ef4adf34eff2bd9711b641de7b771391f0a86fe8
+
+Package: librptadvctcss-dev
+Source: librptadvctcss
+Version: 0.1.0~alpha3-2
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 22
+Depends: librptadvctcss2 (= 0.1.0~alpha3-2)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/librptadvctcss
+Priority: optional
+Section: libs
+Filename: pool/main/libr/librptadvctcss/librptadvctcss-dev_0.1.0~alpha3-2_arm64.deb
+Size: 4692
+SHA256: a2507e9d3d5bf3580eac533fc8c3c5ae9f9c02bdae69998024851e2091034a68
+SHA1: 061bcee296307e2c65fb4c7fe91ef38c90bb38fc
+MD5sum: ad22e6b6befd88d4ba20a2f355be95b2
+Description: development files for rpt_advanced CTCSS
+ Public C header and pkg-config metadata for dynamic consumers of the
+ portable CTCSS ABI.
+
+Package: librptadvctcss1
+Source: librptadvctcss
+Version: 0.1.0~alpha1-1
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 336
+Depends: libc6 (>= 2.38), libgcc-s1 (>= 4.2)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/librptadvctcss
+Priority: optional
+Section: libs
+Filename: pool/main/libr/librptadvctcss/librptadvctcss1_0.1.0~alpha1-1_arm64.deb
+Size: 121664
+SHA256: 26611e329a51ce7d3dbce82f2d23dfed52a0b3fe1f8a5f17f4d80584cbecbb5d
+SHA1: 17dfb1effb44467a1f91d8f92300c47406498ef1
+MD5sum: eda613c56f9b209171539e3add606ee7
+Description: portable CTCSS state for rpt_advanced
+ Versioned 8 kHz receive and 48 kHz transmit ABI for radio consumers.
+
+Package: librptadvctcss2
+Source: librptadvctcss
+Version: 0.1.0~alpha3-2
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 336
+Depends: libc6 (>= 2.38), libgcc-s1 (>= 4.2)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/librptadvctcss
+Priority: optional
+Section: libs
+Filename: pool/main/libr/librptadvctcss/librptadvctcss2_0.1.0~alpha3-2_arm64.deb
+Size: 121976
+SHA256: d5440de47d1f9aaef283c81ae878a814d5eceb84ae14c6b474fe408524148e1f
+SHA1: f5197ae15f08752f81e193dffbbc3f5b87d9601d
+MD5sum: 2a7acf09619cc90912dd2353547f6642
+Description: portable CTCSS state for rpt_advanced
+ Versioned 8 kHz receive and 48 kHz transmit ABI for radio consumers.
+
+Package: librptadvctcss2-dbgsym
+Source: librptadvctcss
+Version: 0.1.0~alpha3-2
+Auto-Built-Package: debug-symbols
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 428
+Depends: librptadvctcss2 (= 0.1.0~alpha3-2)
+Multi-Arch: same
+Priority: optional
+Section: debug
+Filename: pool/main/libr/librptadvctcss/librptadvctcss2-dbgsym_0.1.0~alpha3-2_arm64.deb
+Size: 350920
+SHA256: 121f300fe5a1720b13320b5ddafb6eb2af1d213aeaafecc3ed89325892901101
+SHA1: bbe4451f9045e2d1f528a15c249965266196581c
+MD5sum: 22a22d226627c41412cddf1910d7207c
+Description: debug symbols for librptadvctcss2
+Build-Ids: ec12c57dae37242f88d0d1ad23b69c8d0f52a19e
+
+Package: librptadvdcs-dev
+Source: librptadvdcs
+Version: 0.1.0~alpha2-2
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 22
+Depends: librptadvdcs1 (= 0.1.0~alpha2-2)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/librptadvdcs
+Priority: optional
+Section: libs
+Filename: pool/main/libr/librptadvdcs/librptadvdcs-dev_0.1.0~alpha2-2_arm64.deb
+Size: 4348
+SHA256: a2fa81b980e64d0e44a6af17c4051003315b83813ad3907e70b1b3d58dec5527
+SHA1: 5f04e0bd5037d3f3b557b3440d93957733521d5c
+MD5sum: f3dce553614614b848b98865e53d3ab8
+Description: development files for rpt_advanced DCS
+ Public C header and pkg-config metadata for dynamic consumers of the
+ portable DCS ABI.
+
+Package: librptadvdcs1
+Source: librptadvdcs
+Version: 0.1.0~alpha2-2
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 336
+Depends: libc6 (>= 2.34), libgcc-s1 (>= 4.2)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/librptadvdcs
+Priority: optional
+Section: libs
+Filename: pool/main/libr/librptadvdcs/librptadvdcs1_0.1.0~alpha2-2_arm64.deb
+Size: 121468
+SHA256: e5e9063fd76e3cb2082f889a0933c9029dbaffb8bb11875ff4c9fee8a7ec0510
+SHA1: dcf16e79fb435a662d78112711c202f96455c064
+MD5sum: 56cc21f7f74582f9f4c114cd7c7999ff
+Description: portable DCS state for rpt_advanced
+ Versioned DCS receive and transmit ABI for radio consumers.
+
+Package: librptadvdcs1-dbgsym
+Source: librptadvdcs
+Version: 0.1.0~alpha2-2
+Auto-Built-Package: debug-symbols
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 427
+Depends: librptadvdcs1 (= 0.1.0~alpha2-2)
+Multi-Arch: same
+Priority: optional
+Section: debug
+Filename: pool/main/libr/librptadvdcs/librptadvdcs1-dbgsym_0.1.0~alpha2-2_arm64.deb
+Size: 350404
+SHA256: a30dcb7ff110b87476ae8a1e571bae07f7595ceff33d7533508a3d951a7e36ca
+SHA1: cf8aa10b67fce00c5d0a3fbbdf0433a5f2a26676
+MD5sum: ba97b6c7725f2311d5a008a6efef3e47
+Description: debug symbols for librptadvdcs1
+Build-Ids: 1432da9db98f1e9c1657a92736442c6e47aa9ab2
+
+Package: librptadvdtmf-dev
+Source: librptadvdtmf
+Version: 0.1.0~alpha5-2
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 26
+Depends: librptadvdtmf1 (= 0.1.0~alpha5-2)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/librptadvdtmf
+Priority: optional
+Section: libs
+Filename: pool/main/libr/librptadvdtmf/librptadvdtmf-dev_0.1.0~alpha5-2_arm64.deb
+Size: 5936
+SHA256: 2cff61fb50b16026b2b52d62a9c3b2b6659858900fbcf190da0f3a326f85a3e2
+SHA1: 13edf20338d03af06966844bd71b7376f3b73007
+MD5sum: e3bb9b367e6597429eafad0fb19f6f03
+Description: development files for rpt_advanced DTMF
+ Public C header and pkg-config metadata for dynamic consumers of the
+ portable DTMF ABI.
+
+Package: librptadvdtmf1
+Source: librptadvdtmf
+Version: 0.1.0~alpha5-2
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 336
+Depends: libc6 (>= 2.34), libgcc-s1 (>= 4.2), librptadvtone1 (>= 0.1.0~alpha2)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/librptadvdtmf
+Priority: optional
+Section: libs
+Filename: pool/main/libr/librptadvdtmf/librptadvdtmf1_0.1.0~alpha5-2_arm64.deb
+Size: 130920
+SHA256: c44b3a23038749eec2ca40035df386456439f7f7180d2a6a7efadeb2f8e3cb37
+SHA1: 487a4a37846efd16dd2951a50ac107d8e066073d
+MD5sum: 5b83b47f72a5041269049846ef3cf5a4
+Description: portable DTMF state for rpt_advanced
+ Versioned 8, 16 and 48 kHz DTMF detection and finite 48 kHz PCM generation ABI.
+
+Package: librptadvdtmf1-dbgsym
+Source: librptadvdtmf
+Version: 0.1.0~alpha5-2
+Auto-Built-Package: debug-symbols
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 454
+Depends: librptadvdtmf1 (= 0.1.0~alpha5-2)
+Multi-Arch: same
+Priority: optional
+Section: debug
+Filename: pool/main/libr/librptadvdtmf/librptadvdtmf1-dbgsym_0.1.0~alpha5-2_arm64.deb
+Size: 372408
+SHA256: d28be76d705518af84b64abc73c262b4f9bf1f19c7281ff7253b6a8bf70538ec
+SHA1: 9663afeca7a80aa58d717990d92281ddb6550834
+MD5sum: 3e88ea7211989abeb8fec5a733de9adb
+Description: debug symbols for librptadvdtmf1
+Build-Ids: 2427e0241a4947a01adfc43e76f0163054ea9cec
+
+Package: librptadvecholink-dev
+Source: librptadvecholink
+Version: 0.1.0~alpha6-2
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 47
+Depends: librptadvecholink1 (= 0.1.0~alpha6-2)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/rpt-advanced-network-services/tree/main/gateways/librptadvecholink
+Priority: optional
+Section: libs
+Filename: pool/main/libr/librptadvecholink/librptadvecholink-dev_0.1.0~alpha6-2_arm64.deb
+Size: 12008
+SHA256: 2d722968f03b285025dda12feafe2529b666c12903c5394391f29b9a363cee13
+SHA1: 7bdd335ae70296e5b24179d289f488b0388cbcc5
+MD5sum: 5c52fa6ac2403b8b716c5598f911476d
+Description: development files for the RPT Advanced EchoLink provider
+ C-compatible descriptor header, linker symlink and pkg-config metadata.
+
+Package: librptadvecholink1
+Source: librptadvecholink
+Version: 0.1.0~alpha6-2
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 1874
+Depends: libc6 (>= 2.34), libgcc-s1 (>= 4.2), librptadv-codec-gsm1 (>= 0.1.0~alpha1), librptadv-codec-speex1 (>= 0.1.0~alpha1), librptadv-jitter-adapter1 (>= 0.1.0~alpha18-1)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/rpt-advanced-network-services/tree/main/gateways/librptadvecholink
+Priority: optional
+Section: libs
+Filename: pool/main/libr/librptadvecholink/librptadvecholink1_0.1.0~alpha6-2_arm64.deb
+Size: 583028
+SHA256: 36fe3c16e0270a521a8e0622c5f98c82245bf0cee4993ce591c32a363b3f1e2f
+SHA1: 8435a5d43641876f0823a848afacc7c70f1e2859
+MD5sum: 9b5a94656fbd0c32be6acff2b0ab0eee
+Description: EchoLink protocol provider for RPT Advanced
+ Independently versioned provider for EchoLink account, protocol and media work.
+
+Package: librptadvmedia-dev
+Source: librptadvmedia
+Version: 0.1.0~alpha3-2
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 43
+Depends: librptadvmedia1 (= 0.1.0~alpha3-2), librptadv-file-adapter-dev (>= 0.1.0~alpha30-1), librptadv-speech-adapter-dev (>= 0.1.0~alpha30-1)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/librptadvmedia
+Priority: optional
+Section: libs
+Filename: pool/main/libr/librptadvmedia/librptadvmedia-dev_0.1.0~alpha3-2_arm64.deb
+Size: 14584
+SHA256: 058b916c717abb648b166ce583aacc018c27f4bc3e14ff655661f4523e161780
+SHA1: 77b95e7a44dd7a9630832d9a0a61d821477b61f6
+MD5sum: a9d9a67c9ff5742ffad6e7f160488251
+Description: development files for rpt_advanced media and Fluent messages
+ Public C headers and pkg-config metadata for dynamic consumers of the
+ media preparation, catalog and projection interfaces.
+
+Package: librptadvmedia1
+Source: librptadvmedia
+Version: 0.1.0~alpha3-2
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 851
+Depends: libc6 (>= 2.34), libgcc-s1 (>= 4.2)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/librptadvmedia
+Priority: optional
+Section: libs
+Filename: pool/main/libr/librptadvmedia/librptadvmedia1_0.1.0~alpha3-2_arm64.deb
+Size: 321328
+SHA256: 7eda4ddfbc928e727f62207e00edb5349e379db3779804fe01c1d120b80060ae
+SHA1: 346da8317f7e3968a9dede072b7655f6c72b7b6c
+MD5sum: b8ed742b7952cf035fa055e32ed435f9
+Description: media preparation and Fluent messages for rpt_advanced
+ Validates file and speech providers, controls incremental streams and
+ renders versioned Fluent catalogs and linked message definitions.
+ Language packages supply the installed catalogs independently.
+
+Package: librptadvmedia1-dbgsym
+Source: librptadvmedia
+Version: 0.1.0~alpha3-2
+Auto-Built-Package: debug-symbols
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 1378
+Depends: librptadvmedia1 (= 0.1.0~alpha3-2)
+Multi-Arch: same
+Priority: optional
+Section: debug
+Filename: pool/main/libr/librptadvmedia/librptadvmedia1-dbgsym_0.1.0~alpha3-2_arm64.deb
+Size: 1192092
+SHA256: 201465fe64acfc8a321b1093221529b81596ac0fb186320035f3ed556f4ff62d
+SHA1: e79a7795d557e4e415f4dbd18e3217170f0c28c5
+MD5sum: 8ce4f53719a74962578d63b056191202
+Description: debug symbols for librptadvmedia1
+Build-Ids: ae66648d43d57bd295f0b1bb7897e31d1dc0d34c
+
+Package: librptadvmorse-dev
+Source: librptadvmorse
+Version: 0.1.0~alpha2-2
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 19
+Depends: librptadvmorse1 (= 0.1.0~alpha2-2)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/librptadvmorse
+Priority: optional
+Section: libs
+Filename: pool/main/libr/librptadvmorse/librptadvmorse-dev_0.1.0~alpha2-2_arm64.deb
+Size: 3756
+SHA256: bdb7ddf34041d36b46f46d9601b5fd9183ce0cf6975d0f9c5a1c791660eaf0f7
+SHA1: ca268790d24aa3891970c7f2c0416e2e83db1754
+MD5sum: 41a7401491038843e42fe82239d41674
+Description: development files for the rpt_advanced morse core
+ Public C header and pkg-config metadata for dynamic consumers.
+
+Package: librptadvmorse1
+Source: librptadvmorse
+Version: 0.1.0~alpha2-2
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 336
+Depends: libc6 (>= 2.34), libgcc-s1 (>= 4.2), librptadvtone1 (>= 0.1.0~alpha2)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/librptadvmorse
+Priority: optional
+Section: libs
+Filename: pool/main/libr/librptadvmorse/librptadvmorse1_0.1.0~alpha2-2_arm64.deb
+Size: 121384
+SHA256: c789460b80007d6640f36f54b707b50f62efe0b98e2519ed9397f8353714753e
+SHA1: 104e5761e1256503b08f296aa813db53c5a545b7
+MD5sum: 2fb43357057ba62544e0530b5d6eb6ac
+Description: portable 48 kHz morse core for rpt_advanced
+ Versioned native morse generator ABI used by rpt_advanced components.
+
+Package: librptadvmorse1-dbgsym
+Source: librptadvmorse
+Version: 0.1.0~alpha2-2
+Auto-Built-Package: debug-symbols
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 432
+Depends: librptadvmorse1 (= 0.1.0~alpha2-2)
+Multi-Arch: same
+Priority: optional
+Section: debug
+Filename: pool/main/libr/librptadvmorse/librptadvmorse1-dbgsym_0.1.0~alpha2-2_arm64.deb
+Size: 354552
+SHA256: 5517b69e87a5b51d8183d45e2c3f1628b48548b1b708b83f197de0b466b51d03
+SHA1: 04f83f0583581c1e93ce6f37f94531d7f8f042f2
+MD5sum: 8829f01b88cb61cf42adc019a1c562ff
+Description: debug symbols for librptadvmorse1
+Build-Ids: 6d691a83807f2e20011edc74640f26929cfc0e56
+
+Package: librptadvradio-dev
+Source: librptadvradio
+Version: 0.1.0~alpha17-2
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 59
+Depends: librptadvradio5 (= 0.1.0~alpha17-2)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/rpt-advanced-hardware/tree/main/components/librptadvradio
+Priority: optional
+Section: libs
+Filename: pool/main/libr/librptadvradio/librptadvradio-dev_0.1.0~alpha17-2_arm64.deb
+Size: 17788
+SHA256: e2d28e672f671d62bd8de8a87975e5576c3e6320811f03c640c2e840929d6b83
+SHA1: 2850b891c8fa9e13e94215160fe933a20cd96832
+MD5sum: 75a174fccce9310f949f0bd615a0bf8f
+Description: development files for the rpt_advanced radio core
+ Public C header and pkg-config metadata for dynamic consumers of the
+ portable native radio-core ABI.
+
+Package: librptadvradio1
+Source: librptadvradio
+Version: 0.1.0~alpha1-1
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 336
+Depends: libc6 (>= 2.38), libgcc-s1 (>= 4.2)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/librptadvradio
+Priority: optional
+Section: libs
+Filename: pool/main/libr/librptadvradio/librptadvradio1_0.1.0~alpha1-1_arm64.deb
+Size: 131684
+SHA256: 8df3e44c517a088dbc944241a7c6a39cbcee25418014e8f469eb440bc5850da3
+SHA1: 30452bdb45627028e3582a5ab77b85ebbfd04089
+MD5sum: 8c8d70525d6b936bc766e814119ab98a
+Description: portable f32 radio core for rpt_advanced
+ Versioned Asterisk-free native radio-core ABI used by rpt_advanced adapters.
+
+Package: librptadvradio4
+Source: librptadvradio
+Version: 0.1.0~alpha9-1
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 400
+Depends: libc6 (>= 2.34), libgcc-s1 (>= 4.2), librptadvctcss2 (>= 0.1.0~alpha2-1), librptadvdcs1 (>= 0.1.0~alpha1-1), librptadvsquelch2 (>= 0.1.0~alpha2-1)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/librptadvradio
+Priority: optional
+Section: libs
+Filename: pool/main/libr/librptadvradio/librptadvradio4_0.1.0~alpha9-1_arm64.deb
+Size: 142580
+SHA256: b2e30f08316e0afc28b5e67ba2cbed5e3031df54aef6351f448aa22caca930cf
+SHA1: dfda7c271db2edcf79a7e00760f727332e5edf0f
+MD5sum: a213d84f6bbf3ef49ebbecae94da5e0c
+Description: portable f32 radio core for rpt_advanced
+ Versioned Asterisk-free native radio-core ABI used by rpt_advanced adapters.
+
+Package: librptadvradio5
+Source: librptadvradio
+Version: 0.1.0~alpha17-2
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 468
+Depends: libc6 (>= 2.34), libgcc-s1 (>= 4.2), librptadv-samplerate-adapter2 (>= 0.2.0~alpha4), librptadvctcss2 (>= 0.1.0~alpha3), librptadvdcs1 (>= 0.1.0~alpha2), librptadvsquelch2 (>= 0.1.0~alpha3)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/rpt-advanced-hardware/tree/main/components/librptadvradio
+Priority: optional
+Section: libs
+Filename: pool/main/libr/librptadvradio/librptadvradio5_0.1.0~alpha17-2_arm64.deb
+Size: 195604
+SHA256: 73514fddefc5da09c8413d5f907ad619201fd3baddf6cf630a7b40f6c9759bf0
+SHA1: 291d28339c06aeb1600ad455dd1d9b648bba123e
+MD5sum: 5e6555eae3d5c1ed17dcd578ddaad554
+Description: portable f32 radio core for rpt_advanced
+ Versioned Asterisk-free native radio-core ABI used by rpt_advanced adapters.
+
+Package: librptadvradio5-dbgsym
+Source: librptadvradio
+Version: 0.1.0~alpha17-2
+Auto-Built-Package: debug-symbols
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 544
+Depends: librptadvradio5 (= 0.1.0~alpha17-2)
+Multi-Arch: same
+Priority: optional
+Section: debug
+Filename: pool/main/libr/librptadvradio/librptadvradio5-dbgsym_0.1.0~alpha17-2_arm64.deb
+Size: 450844
+SHA256: 9473af6fe53e23a2ce376931406dee2f92aadfa8121ceb5f536cfa0ed7b3e216
+SHA1: 882eee115215e7699906eff0da01bb0c39b5a8ec
+MD5sum: be9fb2d1cc1c2de62c99c565fc6dfe6f
+Description: debug symbols for librptadvradio5
+Build-Ids: 0cd4597ab9d29b7a2fb09751e56d681fef29d886
+
+Package: librptadvremote-dev
+Source: librptadvremote
+Version: 0.1.0~alpha2-2
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 33
+Depends: librptadvremote1 (= 0.1.0~alpha2-2)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/rpt-advanced-hardware/tree/main/components/librptadvremote
+Priority: optional
+Section: libs
+Filename: pool/main/libr/librptadvremote/librptadvremote-dev_0.1.0~alpha2-2_arm64.deb
+Size: 7476
+SHA256: 76cd696bdca2e962b335faad7d9b0c42676d3dbf537fdfe152d97c789e29af5e
+SHA1: c46abd5f38cac4770e41930d53ca993ccb592ddc
+MD5sum: 8357320fcd7f758a6117ce6431bc0869
+Description: development files for rpt_advanced remote-base control
+ Public C header and pkg-config metadata for dynamic consumers of the
+ shared remote-base control ABI.
+
+Package: librptadvremote1
+Source: librptadvremote
+Version: 0.1.0~alpha2-2
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 400
+Depends: libc6 (>= 2.34), libgcc-s1 (>= 4.2)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/rpt-advanced-hardware/tree/main/components/librptadvremote
+Priority: optional
+Section: libs
+Filename: pool/main/libr/librptadvremote/librptadvremote1_0.1.0~alpha2-2_arm64.deb
+Size: 136440
+SHA256: 746167df9bb3477f52ce75f83ccf47ba786f467c2e4e70c81467d92826b17897
+SHA1: c48f5e842c03f605b0225de7b0e4b41eb34c4574
+MD5sum: 521990b9ee7ca10a5997eaefeb6e3d6c
+Description: shared remote-base control state for rpt_advanced
+ Versioned radio state, memories, and scanning ABI for radio consumers.
+
+Package: librptadvremote1-dbgsym
+Source: librptadvremote
+Version: 0.1.0~alpha2-2
+Auto-Built-Package: debug-symbols
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 875
+Depends: librptadvremote1 (= 0.1.0~alpha2-2)
+Multi-Arch: same
+Priority: optional
+Section: debug
+Filename: pool/main/libr/librptadvremote/librptadvremote1-dbgsym_0.1.0~alpha2-2_arm64.deb
+Size: 794224
+SHA256: 7f75f06062544ff6e5bf6fa5419b494a593b8670e4bdd0ce43139a884c5202c6
+SHA1: 857ae0a1cc38409d748f15aea315354ec4af62f9
+MD5sum: 1f3c3910ac5643f301b9a17b8c90af2e
+Description: debug symbols for librptadvremote1
+Build-Ids: b2e3b6d251c6782a7aef4d331a896d3950f23240
+
+Package: librptadvschedule-dev
+Source: librptadvschedule
+Version: 0.1.0~alpha3-2
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 34
+Depends: librptadvschedule1 (= 0.1.0~alpha3-2)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/librptadvschedule
+Priority: optional
+Section: libs
+Filename: pool/main/libr/librptadvschedule/librptadvschedule-dev_0.1.0~alpha3-2_arm64.deb
+Size: 7956
+SHA256: dd56b142f2de35916175abb565d9b24741b7b59746022202eeb642b24f38ae14
+SHA1: c8a304a2ac815f833822ed7a6951e12fc9ff044e
+MD5sum: 8dbc2eb03606365578ea3e9c6435c5d3
+Description: development files for rpt_advanced scheduling
+ Public C header and pkg-config metadata for dynamic consumers of the
+ generic schedule ABI.
+
+Package: librptadvschedule1
+Source: librptadvschedule
+Version: 0.1.0~alpha3-2
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 852
+Depends: libc6 (>= 2.34), libgcc-s1 (>= 4.2), tzdata
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/librptadvschedule
+Priority: optional
+Section: libs
+Filename: pool/main/libr/librptadvschedule/librptadvschedule1_0.1.0~alpha3-2_arm64.deb
+Size: 291796
+SHA256: 11d22dc5eb2d84cabeadd9ab91939ec254d4a7a4ff116906425640a2d5021981
+SHA1: ffb3ca91a4861ec6bc875c07998ab284a977297d
+MD5sum: de53a7956167032549a03131c6a70dc5
+Description: generic civil scheduling for rpt_advanced
+ Versioned civil-time recurrence and window calculation ABI for controller consumers.
+
+Package: librptadvschedule1-dbgsym
+Source: librptadvschedule
+Version: 0.1.0~alpha3-2
+Auto-Built-Package: debug-symbols
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 1093
+Depends: librptadvschedule1 (= 0.1.0~alpha3-2)
+Multi-Arch: same
+Priority: optional
+Section: debug
+Filename: pool/main/libr/librptadvschedule/librptadvschedule1-dbgsym_0.1.0~alpha3-2_arm64.deb
+Size: 898468
+SHA256: 1485cc2725b167b2454c1c5ef8915b2ffbba4c5c9f0355ab58686412f0aaafe8
+SHA1: a2b8a1bd09176c3be1a3b0a52169f0222a813e24
+MD5sum: 5d2f8f6e55ae0e293c20d018bef6d389
+Description: debug symbols for librptadvschedule1
+Build-Ids: 770dca33a41acf9f90ce6c254e384241defcc0ab
+
+Package: librptadvsignaling-dev
+Source: librptadvsignaling
+Version: 0.1.0~alpha2-2
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 23
+Depends: librptadvsignaling1 (= 0.1.0~alpha2-2)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/librptadvsignaling
+Priority: optional
+Section: libs
+Filename: pool/main/libr/librptadvsignaling/librptadvsignaling-dev_0.1.0~alpha2-2_arm64.deb
+Size: 4692
+SHA256: e9550b112a7b20dbb708ca5857f5486550b8fabf83076dbff5ac9ff07847c8b4
+SHA1: 76c6b706806c1fde59f0b71018a6243363b4440a
+MD5sum: c403c7d99e5700fc587058a3e2b9c221
+Description: development files for rpt_advanced signaling
+ Public C header and pkg-config metadata for dynamic consumers of the
+ portable signaling ABI.
+
+Package: librptadvsignaling1
+Source: librptadvsignaling
+Version: 0.1.0~alpha2-2
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 336
+Depends: libc6 (>= 2.34), libgcc-s1 (>= 4.2)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/librptadvsignaling
+Priority: optional
+Section: libs
+Filename: pool/main/libr/librptadvsignaling/librptadvsignaling1_0.1.0~alpha2-2_arm64.deb
+Size: 121448
+SHA256: 2e55d4da6aa732c6446c5c17cf04bcbd71ebd9136f65132688b83aa4dd62c1a9
+SHA1: 16affed635691c82d9201bf56472072ad7aef32b
+MD5sum: 03e78f6a9a106650c2244c3bd921675e
+Description: portable signaling state for rpt_advanced
+ Versioned GPIO pulse and parallel signaling ABI for radio consumers.
+
+Package: librptadvsignaling1-dbgsym
+Source: librptadvsignaling
+Version: 0.1.0~alpha2-2
+Auto-Built-Package: debug-symbols
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 426
+Depends: librptadvsignaling1 (= 0.1.0~alpha2-2)
+Multi-Arch: same
+Priority: optional
+Section: debug
+Filename: pool/main/libr/librptadvsignaling/librptadvsignaling1-dbgsym_0.1.0~alpha2-2_arm64.deb
+Size: 349972
+SHA256: 320e4fe0c6ce044ef37b3aaa1c73c7979f01c106c4bf2e6d23c7fc43a12a45db
+SHA1: 968bbe0a555ce91dcd5979e85c387f730eb3034d
+MD5sum: 8a2857e0e3af3a43a488d83b63cee5b2
+Description: debug symbols for librptadvsignaling1
+Build-Ids: f14914a4b6f6a75c7a2f1a53d470d7c4c95feca9
+
+Package: librptadvsquelch-dev
+Source: librptadvsquelch
+Version: 0.1.0~alpha3-2
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 21
+Depends: librptadvsquelch2 (= 0.1.0~alpha3-2)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/librptadvsquelch
+Priority: optional
+Section: libs
+Filename: pool/main/libr/librptadvsquelch/librptadvsquelch-dev_0.1.0~alpha3-2_arm64.deb
+Size: 4360
+SHA256: 485acd8021bdfc8b8dcf354390c154d1d1d3646651df1c7e47050aa2bb47d526
+SHA1: 20ebfc40436e1f0ec0395548f9786ac082aea589
+MD5sum: 748ab61accbe4f73df90678617d3c9f8
+Description: development files for rpt_advanced squelch
+ Public C header and pkg-config metadata for dynamic consumers of the
+ portable squelch ABI.
+
+Package: librptadvsquelch1
+Source: librptadvsquelch
+Version: 0.1.0~alpha1-1
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 336
+Depends: libc6 (>= 2.34), libgcc-s1 (>= 4.2)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/librptadvsquelch
+Priority: optional
+Section: libs
+Filename: pool/main/libr/librptadvsquelch/librptadvsquelch1_0.1.0~alpha1-1_arm64.deb
+Size: 119304
+SHA256: 30ba133d1e541c424a151765ddd92e6123866c01dee89ab3d8a5bccdb77def74
+SHA1: 71842a90e795eaefbfad2d96cd7763e6f42a324b
+MD5sum: 2bc5c31db26a0d8f17dfeba0ecd3a74f
+Description: portable squelch state for rpt_advanced
+ Versioned MICOR discriminator-noise and VOX hold ABI for radio consumers.
+
+Package: librptadvsquelch2
+Source: librptadvsquelch
+Version: 0.1.0~alpha3-2
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 336
+Depends: libc6 (>= 2.34), libgcc-s1 (>= 4.2)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/librptadvsquelch
+Priority: optional
+Section: libs
+Filename: pool/main/libr/librptadvsquelch/librptadvsquelch2_0.1.0~alpha3-2_arm64.deb
+Size: 119508
+SHA256: debe8c5bbf410e7c09331c6e184a80736531ed82088895c08c62025f19ec78d9
+SHA1: fb64182be59393a4ade161a8bfb344f669fcb10d
+MD5sum: 3d3ca3bc8bd2a26d56c7715761cdf256
+Description: portable squelch state for rpt_advanced
+ Versioned MICOR discriminator-noise and VOX hold ABI for radio consumers.
+
+Package: librptadvsquelch2-dbgsym
+Source: librptadvsquelch
+Version: 0.1.0~alpha3-2
+Auto-Built-Package: debug-symbols
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 422
+Depends: librptadvsquelch2 (= 0.1.0~alpha3-2)
+Multi-Arch: same
+Priority: optional
+Section: debug
+Filename: pool/main/libr/librptadvsquelch/librptadvsquelch2-dbgsym_0.1.0~alpha3-2_arm64.deb
+Size: 346228
+SHA256: 0d2b63afb046a950cb3238a6c5a0f5dba26afe4b04329746b36bd1dbf90e5e78
+SHA1: ca0770508ab4a47c93c5516ca6e22791094af518
+MD5sum: de5177446084b1175d2eee8b93f1f226
+Description: debug symbols for librptadvsquelch2
+Build-Ids: c87ceedf42d5e5e7dd39f89b7f2a1084ff966d16
+
+Package: librptadvstatus-dev
+Source: librptadvstatus
+Version: 0.1.0~alpha1-3
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 21
+Depends: librptadvstatus1 (= 0.1.0~alpha1-3)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/librptadvstatus
+Priority: optional
+Section: libs
+Filename: pool/main/libr/librptadvstatus/librptadvstatus-dev_0.1.0~alpha1-3_arm64.deb
+Size: 4292
+SHA256: 96e5bc1b3c5d4621653f2f68873a34e042b07263ec8ef1056e9367d425a5166c
+SHA1: 3a3ddf2b1f4c088b9c2a357af57f501097370aea
+MD5sum: 96195971b8c055999769d9327d1521ad
+Description: development files for rpt_advanced status
+ Public C header and pkg-config metadata for dynamic consumers of the
+ portable status ABI.
+
+Package: librptadvstatus1
+Source: librptadvstatus
+Version: 0.1.0~alpha1-3
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 402
+Depends: libc6 (>= 2.34), libgcc-s1 (>= 4.2)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/librptadvstatus
+Priority: optional
+Section: libs
+Filename: pool/main/libr/librptadvstatus/librptadvstatus1_0.1.0~alpha1-3_arm64.deb
+Size: 155524
+SHA256: d73548cdabacc7311ffd623a1b33abda03594501bafc6658b182ff5ccfd56827
+SHA1: 53e6d22dc94f211bdb9214bfcd738958af3b80c8
+MD5sum: 4603d7aeff0ecf0a1eb0b5ca4fe14ddf
+Description: status query and discovery rules for rpt_advanced
+ Canonical status filters for snapshots and the live status stream.
+
+Package: librptadvstatus1-dbgsym
+Source: librptadvstatus
+Version: 0.1.0~alpha1-3
+Auto-Built-Package: debug-symbols
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 595
+Depends: librptadvstatus1 (= 0.1.0~alpha1-3)
+Multi-Arch: same
+Priority: optional
+Section: debug
+Filename: pool/main/libr/librptadvstatus/librptadvstatus1-dbgsym_0.1.0~alpha1-3_arm64.deb
+Size: 496476
+SHA256: 3f9f2d68f08049c2ac65e59eceb44690c4d30fd5de534fe387ba65fc83bebdda
+SHA1: 492f8dbedbc593a64edb8fe481a81823e2420d9b
+MD5sum: adf3d967693a088a6df5f59a65121969
+Description: debug symbols for librptadvstatus1
+Build-Ids: 42ca04e2b3e83d6a6e980dd690e20a23996f1d7b
+
+Package: librptadvtemplate-dev
+Source: librptadvtemplate
+Version: 0.1.0~alpha2-2
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 21
+Depends: librptadvtemplate1 (= 0.1.0~alpha2-2)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/librptadvtemplate
+Priority: optional
+Section: libs
+Filename: pool/main/libr/librptadvtemplate/librptadvtemplate-dev_0.1.0~alpha2-2_arm64.deb
+Size: 3760
+SHA256: c6c3325d0aef78e0f6b204f54eba6b5851ce12b7d0aaef698006fd0e0c100b7a
+SHA1: 4ce7b2e441a388379d3a0c5fc8b5ad724169fbef
+MD5sum: 9ae954d25635fae683cb96d6ed65770f
+Description: development files for rpt_advanced templates
+ Public C header and pkg-config metadata for dynamic consumers of the
+ bounded template ABI.
+
+Package: librptadvtemplate1
+Source: librptadvtemplate
+Version: 0.1.0~alpha2-2
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 336
+Depends: libc6 (>= 2.34), libgcc-s1 (>= 4.2)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/librptadvtemplate
+Priority: optional
+Section: libs
+Filename: pool/main/libr/librptadvtemplate/librptadvtemplate1_0.1.0~alpha2-2_arm64.deb
+Size: 120592
+SHA256: cdccfe974e868897cfcd0584fc35e83cc18035a826a582bc5915f2b5f1dff74d
+SHA1: 4d812c5db7621d1e0c0fca30d59eff806553fe7e
+MD5sum: bd946642c24d064ee3a3dcaa0a1c3a08
+Description: bounded message templates for rpt_advanced
+ Versioned UTF-8 template validation and expansion ABI for controller consumers.
+
+Package: librptadvtemplate1-dbgsym
+Source: librptadvtemplate
+Version: 0.1.0~alpha2-2
+Auto-Built-Package: debug-symbols
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 427
+Depends: librptadvtemplate1 (= 0.1.0~alpha2-2)
+Multi-Arch: same
+Priority: optional
+Section: debug
+Filename: pool/main/libr/librptadvtemplate/librptadvtemplate1-dbgsym_0.1.0~alpha2-2_arm64.deb
+Size: 350236
+SHA256: 11ccbc3aa18388c45d90ccf3f8c8fefa41ceb842bbfee1e6c5753d5561b15033
+SHA1: be803a5a8f4f01aa932cbb050d4eb079954f2f31
+MD5sum: 33f13e66304f25a905cd30c055e6e7fe
+Description: debug symbols for librptadvtemplate1
+Build-Ids: 55616924d39e97a759cb066042d7f4486a4e16aa
+
+Package: librptadvtone-dev
+Source: librptadvtone
+Version: 0.1.0~alpha2-2
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 21
+Depends: librptadvtone1 (= 0.1.0~alpha2-2)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/librptadvtone
+Priority: optional
+Section: libs
+Filename: pool/main/libr/librptadvtone/librptadvtone-dev_0.1.0~alpha2-2_arm64.deb
+Size: 4400
+SHA256: 5a46eb87c7ba07a626e5c4209db4d046d1db785bef8f6da16b445f5d3599802f
+SHA1: 13687908ce9fd70171f6b6a9096a836f8b247ba7
+MD5sum: b820a0c709ad90d96077d34362da8c13
+Description: development files for the rpt_advanced tone core
+ Public C header and pkg-config metadata for dynamic consumers.
+
+Package: librptadvtone1
+Source: librptadvtone
+Version: 0.1.0~alpha2-2
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 336
+Depends: libc6 (>= 2.34), libgcc-s1 (>= 4.2)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/librptadvtone
+Priority: optional
+Section: libs
+Filename: pool/main/libr/librptadvtone/librptadvtone1_0.1.0~alpha2-2_arm64.deb
+Size: 136852
+SHA256: 6984da1bc8397ff0c6802bd6b89adf2b3df6845c4d84ff68f92f0926f86610d7
+SHA1: aeacd13da468ec2d120e58b79178b5e7dab1b02f
+MD5sum: 46d810919193d997ac937f3d1968a927
+Description: portable 48 kHz tone core for rpt_advanced
+ Versioned native tone generator ABI used by rpt_advanced components.
+
+Package: librptadvtone1-dbgsym
+Source: librptadvtone
+Version: 0.1.0~alpha2-2
+Auto-Built-Package: debug-symbols
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 445
+Depends: librptadvtone1 (= 0.1.0~alpha2-2)
+Multi-Arch: same
+Priority: optional
+Section: debug
+Filename: pool/main/libr/librptadvtone/librptadvtone1-dbgsym_0.1.0~alpha2-2_arm64.deb
+Size: 367552
+SHA256: a89c81c3a06b9134d4b48981747f03f1edf13aedb6bd3209c90826b6a083dd5b
+SHA1: 0f151e5a7bf20e10c8554b22ac6beb69e3f47ef3
+MD5sum: 6e9f42c644a4cfe07d9d74774e7fbca7
+Description: debug symbols for librptadvtone1
+Build-Ids: 0f99e97697c5617f8716dea518c71d4e4aaf2ae8
+
+Package: libsofia-sip-ua-dev
+Source: sofia-sip
+Version: 1.13.19-0
+Architecture: arm64
+Maintainer: FreeSWITCH Solutions <packages@freeswitch.com>
+Installed-Size: 5291
+Depends: libsofia-sip-ua0 (= 1.13.19-0)
+Homepage: http://sofia-sip.sourceforge.net/
+Priority: optional
+Section: libdevel
+Filename: pool/main/s/sofia-sip/libsofia-sip-ua-dev_1.13.19-0_arm64.deb
+Size: 758412
+SHA256: d63d33113d7bfb51f2dfff23397af3726be542aa88fc59415a982db0c2726cca
+SHA1: 61a7af1c680b11ea12cf085045e32a568944e862
+MD5sum: 6e7d571fed2ccd3c8fa338c865ec0c19
+Description: Sofia-SIP library development files
+ Sofia-SIP is an open-source SIP User-Agent library, compliant
+ with the IETF RFC3261 specification. It can be used as
+ a building block for SIP client software for uses such as VoIP,
+ IM, and many other real-time and person-to-person communication
+ services.
+ .
+ This package provides the headers and libraries needed to build
+ applications against the Sofia-SIP library.
+
+Package: libsofia-sip-ua0
+Source: sofia-sip
+Version: 1.13.19-0
+Architecture: arm64
+Maintainer: FreeSWITCH Solutions <packages@freeswitch.com>
+Installed-Size: 1641
+Depends: libc6 (>= 2.38), libssl3t64 (>= 3.0.0), zlib1g (>= 1:1.1.4)
+Homepage: http://sofia-sip.sourceforge.net/
+Priority: optional
+Section: libs
+Filename: pool/main/s/sofia-sip/libsofia-sip-ua0_1.13.19-0_arm64.deb
+Size: 487344
+SHA256: 43b5a0b5e1b2fee1e43a147f71e14534f592df5ade0ca7f5cae26daf93815861
+SHA1: 9e16d5a5779d554272a16d04a17145fa61a50016
+MD5sum: 641f5f389ae3148c0a4ae24a5a391927
+Description: Sofia-SIP library runtime
+ Sofia-SIP is an open-source SIP User-Agent library, compliant
+ with the IETF RFC3261 specification. It can be used as
+ a building block for SIP client software for uses such as VoIP,
+ IM, and many other real-time and person-to-person communication
+ services.
+ .
+ The library is implemented in ANSI C, and provides an extensive
+ set of features for implementing SIP/SIMPLE User-Agents. Highlights
+ include full UDP/TCP/TLS support, IPv4/6 support, SIMPLE presence
+ and messaging support, SIP offer/answer engine and numerous
+ mechanisms for NAT/FW traversal.
+ .
+ This package provides the main library runtime files.
+
+Package: libusbradioplus-product-dev
+Source: usbradioplus
+Version: 0.1.0~alpha41-1.deb13
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 105
+Depends: libusbradioplus-product1 (= 0.1.0~alpha41-1.deb13)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/USBRadioPlus
+Priority: optional
+Section: libdevel
+Filename: pool/main/u/usbradioplus/libusbradioplus-product-dev_0.1.0~alpha41-1.deb13_arm64.deb
+Size: 37256
+SHA256: 3321e14add6342f80409703491e992be32a3f8a1a8b6fd52b8fddaf47866713e
+SHA1: 3b3210e978a1d3b0a82d0b81a09e2acf1c85500f
+MD5sum: 905aa08a05063dce265bc7584f5483db
+Description: development files for the USBRadioPlus radio product
+ Public C header, linker name, and pkg-config metadata for the versioned radio
+ product descriptor.
+
+Package: libusbradioplus-product1
+Source: usbradioplus
+Version: 0.1.0~alpha41-1.deb13
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 1962
+Depends: libc6 (>= 2.34), libgcc-s1 (>= 4.2), librate-adjusting-pcm-ring3 (>= 3.0.0~alpha6), librptadvradio5 (>= 0.1.0~alpha16), librptadv-samplerate-adapter2 (>= 0.2.0~alpha1), librptadv-ffmpeg-adapter1 (>= 0.1.0~alpha3), librptadv-portaudio-alsa-adapter2 (>= 0.2.0~alpha4), librptadv-gpio-adapter1 (>= 0.1.0~alpha5), librptadv-rnnoise-adapter1 (>= 0.1.0~alpha2), librptadvremote1 (>= 0.1.0~alpha1), librptadv-hamlib-adapter1 (>= 0.1.0~alpha1)
+Breaks: librptadv-product1 (<< 0.1.0~alpha16-1), librptadv-product2 (<< 0.1.0~alpha21-1), rpt-advanced (<< 0.1.0~alpha21-1), usbradioplus (<< 0.1.0~alpha41-1.deb13)
+Replaces: usbradioplus (<< 0.1.0~alpha41-1.deb13)
+Multi-Arch: same
+Homepage: https://github.com/cpeter1207/USBRadioPlus
+Priority: optional
+Section: hamradio
+Filename: pool/main/u/usbradioplus/libusbradioplus-product1_0.1.0~alpha41-1.deb13_arm64.deb
+Size: 674736
+SHA256: d29de6f680fd91bed0df335ba7d34f578da281878cd863a37d03c114ced4644f
+SHA1: f9e558ddb9d4f82ba84605a00037046fd0c9cac2
+MD5sum: 8758b22b3f9a7d8827aaf125e8d63976
+Description: shared USBRadioPlus radio product
+ Versioned radio configuration, processing, and station lifecycle library with
+ its private AGC plugin. Native consumers do not require Asterisk or a controller.
+
+Package: libusbradioplus-product1-dbgsym
+Source: usbradioplus
+Version: 0.1.0~alpha41-1.deb13
+Auto-Built-Package: debug-symbols
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 5464
+Depends: libusbradioplus-product1 (= 0.1.0~alpha41-1.deb13)
+Multi-Arch: same
+Priority: optional
+Section: debug
+Filename: pool/main/u/usbradioplus/libusbradioplus-product1-dbgsym_0.1.0~alpha41-1.deb13_arm64.deb
+Size: 5026704
+SHA256: 41a1c54278c186ab97dc7999673fa4b7f6fc11f55c5c5b92303f8047db57f37a
+SHA1: eb812676002b0b1123ea3659df106c05356444f7
+MD5sum: 349ab214277196562a524f212b101cfd
+Description: debug symbols for libusbradioplus-product1
+Build-Ids: 156ee22cbc0e5004f0186c906bd3d63ba22e6b09 9f53057988f56380c528bd81d245714ce40f6d12
+
+Package: rpt-advanced
+Version: 0.1.0~alpha39-1
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 3600
+Depends: libc6 (>= 2.34), libgcc-s1 (>= 4.2), adduser, python3, python3-pamela, rpt-advanced-cli (= 0.1.0~alpha39-1), rpt-advanced-management (>= 0.1.0~alpha4-1), rpt-advanced-api (>= 0.1.0~alpha3-1), rpt-advanced-media (>= 0.1.3), rpt-advanced-asl-gateway (>= 0.1.0~alpha5-1), rpt-advanced-phone-gateway (>= 0.1.0~alpha3-1), rpt-advanced-webrtc-gateway (>= 0.1.0~alpha4-1), librptadv-gateway-pcm1 (>= 0.1.0~alpha4-1), librate-adjusting-pcm-ring3 (>= 3.0.0~alpha9), librptadv-samplerate-adapter2 (>= 0.2.0~alpha3), librptadv-product3 (= 0.1.0~alpha39-1), rpt-advanced-echolink-gateway (>= 0.1.0~alpha2-1), libusbradioplus-product1 (>= 0.1.0~alpha41-1), librptadv-file-adapter2 (= 0.1.0~alpha39-1), librptadv-speech-adapter2 (= 0.1.0~alpha39-1), librptadv-control-standalone-adapter1 (= 0.1.0~alpha39-1), librptadv-resolver-adapter1 (= 0.1.0~alpha39-1), librptadv-jitter-adapter1 (= 0.1.0~alpha39-1), librptadvradio5 (>= 0.1.0~alpha17), librptadv-portaudio-alsa-adapter2 (>= 0.2.0~alpha4), librptadv-gpio-adapter1 (>= 0.1.0~alpha6-1), librptadv-ffmpeg-adapter1 (>= 0.1.0~alpha2), librptadv-codec-g7111 (>= 0.1.0~alpha2), librptadv-codec-pcm1 (>= 0.1.0~alpha2), librptadv-codec-gsm1 (>= 0.1.0~alpha2), librptadv-codec-speex1 (>= 0.1.0~alpha2), librptadv-codec-opus1 (>= 0.1.0~alpha2), librptadv-codec-ffmpeg1 (>= 0.1.0~alpha2), librptadv-codec-bcg7291 (>= 0.1.0~alpha2), librptadv-codec-ilbc1 (>= 0.1.0~alpha2), librptadv-codec-spandsp1 (>= 0.1.0~alpha2), librptadv-codec-dialogic1 (>= 0.1.0~alpha2), librptadv-iax2-client2 (>= 0.1.0~alpha17)
+Breaks: rpt-advanced-watchdog (<< 0.1.0~alpha4-1)
+Homepage: https://github.com/cpeter1207/rpt_advanced
+Priority: optional
+Section: hamradio
+Filename: pool/main/r/rpt-advanced/rpt-advanced_0.1.0~alpha39-1_arm64.deb
+Size: 1228724
+SHA256: 9a094b92a76b2b3d12067dff369014b34ae48d6b9df0c354bfea432eba8451a1
+SHA1: c99351b9dcfa27ce69b4a49b6de327d8f9e390f3
+MD5sum: 67604e9ebfeeda12477bfdbd6c65d784
+Description: standalone Rust-owned radio controller
+ Standalone controller service for configured radio nodes. It has no runtime
+ dependency on Asterisk or ASL3.
+
+Package: rpt-advanced-api
+Version: 0.1.0~alpha3-2
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 3161
+Depends: systemd | systemd-standalone-sysusers | systemd-sysusers, libc6 (>= 2.34), libgcc-s1 (>= 4.2), librptadvcontrollerapi1 (>= 0.1.0~alpha2-1)
+Homepage: https://github.com/cpeter1207/rpt-advanced-api
+Priority: optional
+Section: hamradio
+Filename: pool/main/r/rpt-advanced-api/rpt-advanced-api_0.1.0~alpha3-2_arm64.deb
+Size: 1130072
+SHA256: fbde6536be425510b8a692669c06b72e80962babe6c86d808d1fae39abc91899
+SHA1: 04592663180146b20fb5f33fce8134913324fd67
+MD5sum: 719033bd197fc61c6e144a11f39659e4
+Description: independently supervised RPT Advanced loopback API
+ Terminate authenticated HTTPS and status WebSockets on the existing
+ loopback address. Station operations remain on the controller through
+ an authenticated local channel. Explicit provisioning selects the API.
+
+Package: rpt-advanced-api-dbgsym
+Source: rpt-advanced-api
+Version: 0.1.0~alpha3-2
+Auto-Built-Package: debug-symbols
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 4240
+Depends: rpt-advanced-api (= 0.1.0~alpha3-2)
+Priority: optional
+Section: debug
+Filename: pool/main/r/rpt-advanced-api/rpt-advanced-api-dbgsym_0.1.0~alpha3-2_arm64.deb
+Size: 197012
+SHA256: 1b979028df41e794fadc9387a211f8d12789d6c7a6741635474559101bf441aa
+SHA1: 8ee19328d80862dc80953ad419b6c62562d4edf6
+MD5sum: 65b1ecd7d0300ef9a929292091a9766a
+Description: debug symbols for rpt-advanced-api
+Build-Ids: fc7bf0406f669cebd26269efa9c9b599dace20a1
+
+Package: rpt-advanced-asl-gateway
+Version: 0.1.0~alpha7-2
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 3674
+Depends: libc6 (>= 2.34), libgcc-s1 (>= 4.2), librptadv-jitter-adapter1 (>= 0.1.0~alpha30-1), librptadv-resolver-adapter1 (>= 0.1.0~alpha37-1), librptadv-iax2-client2 (>= 0.1.0~alpha17), librptadv-codec-g7111 (>= 0.1.0~alpha2), librptadv-codec-pcm1 (>= 0.1.0~alpha2), librptadv-codec-gsm1 (>= 0.1.0~alpha2), librptadv-codec-speex1 (>= 0.1.0~alpha2), librptadv-codec-opus1 (>= 0.1.0~alpha2), librptadv-codec-ffmpeg1 (>= 0.1.0~alpha2), librptadv-codec-bcg7291 (>= 0.1.0~alpha2), librptadv-codec-ilbc1 (>= 0.1.0~alpha2), librptadv-codec-spandsp1 (>= 0.1.0~alpha2), librptadv-codec-dialogic1 (>= 0.1.0~alpha2)
+Homepage: https://github.com/cpeter1207/rpt-advanced-asl-gateway
+Priority: optional
+Section: hamradio
+Filename: pool/main/r/rpt-advanced-asl-gateway/rpt-advanced-asl-gateway_0.1.0~alpha7-2_arm64.deb
+Size: 1273964
+SHA256: 502d156ae2eb272a4121512b453608aef41bc590716d4937f13d378ba95be1a7
+SHA1: 3e7908cdbc5582153c7855a89cbde56116215b72
+MD5sum: 16a6f55a47e04072b961818fe93c9883
+Description: supervised RPT Advanced AllStarLink listener and registrar
+ A station-authenticated Unix stream controls one IAX2 listener and its
+ optional HTTPS registration. The worker and socket are installed inactive.
+ The station selects accounts and authorizes each media endpoint.
+
+Package: rpt-advanced-asl-gateway-dbgsym
+Source: rpt-advanced-asl-gateway
+Version: 0.1.0~alpha7-2
+Auto-Built-Package: debug-symbols
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 4913
+Depends: rpt-advanced-asl-gateway (= 0.1.0~alpha7-2)
+Priority: optional
+Section: debug
+Filename: pool/main/r/rpt-advanced-asl-gateway/rpt-advanced-asl-gateway-dbgsym_0.1.0~alpha7-2_arm64.deb
+Size: 216092
+SHA256: 1d6a42ea3346b297c74e2d9ca79dabf4ff2b430347ca7b315237d16733ee1bd0
+SHA1: 49f5a97a18ac56e138d596b9de93095a516c0ec5
+MD5sum: 743ba3c17b4c9110bb8ac1b4a6fce9c7
+Description: debug symbols for rpt-advanced-asl-gateway
+Build-Ids: 67c71f4ae7ff43e0049f0bbe90646ff5f6a89a90
+
+Package: rpt-advanced-cli
+Source: rpt-advanced
+Version: 0.1.0~alpha39-1
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 2837
+Depends: libc6 (>= 2.34), libgcc-s1 (>= 4.2), adduser
+Homepage: https://github.com/cpeter1207/rpt_advanced
+Priority: optional
+Section: hamradio
+Filename: pool/main/r/rpt-advanced/rpt-advanced-cli_0.1.0~alpha39-1_arm64.deb
+Size: 1047744
+SHA256: fb83d532f4e4f64a567b3653ad61016d95951d622fe41731cf4502b7976336e5
+SHA1: 9c22986ab520bc1a1d8bc6e545485eb12f20f7d0
+MD5sum: 7e25e9e081df07b513721a3daf85f971
+Description: local operator client for RPT Advanced
+ Discover and edit controller resources, inspect status and submit operations
+ through the mutually authenticated loopback management API.
+
+Package: rpt-advanced-cli-dbgsym
+Source: rpt-advanced
+Version: 0.1.0~alpha39-1
+Auto-Built-Package: debug-symbols
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 3734
+Depends: rpt-advanced-cli (= 0.1.0~alpha39-1)
+Priority: optional
+Section: debug
+Filename: pool/main/r/rpt-advanced/rpt-advanced-cli-dbgsym_0.1.0~alpha39-1_arm64.deb
+Size: 170600
+SHA256: ad0d177ea222fe7ae19e22e175cfb53a760f4e0904e1b46c091dbd4ba7dbbb75
+SHA1: c9381046d73e858768f366b47a3eeaf660a631ed
+MD5sum: 750a96252ada6b5166aea5da1b735869
+Description: debug symbols for rpt-advanced-cli
+Build-Ids: 9d8bf8483595b76c424d6a69df3bc148fd1ccfa3
+
+Package: rpt-advanced-console
+Version: 0.1.0~alpha9
+Architecture: all
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 1033
+Depends: nginx
+Homepage: https://github.com/cpeter1207/rpt-advanced-console
+Priority: optional
+Section: hamradio
+Filename: pool/main/r/rpt-advanced-console/rpt-advanced-console_0.1.0~alpha9_all.deb
+Size: 256976
+SHA256: 8ff53088352ad1403879d1edf92fc433e1b661bd53675e5500b883df7c435f94
+SHA1: 7a1d92346ce12c3b962f663b1867b67549d15b7e
+MD5sum: 0c533499d0ba0b315c11cd383202fb9c
+Description: browser console for RPT Advanced controllers
+ Static React console for managing controller configuration, monitoring status
+ and operating the radio. Includes nginx templates for accessing a controller
+ on the same host or through an authenticated HTTPS ingress on a separate host.
+
+Package: rpt-advanced-dbgsym
+Source: rpt-advanced
+Version: 0.1.0~alpha39-1
+Auto-Built-Package: debug-symbols
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 4255
+Depends: rpt-advanced (= 0.1.0~alpha39-1)
+Priority: optional
+Section: debug
+Filename: pool/main/r/rpt-advanced/rpt-advanced-dbgsym_0.1.0~alpha39-1_arm64.deb
+Size: 177700
+SHA256: a6683373c545ef03a0548c0cd88df125a2f76c67aa5af7c584506a4f784aa0b4
+SHA1: 1b58fc67dc021a24ee5383960caba7f78ebefa1f
+MD5sum: 33998726f75dbe1f593b9578a7a7156e
+Description: debug symbols for rpt-advanced
+Build-Ids: e8328ed6a4e5de7f9b971080e6b2e71f8e73b34f
+
+Package: rpt-advanced-defaults
+Version: 1.0.1-1
+Architecture: all
+Multi-Arch: foreign
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Priority: optional
+Section: hamradio
+Filename: pool/main/r/rpt-advanced-defaults/rpt-advanced-defaults_1.0.1-1_all.deb
+Size: 2344
+SHA256: a238136b7bf3a9464b137a7ff81f16a41220bfc575aacd1b40fd7d15f172bbd8
+SHA1: b5adeab9d2373923b956872b8685c8a5b0be838b
+MD5sum: 482efaa47a1a16b82c1f97ab5b9f61ef
+Description: shipped setup defaults for RPT Advanced
+ Portable first-install, reset, and new-member presets. This package
+ does not own or modify site configuration.
+
+Package: rpt-advanced-doc
+Version: 1.0.1-1
+Architecture: all
+Multi-Arch: foreign
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Suggests: man-db
+Priority: optional
+Section: doc
+Filename: pool/main/r/rpt-advanced-doc/rpt-advanced-doc_1.0.1-1_all.deb
+Size: 39828
+SHA256: ddb586409f2e5c62fd2185da49cea44c222a8a0c836839ef9fe737fff57f5635
+SHA1: 5b35a3dd7e13f9a090b7560c42e6a15b6c524916
+MD5sum: b6aaf840ce4a45828fa30847abdba94b
+Description: offline operator manual and reference pages for RPT Advanced
+ Standalone setup, station operation, linking, appliance recovery and
+ command references. The HTML manual also works on a separate workstation.
+
+Package: rpt-advanced-echolink-gateway
+Version: 0.1.0~alpha4-1
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 1301
+Depends: libc6 (>= 2.34), libgcc-s1 (>= 4.2), librptadvecholink1 (>= 0.1.0~alpha6-1), librptadv-gateway-pcm1 (>= 0.1.0~alpha2-1), librptadv-codec-gsm1 (>= 0.1.0~alpha2), librptadv-codec-speex1 (>= 0.1.0~alpha2), librptadv-jitter-adapter1 (>= 0.1.0~alpha31-1), librptadv-control-standalone-adapter1 (>= 0.1.0~alpha31-1)
+Homepage: https://github.com/cpeter1207/rpt-advanced-echolink-gateway
+Priority: optional
+Section: hamradio
+Filename: pool/main/r/rpt-advanced-echolink-gateway/rpt-advanced-echolink-gateway_0.1.0~alpha4-1_arm64.deb
+Size: 420208
+SHA256: 54ff03de5ed10cbbf8f71c871542abc44973f4b58de01b692ec17639181d65ef
+SHA1: bee97de7b4b7966ce7a7e7325d6eed5f59434a2f
+MD5sum: ad7092de6c33aca7e34139f47456fdcf
+Description: supervised RPT Advanced EchoLink account worker
+ A station-authenticated Unix stream controls dormant preparation, activation,
+ rollback, observation and withdrawal. Both units are installed inactive.
+ An account grant supplies no QSO, routing or radio authority.
+
+Package: rpt-advanced-echolink-gateway-dbgsym
+Source: rpt-advanced-echolink-gateway
+Version: 0.1.0~alpha4-1
+Auto-Built-Package: debug-symbols
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 1796
+Depends: rpt-advanced-echolink-gateway (= 0.1.0~alpha4-1)
+Priority: optional
+Section: debug
+Filename: pool/main/r/rpt-advanced-echolink-gateway/rpt-advanced-echolink-gateway-dbgsym_0.1.0~alpha4-1_arm64.deb
+Size: 95184
+SHA256: 0316d0f04c1298b068dc1cae92632dd4867513aeb328f1000d6957a6d67b4f2b
+SHA1: dfe98feebc3c76fbbc5dd6554e39197cecb2837f
+MD5sum: 080c4470b997336c4d6434315c92161e
+Description: debug symbols for rpt-advanced-echolink-gateway
+Build-Ids: 13dd7dd4461ee0ffd49c13d39585c3f2928bb938
+
+Package: rpt-advanced-lang-af
+Version: 1.0.0-1
+Architecture: all
+Multi-Arch: foreign
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Priority: optional
+Section: hamradio
+Filename: pool/main/r/rpt-advanced-lang-af/rpt-advanced-lang-af_1.0.0-1_all.deb
+Size: 7232
+SHA256: 301e821bd1af6c917dbad848afb94243ce12960f755889094a2f064c10888485
+SHA1: bd7735a665f6860572ddba65db877e0fd3d9768f
+MD5sum: cb32ffef8fe10e06258325605f92760b
+Description: Afrikaans message catalog for RPT Advanced
+ Fluent text, speech and Morse forms for the v1 message contract.
+
+Package: rpt-advanced-lang-ca
+Version: 1.0.0-1
+Architecture: all
+Multi-Arch: foreign
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Priority: optional
+Section: hamradio
+Filename: pool/main/r/rpt-advanced-lang-ca/rpt-advanced-lang-ca_1.0.0-1_all.deb
+Size: 7356
+SHA256: 3cdb8900b99ba97f3738ee19412eb01f82ea37c4a464fa8a1afc1194d5b3316a
+SHA1: 468eee4582dbe9f498d01ddb9d2cc6105098d853
+MD5sum: 33ca05bb146d3325a1a269d68ebd973d
+Description: Catalan message catalog for RPT Advanced
+ Fluent text, speech and Morse forms for the v1 message contract.
+
+Package: rpt-advanced-lang-da
+Version: 1.0.0-1
+Architecture: all
+Multi-Arch: foreign
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Priority: optional
+Section: hamradio
+Filename: pool/main/r/rpt-advanced-lang-da/rpt-advanced-lang-da_1.0.0-1_all.deb
+Size: 6996
+SHA256: fb94702e4fafb1900cfc4a92ff4c7ffe4756010ea0fd56fa5703e168990a6559
+SHA1: 06c7eabf3c6f6ffb266de880fbcc0452e2e9fc67
+MD5sum: 93dc9841f052ab41bce0624f25b3c6d9
+Description: Danish message catalog for RPT Advanced
+ Fluent text, speech and Morse forms for the v1 message contract.
+
+Package: rpt-advanced-lang-de
+Version: 1.0.0-1
+Architecture: all
+Multi-Arch: foreign
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Priority: optional
+Section: hamradio
+Filename: pool/main/r/rpt-advanced-lang-de/rpt-advanced-lang-de_1.0.0-1_all.deb
+Size: 7020
+SHA256: 2c28295f62258a23635b673fa60f81531e6d8a193cd091902e53de482c90785c
+SHA1: 4ce09bbd61b320a67322cbc19320c625261fe82a
+MD5sum: 71578a38417a1e78d2f150d7e511b548
+Description: German message catalog for RPT Advanced
+ Fluent text, speech and Morse forms for the v1 message contract.
+
+Package: rpt-advanced-lang-en-us
+Version: 1.0.0-1
+Architecture: all
+Multi-Arch: foreign
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Priority: optional
+Section: hamradio
+Filename: pool/main/r/rpt-advanced-lang-en-us/rpt-advanced-lang-en-us_1.0.0-1_all.deb
+Size: 6516
+SHA256: e5e4723df5a046a020d774dcbe9b1c9ced025a743f4083c446998d670bb44cb2
+SHA1: 718402b6cef09110274e7296924cc50d57ae52b6
+MD5sum: 823f06e04145d01d2262d5504ef51537
+Description: US English message catalog for RPT Advanced
+ Fluent text, speech and Morse forms for the v1 message contract.
+
+Package: rpt-advanced-lang-es
+Version: 1.0.0-1
+Architecture: all
+Multi-Arch: foreign
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Priority: optional
+Section: hamradio
+Filename: pool/main/r/rpt-advanced-lang-es/rpt-advanced-lang-es_1.0.0-1_all.deb
+Size: 7164
+SHA256: 4fd89547a0dd00f1badde8db1f71ceb11256da625611dbf8003e18965b53e7eb
+SHA1: 77cb92b94e0fe55166a097940334b69d15e1e93c
+MD5sum: 5b9f7a99f31f7a6aaf59a9dc69dae39b
+Description: Spanish message catalog for RPT Advanced
+ Fluent text, speech and Morse forms for the v1 message contract.
+
+Package: rpt-advanced-lang-fr
+Version: 1.0.0-1
+Architecture: all
+Multi-Arch: foreign
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Priority: optional
+Section: hamradio
+Filename: pool/main/r/rpt-advanced-lang-fr/rpt-advanced-lang-fr_1.0.0-1_all.deb
+Size: 7328
+SHA256: 3272a4e9dc59f6ec6006955ab01f7767871a44596e78cf8d4cba7524fd9d13dd
+SHA1: 4d0c3eba650ae930d2c91b2af02d72ba59807549
+MD5sum: f933fc2405701f8a710c95bc8191091c
+Description: French message catalog for RPT Advanced
+ Fluent text, speech and Morse forms for the v1 message contract.
+
+Package: rpt-advanced-lang-hr
+Version: 1.0.0-1
+Architecture: all
+Multi-Arch: foreign
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Priority: optional
+Section: hamradio
+Filename: pool/main/r/rpt-advanced-lang-hr/rpt-advanced-lang-hr_1.0.0-1_all.deb
+Size: 7272
+SHA256: a5a4bc11fd288a6c23c5a7901cfd2f5fd11450973dfae911e84d775b9e891cf0
+SHA1: a3fc9a596fa4e987b97346895b0d627a98c82a6f
+MD5sum: b808a610d61eed4cd55d03e7c897ce7e
+Description: Croatian message catalog for RPT Advanced
+ Fluent text, speech and Morse forms for the v1 message contract.
+
+Package: rpt-advanced-lang-id
+Version: 1.0.0-1
+Architecture: all
+Multi-Arch: foreign
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Priority: optional
+Section: hamradio
+Filename: pool/main/r/rpt-advanced-lang-id/rpt-advanced-lang-id_1.0.0-1_all.deb
+Size: 6904
+SHA256: 06700307aaa3b43bd083a1e93a22acd38e188f6d5f8109dc0e5aad1586be751b
+SHA1: 844d78074cb03ec2b119637e91db989ce3a924f9
+MD5sum: 1929762c6cc65da22b840caf3c4cb497
+Description: Indonesian message catalog for RPT Advanced
+ Fluent text, speech and Morse forms for the v1 message contract.
+
+Package: rpt-advanced-lang-it
+Version: 1.0.0-1
+Architecture: all
+Multi-Arch: foreign
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Priority: optional
+Section: hamradio
+Filename: pool/main/r/rpt-advanced-lang-it/rpt-advanced-lang-it_1.0.0-1_all.deb
+Size: 7076
+SHA256: 1d38a5d2a940f04ab4ca618f6943bbc2c195210c2d0c30e2ec3019cb7fc59959
+SHA1: 10f01107583928f9f3fc3490cb916ebc2d7ae25e
+MD5sum: 0a73ec25724fbb479984e59690568b22
+Description: Italian message catalog for RPT Advanced
+ Fluent text, speech and Morse forms for the v1 message contract.
+
+Package: rpt-advanced-lang-ja
+Version: 1.0.0-1
+Architecture: all
+Multi-Arch: foreign
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Priority: optional
+Section: hamradio
+Filename: pool/main/r/rpt-advanced-lang-ja/rpt-advanced-lang-ja_1.0.0-1_all.deb
+Size: 7468
+SHA256: 81718c555b146ef47e1e70e6210557569fffcefb89bd3ad71322a8331c1578a2
+SHA1: 9f76ba8c520555c0051caf7c6f7499afbad40aee
+MD5sum: 90f7d6da1c041f63610e99083debefc9
+Description: Japanese message catalog for RPT Advanced
+ Fluent text, speech and Morse forms for the v1 message contract.
+
+Package: rpt-advanced-lang-ms
+Version: 1.0.0-1
+Architecture: all
+Multi-Arch: foreign
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Priority: optional
+Section: hamradio
+Filename: pool/main/r/rpt-advanced-lang-ms/rpt-advanced-lang-ms_1.0.0-1_all.deb
+Size: 6904
+SHA256: 5511513a6813b4a700085115f9785c8dc04f6e92fd3d6101c57e92d8684f14e1
+SHA1: cb3c86d1d93b8e5668eb6f3e4c4e030fa53a26a5
+MD5sum: 77675902252663d071edffed42269ee4
+Description: Malay message catalog for RPT Advanced
+ Fluent text, speech and Morse forms for the v1 message contract.
+
+Package: rpt-advanced-lang-nb
+Version: 1.0.0-1
+Architecture: all
+Multi-Arch: foreign
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Priority: optional
+Section: hamradio
+Filename: pool/main/r/rpt-advanced-lang-nb/rpt-advanced-lang-nb_1.0.0-1_all.deb
+Size: 7072
+SHA256: 2edbb6ae0b6abe74e00ed2ae4b571b06b1348dc76fb1ab5d9dd69f81e18271e9
+SHA1: cdfd3f7f3e007cdc12a42ebe305cfd9c7f62a0b8
+MD5sum: f40c5fd29397a8eea6dde55c3913d81f
+Description: Norwegian Bokmål message catalog for RPT Advanced
+ Fluent text, speech and Morse forms for the v1 message contract.
+
+Package: rpt-advanced-lang-nl
+Version: 1.0.0-1
+Architecture: all
+Multi-Arch: foreign
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Priority: optional
+Section: hamradio
+Filename: pool/main/r/rpt-advanced-lang-nl/rpt-advanced-lang-nl_1.0.0-1_all.deb
+Size: 7036
+SHA256: 9301767ad792a049e03f03fd2a7ee024efcbfdee92a6577d077dc965143247de
+SHA1: 23080f708ce3f35bd1a7bc9ea7d95371a1b3b756
+MD5sum: ffbe5a85fad551d1a49205610a63d273
+Description: Dutch message catalog for RPT Advanced
+ Fluent text, speech and Morse forms for the v1 message contract.
+
+Package: rpt-advanced-lang-nn
+Version: 1.0.0-1
+Architecture: all
+Multi-Arch: foreign
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Priority: optional
+Section: hamradio
+Filename: pool/main/r/rpt-advanced-lang-nn/rpt-advanced-lang-nn_1.0.0-1_all.deb
+Size: 7132
+SHA256: 7fa4221507348bc94bed0209d2d0ee5a0df2b67bfb6dcfe4b78a773e16cbf151
+SHA1: d0780e26cb6488b34abe8a8d5cf9dcfa346b902e
+MD5sum: db5da5a2a1dd3e6077318c2b5b522ee1
+Description: Norwegian Nynorsk message catalog for RPT Advanced
+ Fluent text, speech and Morse forms for the v1 message contract.
+
+Package: rpt-advanced-lang-pt-br
+Version: 1.0.0-1
+Architecture: all
+Multi-Arch: foreign
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Priority: optional
+Section: hamradio
+Filename: pool/main/r/rpt-advanced-lang-pt-br/rpt-advanced-lang-pt-br_1.0.0-1_all.deb
+Size: 7284
+SHA256: 457ab8781c3ae5812b38786041eb27d833487d6b44f1e29516cbc183094786fc
+SHA1: 3bcf1adce3e677e02d172bf09ad9659ad3efcaf2
+MD5sum: 37bc3637a841870a06603faafd5ed147
+Description: Brazilian Portuguese message catalog for RPT Advanced
+ Fluent text, speech and Morse forms for the v1 message contract.
+
+Package: rpt-advanced-lang-pt-pt
+Version: 1.0.0-1
+Architecture: all
+Multi-Arch: foreign
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Priority: optional
+Section: hamradio
+Filename: pool/main/r/rpt-advanced-lang-pt-pt/rpt-advanced-lang-pt-pt_1.0.0-1_all.deb
+Size: 7460
+SHA256: ba9d29e984bb6b9fc34f8e73d9769f33fc625b710e68ffdf81bf84beb4f0e394
+SHA1: 9d742519fc6fb38e97306238af1fbbf38b3b04cf
+MD5sum: 0394098339f93af762a1e3b88ab69194
+Description: European Portuguese message catalog for RPT Advanced
+ Fluent text, speech and Morse forms for the v1 message contract.
+
+Package: rpt-advanced-lang-sv
+Version: 1.0.0-1
+Architecture: all
+Multi-Arch: foreign
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Priority: optional
+Section: hamradio
+Filename: pool/main/r/rpt-advanced-lang-sv/rpt-advanced-lang-sv_1.0.0-1_all.deb
+Size: 7196
+SHA256: e791ce7df458d05ac50f6df778718f342fd90ddbaed90946eaeaf8b03661a4f5
+SHA1: 4a3098fb3982c6fc3c298651117b84d0b26bee92
+MD5sum: 3c5402f133637476685eca80219b6d3e
+Description: Swedish message catalog for RPT Advanced
+ Fluent text, speech and Morse forms for the v1 message contract.
+
+Package: rpt-advanced-lang-zh-hans
+Version: 1.0.0-1
+Architecture: all
+Multi-Arch: foreign
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Priority: optional
+Section: hamradio
+Filename: pool/main/r/rpt-advanced-lang-zh-hans/rpt-advanced-lang-zh-hans_1.0.0-1_all.deb
+Size: 7236
+SHA256: 313891e6735a27a8a1c2ec4f0024e4ea238eaeed4f343b666a68244c1c2592b9
+SHA1: 90588202277906241e17448da9e048dc0b24398a
+MD5sum: aee2ac82bbc1c167fa52df004d5c0084
+Description: Simplified Mandarin message catalog for RPT Advanced
+ Fluent text, speech and Morse forms for the v1 message contract.
+
+Package: rpt-advanced-lang-zh-hant
+Version: 1.0.0-1
+Architecture: all
+Multi-Arch: foreign
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Priority: optional
+Section: hamradio
+Filename: pool/main/r/rpt-advanced-lang-zh-hant/rpt-advanced-lang-zh-hant_1.0.0-1_all.deb
+Size: 7256
+SHA256: 5bf0a17765277e78acc1d19182c23c9b4e2ea9f490fb07189de2c8ca31047cde
+SHA1: a97de5fefa303662a3060d79c8685f9a1ec7c4f0
+MD5sum: 5a49edb2c219664af006146758c1400f
+Description: Traditional Mandarin message catalog for RPT Advanced
+ Fluent text, speech and Morse forms for the v1 message contract.
+
+Package: rpt-advanced-management
+Version: 0.1.0~alpha5-2
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 3378
+Depends: systemd, libc6 (>= 2.39), libgcc-s1 (>= 4.2), librptadvschedule1 (>= 0.1.0~alpha3-1), rpt-advanced-cli (>= 0.1.0~alpha29-1), librptadv-product3 (>= 0.1.0~alpha29-1), apt, nfs-common, cifs-utils, fuse3, rclone
+Suggests: nginx
+Breaks: rpt-advanced (<< 0.1.0~alpha30-1)
+Replaces: rpt-advanced (<< 0.1.0~alpha30-1)
+Priority: optional
+Section: hamradio
+Filename: pool/main/r/rpt-advanced-management/rpt-advanced-management_0.1.0~alpha5-2_arm64.deb
+Size: 1087608
+SHA256: d208d54ef0b14c4c3c43c0eb41ab312951166aaf9220e504ecd6d342150ab342
+SHA1: 8b532dd18cc7afe9c5506b1ebceb8ede4f05be06
+MD5sum: 105a7623e3a7741efaa50bfc3adbc8ba
+Description: local appliance management for RPT Advanced
+ Provides the loopback management API, independent system jobs, encrypted
+ configuration backups and the standalone protected-store maintenance tool.
+ The appliance provisions service credentials and enables the units.
+
+Package: rpt-advanced-management-dbgsym
+Source: rpt-advanced-management
+Version: 0.1.0~alpha5-2
+Auto-Built-Package: debug-symbols
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 9785
+Depends: rpt-advanced-management (= 0.1.0~alpha5-2)
+Priority: optional
+Section: debug
+Filename: pool/main/r/rpt-advanced-management/rpt-advanced-management-dbgsym_0.1.0~alpha5-2_arm64.deb
+Size: 5593364
+SHA256: 2a4424ccf86b0a5a57d3786ff26ff584336388b02ef37386cff6a917c2641496
+SHA1: ff167d5e3b629edc73e9c8b1f5eef231f7e73169
+MD5sum: 2a7a938205308d1acce6a48c2d41faca
+Description: debug symbols for rpt-advanced-management
+Build-Ids: 1901397ab031c459df581af603d1406d23d13deb a2c4dc92beded6c2a432b9a305677177716c0e5f
+
+Package: rpt-advanced-media
+Version: 0.1.3
+Architecture: arm64
+Maintainer: RPT Advanced Maintainers <cpeter1207@users.noreply.github.com>
+Installed-Size: 2975
+Depends: systemd | systemd-standalone-sysusers | systemd-sysusers, libc6 (>= 2.34), libgcc-s1 (>= 4.2), librate-adjusting-pcm-ring3 (>= 3.0.0~alpha7), librptadv-file-adapter2 (>= 0.1.0~alpha36-1), librptadv-speech-adapter2 (>= 0.1.0~alpha36-1), librptadvmedia1 (>= 0.1.0~alpha3-1), libsystemd0 (>= 240), ffmpeg, libopus0
+Homepage: https://github.com/cpeter1207/rpt-advanced-media
+Priority: optional
+Section: hamradio
+Filename: pool/main/r/rpt-advanced-media/rpt-advanced-media_0.1.3_arm64.deb
+Size: 498376
+SHA256: ca57e3ecd08774e4a624cd00cfcea5ab5d63ffa69cccb2b4dffad75b21d1f6ca
+SHA1: d19ad308ac6e07334dd6f01330f705feb2eb2e88
+MD5sum: 327fbd937b09e1a79c101f3d15ec42db
+Description: supervised preparation of RPT Advanced station media
+ Supplies separate media and speech executables for off-station preparation.
+ The station controls playback. Installation does not activate the workers.
+
+Package: rpt-advanced-media-dbgsym
+Source: rpt-advanced-media
+Version: 0.1.3
+Auto-Built-Package: debug-symbols
+Architecture: arm64
+Maintainer: RPT Advanced Maintainers <cpeter1207@users.noreply.github.com>
+Installed-Size: 9237
+Depends: rpt-advanced-media (= 0.1.3)
+Priority: optional
+Section: debug
+Filename: pool/main/r/rpt-advanced-media/rpt-advanced-media-dbgsym_0.1.3_arm64.deb
+Size: 5225504
+SHA256: ac2d0f0933ad59122cd8bc37288e6c7aa60d2c23d7881f722a7abc6dcb07923a
+SHA1: b0ec36da3c490dd21155ddf6adf6d654c072ab10
+MD5sum: e8c3554d4c1950b7a71b9c85fb86bb47
+Description: debug symbols for rpt-advanced-media
+Build-Ids: 10cb7537bf93c67eb56d5a43b7b521410b5458b8 97c677d2c692116af1201ebbfaaf523f782e8351
+
+Package: rpt-advanced-phone-gateway
+Version: 0.1.0~alpha4-1
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 2329
+Depends: systemd | systemd-standalone-sysusers | systemd-sysusers, libc6 (>= 2.34), libgcc-s1 (>= 4.2), librptadv-sip-adapter2, librptadv-gateway-pcm1 (>= 0.1.0~alpha2-1), librptadv-jitter-adapter1 (>= 0.1.0~alpha30-1), librptadv-iax2-client2 (>= 0.1.0~alpha16), librptadv-codec-gsm1 (>= 0.1.0~alpha2), librptadv-codec-pcm1 (>= 0.1.0~alpha2), librptadv-codec-spandsp1 (>= 0.1.0~alpha2), librptadv-codec-ilbc1 (>= 0.1.0~alpha2), librptadv-codec-g7111 (>= 0.1.0~alpha2)
+Homepage: https://github.com/cpeter1207/rpt-advanced-phone-gateway
+Priority: optional
+Section: hamradio
+Filename: pool/main/r/rpt-advanced-phone-gateway/rpt-advanced-phone-gateway_0.1.0~alpha4-1_arm64.deb
+Size: 711972
+SHA256: c1ce9a84542f9dc024fd3cc3998203bcf6a6cf38f8fc61e9925d48f8953efb4d
+SHA1: 72b85b3ebd8e1b7be243c5f1f385dd4f0d99ed98
+MD5sum: c096986a35f5e14830a63d95d05bca1f
+Description: supervised RPT Advanced private registration worker
+ One authenticated Unix stream can hold one private SIP or IAX2 account
+ registration. The socket and worker are installed inactive. Station account
+ ownership, call admission and media remain unchanged.
+
+Package: rpt-advanced-phone-gateway-dbgsym
+Source: rpt-advanced-phone-gateway
+Version: 0.1.0~alpha4-1
+Auto-Built-Package: debug-symbols
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 3122
+Depends: rpt-advanced-phone-gateway (= 0.1.0~alpha4-1)
+Priority: optional
+Section: debug
+Filename: pool/main/r/rpt-advanced-phone-gateway/rpt-advanced-phone-gateway-dbgsym_0.1.0~alpha4-1_arm64.deb
+Size: 139008
+SHA256: ef1be481f4cbca949d2e6473a3622b0ff3e81e7d375485ce43df1a50b5aabb04
+SHA1: 86ddb2ce578cfa5c14af6f93f3da9393dee31d64
+MD5sum: 3dfc547d5dc51fc9ac91a80c27cd0456
+Description: debug symbols for rpt-advanced-phone-gateway
+Build-Ids: 8d786aba1480e784d10ede43d6aa56de950f4db2
+
+Package: rpt-advanced-watchdog
+Version: 0.1.0~alpha4-2
+Architecture: all
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 74
+Depends: iproute2, openssl, python3, systemd
+Suggests: network-manager, nginx, rpt-advanced-cli, rpt-advanced-management, rpt-advanced-api (>= 0.1.0~alpha2-1)
+Breaks: app-rpt-advanced (<< 0.1.0~alpha36-1), rpt-advanced (<< 0.1.0~alpha36-1), rpt-advanced-api (<< 0.1.0~alpha2-1)
+Priority: optional
+Section: hamradio
+Filename: pool/main/r/rpt-advanced-watchdog/rpt-advanced-watchdog_0.1.0~alpha4-2_all.deb
+Size: 17968
+SHA256: 3b7c0f7c7aa52003de406fba3c1a26df9acd425544abab8d9b620c0c6cd261c2
+SHA1: dfb79c53871a65fbd0bf16447e837d013653f9db
+MD5sum: 777bda71c7b2516a7467013df6e4f03d
+Description: system watchdog for RPT Advanced installations
+ Periodically checks configured services, wireless connectivity, persistent
+ disk space and certificate expiry. Includes appliance certificate bootstrap
+ and coordinated renewal. The site profile enables the selected timers.
+
+Package: rpt-advanced-webrtc-gateway
+Version: 0.1.0~alpha5-1
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 5856
+Depends: libc6 (>= 2.34), libgcc-s1 (>= 4.2), libssl3t64 (>= 3.0.0), librptadv-gateway-pcm1 (>= 0.1.0~alpha3-1), librptadv-jitter-adapter1 (>= 0.1.0~alpha30-1), librptadv-codec-opus1 (>= 0.1.0~alpha2)
+Suggests: rpt-advanced (>= 0.1.0~alpha30-1)
+Homepage: https://github.com/cpeter1207/rpt-advanced-webrtc-gateway
+Priority: optional
+Section: hamradio
+Filename: pool/main/r/rpt-advanced-webrtc-gateway/rpt-advanced-webrtc-gateway_0.1.0~alpha5-1_arm64.deb
+Size: 1887616
+SHA256: 943b8b6b6526382300997ecaaeab31fbf6fb8ae039cec58a0453fabfe8a1060a
+SHA1: c98cc4b5e08f1b3470b12395097f963d1953d7c7
+MD5sum: e9ed5abf3ee092ab8ebcd63f52d3dc16
+Description: supervised RPT Advanced browser audio gateway
+ Run WebRTC signaling and media for one authenticated local station.
+ The station retains control over each audio route. Installation leaves
+ the private socket inactive.
+
+Package: rpt-advanced-webrtc-gateway-dbgsym
+Source: rpt-advanced-webrtc-gateway
+Version: 0.1.0~alpha5-1
+Auto-Built-Package: debug-symbols
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 8297
+Depends: rpt-advanced-webrtc-gateway (= 0.1.0~alpha5-1)
+Priority: optional
+Section: debug
+Filename: pool/main/r/rpt-advanced-webrtc-gateway/rpt-advanced-webrtc-gateway-dbgsym_0.1.0~alpha5-1_arm64.deb
+Size: 350636
+SHA256: 9cbe65c0d08760121e84371830d92dc9b51e1c8bf7ca43ec625409dcc261ebc2
+SHA1: 360db5f82158b263a100a5bcb926c7cd487991af
+MD5sum: 8f7b450bff079421ffa6d9bc67e8a631
+Description: debug symbols for rpt-advanced-webrtc-gateway
+Build-Ids: c81368b0f3c24b7fa7c5530336a89cfdb05991c4
+
+Package: usbradioplus
+Version: 0.1.0~alpha41-1.deb13
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 768
+Depends: libc6 (>= 2.34), libgcc-s1 (>= 4.2), librate-adjusting-pcm-ring3 (>= 3.0.0~alpha6), librptadv-ffmpeg-adapter1 (>= 0.1.0~alpha4), librptadv-gpio-adapter1 (>= 0.1.0~alpha5), librptadv-portaudio-alsa-adapter2 (>= 0.2.0~alpha5), librptadv-rnnoise-adapter1 (>= 0.1.0~alpha2), librptadv-samplerate-adapter2 (>= 0.2.0~alpha4), librptadvradio5 (>= 0.1.0~alpha16), libusbradioplus-product1 (= 0.1.0~alpha41-1.deb13), asl3-asterisk (= 2:22.9.0+asl3-3.9.3-1.deb13) | asl3-asterisk (= 2:22.10.1+asl3-3.10.5-1.deb13), usbradioplus-tune (= 0.1.0~alpha41-1.deb13)
+Conflicts: usbradioplus-asl3105
+Replaces: usbradioplus-asl3105
+Homepage: https://github.com/cpeter1207/USBRadioPlus
+Priority: optional
+Section: hamradio
+Filename: pool/main/u/usbradioplus/usbradioplus_0.1.0~alpha41-1.deb13_arm64.deb
+Size: 274204
+SHA256: 5c5363d24ca3c96deb20d522220dece7d4b144c223410a954b97b8a93067f4bd
+SHA1: aef86691cee22b017331a183fc7667df18c9790b
+MD5sum: 6a34afaae11bc75b193bdb80a8097bab
+Description: enhanced USB radio channel driver for AllStarLink
+ USBRadioPlus is an AllStarLink USB radio channel driver with configurable audio
+ filtering and dynamics processing for amateur-radio and land-mobile interfaces
+ using CM119-class USB audio devices.
+
+Package: usbradioplus-dbgsym
+Source: usbradioplus
+Version: 0.1.0~alpha41-1.deb13
+Auto-Built-Package: debug-symbols
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 2632
+Depends: usbradioplus (= 0.1.0~alpha41-1.deb13)
+Priority: optional
+Section: debug
+Filename: pool/main/u/usbradioplus/usbradioplus-dbgsym_0.1.0~alpha41-1.deb13_arm64.deb
+Size: 2485388
+SHA256: 64d45ca444f866b3d962edc9a7d16bd6663c2caaacf83d90b926ead7a5a8dc3c
+SHA1: 28425a381b393757e54f059c90b4661b62f55824
+MD5sum: a3178d1c172514a4f3ea9bacb5afb9f5
+Description: debug symbols for usbradioplus
+Build-Ids: 33a26012fc1c49e966a16f04fc90440389c96670 aceb9d47bf776652ef602d182ece08da185fc194
+
+Package: usbradioplus-tune
+Source: usbradioplus
+Version: 0.1.0~alpha41-1.deb13
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 994
+Depends: libc6 (>= 2.39), libgcc-s1 (>= 4.2), whiptail
+Breaks: usbradioplus (<< 0.1.0~alpha41-1.deb13)
+Replaces: usbradioplus (<< 0.1.0~alpha41-1.deb13)
+Homepage: https://github.com/cpeter1207/USBRadioPlus
+Priority: optional
+Section: hamradio
+Filename: pool/main/u/usbradioplus/usbradioplus-tune_0.1.0~alpha41-1.deb13_arm64.deb
+Size: 364220
+SHA256: cc0988b658bcae81fb742bae01fd2782a28f89562872ddff575e4495ea288c47
+SHA1: c295030f4e4a9a94458706d589e8c2726e764c4b
+MD5sum: 24d7cf19a4692131aa7049bd7469b7e3
+Description: accessible radio and processing tuner for USBRadioPlus and standalone
+ One keyboard-operated tuner provides configuration editing, calibration and
+ live radio measurements through either the ASL3 channel or the standalone
+ service's private local control socket. Installing it does not require
+ Asterisk or install a radio controller.
+
+Package: usbradioplus-tune-dbgsym
+Source: usbradioplus
+Version: 0.1.0~alpha41-1.deb13
+Auto-Built-Package: debug-symbols
+Architecture: arm64
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Installed-Size: 3306
+Depends: usbradioplus-tune (= 0.1.0~alpha41-1.deb13)
+Priority: optional
+Section: debug
+Filename: pool/main/u/usbradioplus/usbradioplus-tune-dbgsym_0.1.0~alpha41-1.deb13_arm64.deb
+Size: 2184676
+SHA256: 01d8e1184120ffeec6a1d811f02783f2aebd7bcfa15468b453ec86d50927c656
+SHA1: d314b93f632c0e22f7b7b443a4fe9254fa0ec861
+MD5sum: 20e987db8e8eb7c0192f3c6049841015
+Description: debug symbols for usbradioplus-tune
+Build-Ids: f40bd1b74513eed30f29d26798bbe83d441791e8
+
