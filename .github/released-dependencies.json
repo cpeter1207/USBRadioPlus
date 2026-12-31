@@ -1,0 +1,5 @@
+{
+  "librptadvradio": "v0.1.0-alpha17",
+  "librptadvremote": "v0.1.0-alpha2",
+  "rate_adjusting_pcm_ring": "v3.0.0-alpha.9"
+}
