@@ -7,6 +7,10 @@ on:
 
 permissions:
   contents: read
+  actions: read
+  pull-requests: read
+  checks: read
+  packages: read
 
 jobs:
   preflight:
@@ -16,3 +20,10 @@ jobs:
   quality:
     if: github.event_name != 'push'
     uses: cpeter1207/rptadv-shared-library-workflows/.github/workflows/radio-usb-quality.yml@eba927b57c402a489fc043bebe1ae7a240ef0087
+
+  containers:
+    if: github.event_name != 'push'
+    needs: quality
+    uses: cpeter1207/rptadv-shared-library-workflows/.github/workflows/radio-usb-image-check.yml@2da86073d3485b034a038a7c03f40fbb7f2614fd
+    with:
+      package_source: current

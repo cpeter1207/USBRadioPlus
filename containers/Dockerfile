@@ -72,13 +72,6 @@ WORKDIR /usr/src/usbradioplus
 # context. The consumer never builds or vendors a shared implementation.
 FROM shared_packages AS released-shared-packages
 
-FROM quality AS staged
-COPY . .
-COPY --from=released-shared-packages / /tmp/shared-packages/
-RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y \
-      /tmp/shared-packages/*.deb && \
-    ldconfig && make clean all && make DESTDIR=/stage prefix=/usr install
-
 FROM asl3-clean AS usbradioplus-installed
 ARG DEBIAN_VERSION
 ARG RUN_SMOKE_TEST=0
@@ -92,7 +85,10 @@ COPY --from=released-shared-packages / /tmp/shared-packages/
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y \
       /tmp/shared-packages/*[0-9]_*.deb && \
     rm -rf /var/lib/apt/lists/* /tmp/shared-packages
-COPY --from=staged /stage/ /
+COPY --from=qualified_radio / /tmp/qualified-radio/
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+      /tmp/qualified-radio/*.deb && \
+    rm -rf /var/lib/apt/lists/* /tmp/qualified-radio
 COPY --chmod=0755 tests/container-smoke-test.sh /usr/local/libexec/usbradioplus/
 # Runtime dependencies, including RNNoise, come from the released packages.
 RUN ldconfig && \

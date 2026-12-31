@@ -1,7 +1,6 @@
 name: Build test containers
 
 on:
-  pull_request:
   workflow_dispatch:
     inputs:
       publish:
@@ -22,11 +21,14 @@ on:
 
 permissions:
   contents: read
+  actions: read
+  pull-requests: read
+  checks: read
   packages: write
 
 jobs:
   containers:
-    uses: cpeter1207/rptadv-shared-library-workflows/.github/workflows/radio-usb-containers.yml@6a25fe3f15eafae61a7deba6fe32a102e0d826ce
+    uses: cpeter1207/rptadv-shared-library-workflows/.github/workflows/radio-usb-containers.yml@2da86073d3485b034a038a7c03f40fbb7f2614fd
     with:
       publish: ${{ inputs.publish == true }}
       quality_only: ${{ inputs.quality_only == true }}
