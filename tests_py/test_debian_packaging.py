@@ -8,6 +8,10 @@ from pathlib import Path
 
 ## Repository root containing the artifacts under test.
 ROOT = Path(__file__).resolve().parents[1]
+PACKAGE_WORKFLOW = (
+    "cpeter1207/rptadv-shared-library-workflows/.github/workflows/radio-usb-packages.yml@"
+    "eb846fba4621805feaab17dcc4f9e94b5ec0eaf0"
+)
 ## Reusable workflow reference required by the code repository's callers.
 WORKFLOW_REF = (
     "cpeter1207/rptadv-shared-library-workflows/.github/workflows/radio-usb-{}@"
@@ -640,14 +644,14 @@ def test_repository_workflow_builds_and_verifies_all_targets():
     """Verify repository workflow builds and verifies all targets."""
     workflow = read(".github/workflows/packages.yml")
     release = read(".github/workflows/release.yml")
-    assert f"uses: {WORKFLOW_REF.format('packages.yml')}" in workflow
+    assert f"uses: {PACKAGE_WORKFLOW}" in workflow
     for value in ("source_ref", "package_version", "package_revision"):
         assert f"{value}: ${{{{ inputs.{value} }}}}" in workflow
     assert "APT_SIGNING_KEY: ${{ secrets.APT_SIGNING_KEY }}" in workflow
     installer = read("packaging/repository/install-usbradioplus.sh")
     assert "signed-by=%s" in installer
     assert (ROOT / "packaging/repository/usbradioplus-archive-keyring.gpg").is_file()
-    assert f"uses: {WORKFLOW_REF.format('packages.yml')}" in release
+    assert f"uses: {PACKAGE_WORKFLOW}" in release
     assert "source_ref: ${{ needs.release.outputs.tag_name }}" in release
 
 
@@ -672,7 +676,7 @@ def test_scheduled_index_refresh_reconciles_releases_without_a_build():
         "  refresh-after-shared-release:\n", 1
     )[0]
     assert "if: github.event_name == 'schedule'" in scheduled
-    assert f"uses: {WORKFLOW_REF.format('packages.yml')}" in scheduled
+    assert f"uses: {PACKAGE_WORKFLOW}" in scheduled
     assert "sync_releases: true" in scheduled
 
 

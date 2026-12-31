@@ -15,4 +15,4 @@ jobs:
 
   quality:
     if: github.event_name != 'push'
-    uses: cpeter1207/rptadv-shared-library-workflows/.github/workflows/radio-usb-quality.yml@a494f0f0592f8a350987f27f3a5b4146d70e2490
+    uses: cpeter1207/rptadv-shared-library-workflows/.github/workflows/radio-usb-quality.yml@eb846fba4621805feaab17dcc4f9e94b5ec0eaf0
