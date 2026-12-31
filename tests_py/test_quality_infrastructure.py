@@ -12,6 +12,12 @@ WORKFLOW_REF = (
 )
 
 
+CACHED_WORKFLOW_REF = (
+    "cpeter1207/rptadv-shared-library-workflows/.github/workflows/radio-usb-{}@"
+    "eba927b57c402a489fc043bebe1ae7a240ef0087"
+)
+
+
 def read(path):
     """Read a repository artifact as UTF-8 text.
 
@@ -27,10 +33,7 @@ def test_quality_matrix_covers_every_supported_platform():
     assert "pull_request:" in workflow
     assert "workflow_dispatch:" in workflow
     assert f"uses: {WORKFLOW_REF.format('preflight.yml')}" in workflow
-    assert (
-        "uses: cpeter1207/rptadv-shared-library-workflows/.github/workflows/"
-        "radio-usb-quality.yml@eb846fba4621805feaab17dcc4f9e94b5ec0eaf0"
-    ) in workflow
+    assert f"uses: {CACHED_WORKFLOW_REF.format('quality.yml')}" in workflow
     assert "contents: read" in workflow
     assert "contents: write" not in workflow
     assert "pages: write" not in workflow
@@ -46,7 +49,7 @@ def test_documentation_publishes_after_main_push_with_its_own_permissions():
     workflow = read(".github/workflows/documentation.yml")
     assert "push:" in workflow
     assert "branches: [main]" in workflow
-    assert f"uses: {WORKFLOW_REF.format('documentation.yml')}" in workflow
+    assert f"uses: {CACHED_WORKFLOW_REF.format('documentation.yml')}" in workflow
     assert "code_ref: ${{ github.sha }}" in workflow
     assert "contents: write" in workflow
     assert "pages: write" in workflow
