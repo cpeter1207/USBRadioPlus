@@ -1,5 +1,6 @@
 ## @file
 ## @brief Debian packaging regression checks.
+import json
 import os
 import re
 import shutil
@@ -680,18 +681,22 @@ def test_scheduled_index_refresh_reconciles_releases_without_a_build():
     assert "sync_releases: true" in scheduled
 
 
-def test_automatic_index_refresh_accepts_echo_and_codec_releases():
+def test_automatic_index_refresh_accepts_current_grouped_publishers():
     """Keep the source-owned event receiver aligned with publisher support."""
     workflow = read(".github/workflows/packages.yml")
     receiver = workflow.split("  refresh-after-shared-release:\n", 1)[1]
     allowlist = re.search(r"contains\(fromJSON\('([^']+)'\)", receiver).group(1)
-    for repository in (
-        "librptadvecholink",
-        "rptadv-codec-adapters",
-        "librptadvremote",
-        "rptadv-hamlib-adapter",
-    ):
-        assert f'"cpeter1207/{repository}"' in allowlist
+    assert set(json.loads(allowlist)) == {
+        "cpeter1207/rpt-advanced-DSP",
+        "cpeter1207/rpt-advanced-hardware",
+        "cpeter1207/rpt-advanced-network-services",
+        "cpeter1207/rpt-advanced-language-packs",
+        "cpeter1207/rpt-advanced-media",
+        "cpeter1207/rpt_advanced",
+        "cpeter1207/rptadv-codec-adapters",
+    }
+    for field in ("repository", "tag"):
+        assert f"released_{field}: ${{{{ github.event.client_payload.{field} }}}}" in receiver
 
 
 def test_static_site_can_publish_without_rebuilding_packages():
