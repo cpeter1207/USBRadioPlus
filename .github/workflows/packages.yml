@@ -85,20 +85,13 @@ jobs:
   refresh-after-shared-release:
     if: >-
       github.event_name == 'repository_dispatch' &&
-      contains(fromJSON('["cpeter1207/rpt-advanced-DSP","cpeter1207/rpt-advanced-hardware","cpeter1207/rpt-advanced-network-services","cpeter1207/rpt-advanced-language-packs","cpeter1207/rpt-advanced-media","cpeter1207/rpt-advanced-api","cpeter1207/rate_adjusting_pcm_ring","cpeter1207/rptadv-samplerate-adapter","cpeter1207/librptadvradio","cpeter1207/rptadv-gpio-adapter","cpeter1207/rptadv-ffmpeg-adapter","cpeter1207/rptadv-rnnoise-adapter","cpeter1207/librptadvsquelch","cpeter1207/librptadvctcss","cpeter1207/librptadvdcs","cpeter1207/librptadvsignaling","cpeter1207/librptadvtone","cpeter1207/librptadvmorse","cpeter1207/librptadvdtmf","cpeter1207/librptadvtemplate","cpeter1207/librptadvschedule","cpeter1207/librptadviax2","cpeter1207/rpt_advanced","cpeter1207/rpt-advanced-defaults","cpeter1207/librptadvecholink","cpeter1207/rptadv-codec-adapters","cpeter1207/librptadvremote","cpeter1207/rptadv-hamlib-adapter","cpeter1207/rptadv-portaudio-alsa-adapter"]'),
+      contains(fromJSON('["cpeter1207/rpt-advanced-DSP","cpeter1207/rpt-advanced-hardware","cpeter1207/rpt-advanced-network-services","cpeter1207/rpt-advanced-language-packs","cpeter1207/rpt-advanced-media","cpeter1207/rpt_advanced","cpeter1207/rptadv-codec-adapters"]'),
         github.event.client_payload.repository)
     uses: cpeter1207/rptadv-shared-library-workflows/.github/workflows/radio-usb-packages.yml@eb846fba4621805feaab17dcc4f9e94b5ec0eaf0
     with:
       source_ref: main
       package_version: ""
       package_revision: "2.${{ github.run_number }}"
-      ring_version: >-
-        ${{ github.event.client_payload.repository == 'cpeter1207/rate_adjusting_pcm_ring' &&
-        github.event.client_payload.tag || 'v3.0.0-alpha6' }}
-      samplerate_adapter_version: >-
-        ${{ github.event.client_payload.repository == 'cpeter1207/rptadv-samplerate-adapter' &&
-        github.event.client_payload.tag ||
-        github.event.client_payload.samplerate_adapter_tag || 'v0.2.0-alpha.4' }}
       released_repository: ${{ github.event.client_payload.repository }}
       released_tag: ${{ github.event.client_payload.tag }}
     secrets:
