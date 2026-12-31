@@ -18,6 +18,12 @@ CACHED_WORKFLOW_REF = (
 )
 
 
+IMAGE_WORKFLOW_REF = (
+    "cpeter1207/rptadv-shared-library-workflows/.github/workflows/radio-usb-{}@"
+    "6684be3bff5bef1f86e8d429454bb1495a17cd79"
+)
+
+
 def read(path):
     """Read a repository artifact as UTF-8 text.
 
@@ -33,7 +39,7 @@ def test_quality_matrix_covers_every_supported_platform():
     assert "pull_request:" in workflow
     assert "workflow_dispatch:" in workflow
     assert f"uses: {WORKFLOW_REF.format('preflight.yml')}" in workflow
-    assert f"uses: {CACHED_WORKFLOW_REF.format('quality.yml')}" in workflow
+    assert f"uses: {IMAGE_WORKFLOW_REF.format('quality.yml')}" in workflow
     assert "contents: read" in workflow
     assert "contents: write" not in workflow
     assert "pages: write" not in workflow
@@ -65,9 +71,9 @@ def test_public_product_header_is_in_developer_documentation():
 def test_container_workflow_builds_and_publishes_native_multiarch_images():
     """Verify container workflow builds and publishes native multiarch images."""
     workflow = read(".github/workflows/containers.yml")
-    assert "pull_request:" in workflow
+    assert "pull_request:" not in workflow
     assert "workflow_dispatch:" in workflow
-    assert f"uses: {WORKFLOW_REF.format('containers.yml')}" in workflow
+    assert f"uses: {IMAGE_WORKFLOW_REF.format('containers.yml')}" in workflow
     assert "publish: ${{ inputs.publish == true }}" in workflow
     assert "quality_only: ${{ inputs.quality_only == true }}" in workflow
     assert "release_version: ${{ inputs.release_version || '' }}" in workflow
@@ -80,12 +86,14 @@ def test_installed_image_derives_from_clean_image_and_runs_smoke_test():
     """Verify installed image derives from clean image and runs smoke test."""
     dockerfile = read("containers/Dockerfile")
     assert "libsamplerate" not in dockerfile
-    quality = dockerfile.split("FROM quality AS staged", maxsplit=1)[0]
+    quality = dockerfile.split("FROM asl3-clean AS usbradioplus-installed", maxsplit=1)[0]
     assert "COPY . ." not in quality
     assert "COPY scripts/install-rnnoise.sh" in quality
     assert "COPY packaging/rnnoise/debian/patches/" in quality
     assert "FROM asl3-clean AS usbradioplus-installed" in dockerfile
-    assert "COPY --from=staged /stage/ /" in dockerfile
+    assert "COPY --from=qualified_radio / /tmp/qualified-radio/" in dockerfile
+    assert "/tmp/qualified-radio/*.deb" in dockerfile
+    assert "make clean all" not in dockerfile
     assert "container-smoke-test.sh" in dockerfile
     for soname in (
         "librate_adjusting_pcm_ring3.so.3",
