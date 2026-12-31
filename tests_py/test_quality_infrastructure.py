@@ -20,7 +20,7 @@ CACHED_WORKFLOW_REF = (
 
 IMAGE_WORKFLOW_REF = (
     "cpeter1207/rptadv-shared-library-workflows/.github/workflows/radio-usb-{}@"
-    "6684be3bff5bef1f86e8d429454bb1495a17cd79"
+    "2da86073d3485b034a038a7c03f40fbb7f2614fd"
 )
 
 
@@ -39,7 +39,10 @@ def test_quality_matrix_covers_every_supported_platform():
     assert "pull_request:" in workflow
     assert "workflow_dispatch:" in workflow
     assert f"uses: {WORKFLOW_REF.format('preflight.yml')}" in workflow
-    assert f"uses: {IMAGE_WORKFLOW_REF.format('quality.yml')}" in workflow
+    assert f"uses: {CACHED_WORKFLOW_REF.format('quality.yml')}" in workflow
+    assert f"uses: {IMAGE_WORKFLOW_REF.format('image-check.yml')}" in workflow
+    assert "needs: quality" in workflow
+    assert "package_source: current" in workflow
     assert "contents: read" in workflow
     assert "contents: write" not in workflow
     assert "pages: write" not in workflow
